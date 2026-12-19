@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>【翻译】理解内存管理，第二部分：C++和 RAII · hou 的博客</title>
+  <meta name="description" content="【翻译】理解内存管理，第二部分：C++和 RAII">
+  <meta name="author" content="hou">
+  <link rel="canonical" href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/">
+  <meta property="og:site_name" content="hou 的博客">
+  <meta property="og:title" content="【翻译】理解内存管理，第二部分：C++和 RAII">
+  <meta property="og:description" content="【翻译】理解内存管理，第二部分：C++和 RAII">
+  <meta property="og:url" content="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh">
+  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
+  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+<meta property="article:published_time" content="2025-07-04">
+<meta property="article:tag" content="学习">
+<meta property="article:tag" content="内存管理">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "【翻译】理解内存管理，第二部分：C++和 RAII",
+  "description": "【翻译】理解内存管理，第二部分：C++和 RAII",
+  "url": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/",
+  "mainEntityOfPage": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/",
+  "inLanguage": "zh",
+  "datePublished": "2025-07-04",
+  "dateModified": "2025-07-04",
+  "wordCount": 7151,
+  "keywords": ["学习","内存管理"]
+,
+  "image": "https://example.com/void-card.png",
+  "author": [{"@type": "Person", "name": "hou"}],
+  "citation": [
+    {"@type": "CreativeWork", "name": "[6]", "url": "https://educatedguesswork.org/posts/memory-management-2/#fn6"}
+    ,{"@type": "CreativeWork", "name": "[14]", "url": "https://educatedguesswork.org/posts/memory-management-2/#fn14"}
+    ,{"@type": "CreativeWork", "name": "理解内存管理（第二部分）：C++ 和 RAII --- Understanding Memory Management, Part 2: C++ and RAII", "url": "https://educatedguesswork.org/posts/memory-management-2/"}
+  ],
+  "isPartOf": [
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+  ]
+}
+</script><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "【翻译】理解内存管理，第二部分：C++和 RAII", "item": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/"}
+  ]
+}
+</script>
+
+
+</head>
+<body>
+  <header>
+    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <nav aria-label="Main">
+      <a href="https://example.com/blog/">归档</a>
+      <a href="https://example.com/tags/">标签</a>
+      <a href="https://example.com/search/">搜索</a>
+      <a href="https://example.com/about/">关于</a>
+      <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
+    </nav>
+  </header>
+  <main>
+<article>
+  <h1>【翻译】理解内存管理，第二部分：C++和 RAII</h1>
+  <p class="lede">【翻译】理解内存管理，第二部分：C++和 RAII</p>
+  <time datetime="2025-07-04">2025.07.04</time>
+  <small>· 17 分钟</small>
+  <div class="tags">
+    <a href="https://example.com/tags/xue-xi/">#学习</a>
+    <a href="https://example.com/tags/nei-cun-guan-li/">#内存管理</a>
+  </div>
+  <div class="prose"><p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/asset-03.png" alt="image.png" /></p>
+<p>这是我的多部分 内存管理系列的第二篇文章。在第一部分中，我们涵盖了内存分配的基础知识以及它在 C 语言中的工作原理，其中程序员负责手动分配和释放内存。在本篇文章中，我们将开始探讨 C++ 中的内存管理，它提供了一些更加高级的功能。</p>
+<h2 id="bei-jing-c"><strong>背景：C++</strong><a class="zola-anchor" href="#bei-jing-c" aria-label="bei-jing-c"></a></h2>
+<p>顾名思义，C++ 是 C 语言的衍生品。最初的 C++ 版本基本上是面向对象的 C 语言版本（"带类的 C"），但此时它已经存在了 40 多年，因此与原始版本差异非常显著（尽管现代 C 语言比 C++ 更接近原始 C 语言），并且积累了大量超出面向对象语言所想特征的功能，例如通过模板进行泛型编程和闭包（lambda）。</p>
+<p>尽管如此，C++保留了大量的 C 传统，许多 C 程序用 C++编译器编译时仍然可以正常工作；事实上，C++最初是用一个名为"cfront"的预处理器实现的，它将 C++代码编译成 C 代码，尽管现在不再这样工作。这实际上是 C++的一个主要问题来源，当程序员以 C 的方式——甚至以旧的 C++方式——进行编程时，尽管现代 C++有更好的方法。我们将在本文稍后看到一些这方面的例子。</p>
+<p>C++最明显的变化是引入了对象和类的概念。从高层次来看，对象是一种既有数据又有与之关联的代码的数据类型，其中代码指的是函数。但让我们先从一个只有数据与之关联，但数据较为复杂的数据类型开始。</p>
+<h3 id="c-jie-gou-ti"> <strong>C 结构体</strong><a class="zola-anchor" href="#c-jie-gou-ti" aria-label="c-jie-gou-ti"></a></h3>
+<p>复杂数据类型在 C 中已经是一项功能。例如，考虑以下示例类型：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">struct</span><span> rectangle </span><span>{</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> width</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> height</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p>即使你不了解 C，如果你有任何编程经验，你大概也能明白这意味着什么：它定义了一个新类型，表示一个矩形，并包含两个值，即矩形的高度和宽度，每个值都是整数（ <strong><code>int</code></strong> 是 C 整数类型之一）。显然，你可以直接有两个变量 <strong><code>rectangle_width</code></strong> 和 <strong><code>rectangle_height</code></strong> ，但这允许你将它们组合在一起，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">int</span><span style="color: light-dark(#6F42C1, #B392F0);"> area</span><span>(</span><span>rectangle </span><span style="color: light-dark(#E36209, #FFAB70);">r</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    return</span><span> r</span><span>.</span><span>width</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span> r</span><span>.</span><span>height</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>rectangle r </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> {</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span> }</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> Make a rectangle of width 10 and height 2</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Area is </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> area</span><span>(</span><span>r</span><span>)</span><span>)</span><span>;</span></span></code></pre>
+<p>在这个示例中，我们定义了一个名为 area 的函数，它接受一个矩形作为参数并返回宽度和高度相乘的结果。请注意，访问 C 结构体内部值的符号是 <strong><code>a.b</code></strong> ，其中 <strong><code>a</code></strong> 是包含结构体的变量的名称， <strong><code>b</code></strong> 是结构体内部的名称（例如 <strong><code>width</code></strong> ）。</p>
+<p>正如预期，这将打印出：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Inner width=5 height=1</span></span>
+<span class="giallo-l"><span>Outer width=10 height=2</span></span></code></pre>
+<p>因为 <strong><code>shrink</code></strong> 刚刚修改了自己的 <strong><code>r</code></strong> 副本。函数调用只是 <strong><code>C</code></strong> 中赋值操作的一种特殊情况：它们会复制源内存中关联的所有内容，并将其放入目标位置。</p>
+<p>C 确实提供了一种方式，让被调用函数能够修改与调用者关联的内存：调用者只需将变量的指针传递给被调用函数，而不是传递变量本身，如下面的代码所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> shrink</span><span>(</span><span>rectangle</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span style="color: light-dark(#E36209, #FFAB70);"> rp</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>   rp</span><span>-&gt;</span><span>width</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> rp</span><span>-&gt;</span><span>width</span><span style="color: light-dark(#D73A49, #F97583);">/</span><span style="color: light-dark(#005CC5, #79B8FF);">2</span><span>;</span></span>
+<span class="giallo-l"><span>   rp</span><span>-&gt;</span><span>height</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> rp</span><span>-&gt;</span><span>height</span><span style="color: light-dark(#D73A49, #F97583);">/</span><span style="color: light-dark(#005CC5, #79B8FF);">2</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">   printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Inner width=</span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#032F62, #9ECBFF);"> height=</span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> rp</span><span>-&gt;</span><span>width</span><span>,</span><span> rp</span><span>-&gt;</span><span>height</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>rectangle r </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> {</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span> }</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> Make a rectangle of width 10 and height 2</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">shrink</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#E36209, #FFAB70);">r</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Outer width=</span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#032F62, #9ECBFF);"> height=</span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> r.width</span><span>,</span><span> r.height</span><span>)</span><span>;</span></span></code></pre>
+<p>注意这里的新的表示法：</p>
+<ul>
+<li><strong><code>&amp;</code></strong> 接收一个变量的指针，所以 <strong><code>&amp;r</code></strong> 是 <strong><code>r</code></strong> 的指针</li>
+<li>当有结构体的指针时， <strong><code>a-&gt;b</code></strong> 访问结构体中的变量。这就是所谓的“语法糖”，因为你可以直接做 <strong><code>(*a).b</code></strong> ，但它被频繁使用。</li>
+</ul>
+<p>这段代码实现了我们的预期，即修改外部函数中的值：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Inner width=5 height=1</span></span>
+<span class="giallo-l"><span>Outer width=5 height=1</span></span></code></pre>
+<p>然而，重要的是要认识到 C 仍然在使用按值调用；只是我们传递的值是指向 <strong><code>r</code></strong> 的指针，而不是 <strong><code>r</code></strong> 本身，这使得函数能够操作参数所指向的内存，而不是该变量的局部副本。</p>
+<h3 id="dui-xiang-he-lei"><strong>对象和类</strong> <a class="zola-anchor" href="#dui-xiang-he-lei" aria-label="dui-xiang-he-lei"></a></h3>
+<p>我们在这里看到的所有内容仍然是正常的 C 语言，但我们通常希望将函数与类型关联起来。例如，我们上面展示的 area 函数只适用于矩形，但如果我们还有圆形呢？我们会得到两个函数，一个名为 <strong><code>area_rectangle</code></strong> ，一个名为 <strong><code>area_circle</code></strong> 。对象为我们提供了另一种选择，即将函数与类型关联起来，这样我们就可以做类似这样的事情：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span>Rectangle</span><span> r</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> {</span><span style="color: light-dark(#005CC5, #79B8FF);">10</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>}</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> Make a rectangle of width 10 and height 2</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Area is </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> r</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">area</span><span>(</span><span>)</span><span>)</span><span>;</span></span></code></pre>
+<p>这里有一些新的语法，但它基本上是旧语法的扩展。我们不再用 <strong><code>r.height</code></strong> 来引用数据元素，而是用 <strong><code>r.area()</code></strong> 的语法来引用函数 <strong><code>area()</code></strong> 。此外，我们不必将数据值传递给 <strong><code>r.area()</code></strong> ，因为它会作为函数调用的一部分获取它们，这非常方便，如果我们还有圆形，因为那样我们就可以做：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span>Circle</span><span> r</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> {</span><span style="color: light-dark(#005CC5, #79B8FF);">10</span><span>}</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Area is </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> r</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">area</span><span>(</span><span>)</span><span>)</span><span>;</span></span></code></pre>
+<p>请注意，两种情况下对 <strong><code>area()</code></strong> 的调用完全相同。这种语法隐藏了我们正在处理的对象类型，使我们能够在不考虑对象形状的情况下推理程序的逻辑。调用哪个 <strong><code>area</code></strong> 函数取决于对象的类型（ <strong><code>Rectangle</code></strong> 或 <strong><code>Circle</code></strong> ）。这种类型的函数称为它所关联类型的成员函数或方法。</p>
+<p>当然，我们仍然需要定义 <strong><code>Rectangle</code></strong> 和 <strong><code>Circle</code></strong> 。 <strong><code>Rectangle</code></strong> 的定义如下：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> Rectangle</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);"> public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> width</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> height</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span style="color: light-dark(#6F42C1, #B392F0);"> area</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    return</span><span> width</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span> height</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p>这部分的第一部分基本上与 <strong><code>struct rectangle</code></strong> 相同，除了 <strong><code>public:</code></strong> 行，我们可以暂时忽略它。和之前一样，我们仍然有 <strong><code>width</code></strong> 和 <strong><code>height</code></strong> 。这里的新内容是 <strong><code>area()</code></strong> 函数。它几乎和之前完全一样，但有两点不同：</p>
+<ol>
+<li>它定义在类内部。</li>
+<li>我们不需要将 <strong><code>Rectangle</code></strong> 的副本作为参数传递，因为 <strong><code>width</code></strong> 和 <strong><code>height</code></strong> 字段可以自动被任何成员函数访问。</li>
+</ol>
+<p><strong><code>Circle</code></strong> 的定义类似，只是使用了标准的 π r 2 面积公式。</p>
+<p>总结一下术语：类是类型定义，而对象是类的特定实例。</p>
+<h3 id="ji-cheng"><strong>继承</strong><a class="zola-anchor" href="#ji-cheng" aria-label="ji-cheng"></a></h3>
+<p>我们在这篇文章中实际上并不需要这个，但我如果没提到类的一个最重要的特性——继承，那我就失职了。这里的想法是，某个类，比如 <strong><code>Rectangle</code></strong> ，本身是从一个更通用的类，比如 <strong><code>Shape</code></strong> 继承而来的。任何你可以使用指向 <strong><code>Shape</code></strong> 的指针的地方，都可以使用指向 <strong><code>Rectangle</code></strong> 的指针。例如，我们可以定义一个 <strong><code>Shape</code></strong> ，它有一个 <strong><code>area()</code></strong> 函数，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> Shape</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  virtual</span><span style="color: light-dark(#D73A49, #F97583);"> int</span><span style="color: light-dark(#6F42C1, #B392F0);"> area</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p>请注意，我们没有为 <strong><code>area()</code></strong> 提供定义（主体），而是在前面有 <strong><code>virtual</code></strong> 关键字，并且用 <strong><code>= 0</code></strong> 代替了主体。这些结合起来意味着所有从 <strong><code>Shape</code></strong> 继承的类都必须为自己定义 <strong><code>area()</code></strong> 。 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-2/#fn6">[6]</a><a class="cite" href="#ref-1" aria-label="源码 1">[1]</a> 然后我们修改 <strong><code>Rectangle</code></strong> ，表明它继承自 <strong><code>Shape</code></strong> ，并且在这里我们需要在 <strong><code>virtual</code></strong> 前面加上 <strong><code>area</code></strong> ，出于一些我们不需要详细说明的技术原因。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> Rectangle</span><span> :</span><span style="color: light-dark(#D73A49, #F97583);"> public</span><span style="color: light-dark(#6F42C1, #B392F0);"> Shape</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> width</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> height</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>  ...</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  virtual</span><span style="color: light-dark(#D73A49, #F97583);"> int</span><span style="color: light-dark(#6F42C1, #B392F0);"> area</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    return</span><span> width</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span> height</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p>所有这些的结果是，我们现在可以写一个函数，它可以接受任何形状并执行操作，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> print_area</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">Shape</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#E36209, #FFAB70);">s</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Area = </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> s</span><span>-&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);">area</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>如果我们有 <strong><code>Rectangle r</code></strong> ，那么 <strong><code>print_area()</code></strong> 可以像预期的那样被调用：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">print_area</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span>r</span><span>)</span><span>;</span></span></code></pre>
+<p>如果你留心观察，会发现我提到过你可以在任何可以使用 <strong><code>Shape</code></strong> 指针的地方使用 <strong><code>Rectangle</code></strong> 指针。然而，你不能在任何可以使用 <strong><code>Shape</code></strong> 的地方使用 <strong><code>Rectangle</code></strong> 。如果你尝试将 <strong><code>Rectangle</code></strong> 赋值给 <strong><code>Shape</code></strong> ，最终得到的结果将具有 <strong><code>Shape</code></strong> 的属性但没有 <strong><code>Rectangle</code></strong> 的属性。这被称为对象切片，通常不是你想要的结果。</p>
+<h3 id="gou-zao-han-shu-he-xi-gou-han-shu"><strong>构造函数和析构函数</strong><a class="zola-anchor" href="#gou-zao-han-shu-he-xi-gou-han-shu" aria-label="gou-zao-han-shu-he-xi-gou-han-shu"></a></h3>
+<p>为了理解基本的 C++内存管理，我们还需要一个 C++特性，那就是构造函数（通常缩写为 ctors）和析构函数（dtors）。到目前为止，我们只是通过设置字段来初始化东西，但 C++允许我们做更多：一个类可以有一个函数，在创建该类的对象时运行。对于这样一个简单的对象来说，这其实没什么大用，但作为一个例子，假设我们想在每次有人创建一个 <strong><code>Rectangle</code></strong> 时打印一些用于调试的信息。那么我们可以这样做：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> Rectangle</span><span> :</span><span style="color: light-dark(#D73A49, #F97583);"> public</span><span style="color: light-dark(#6F42C1, #B392F0);"> Shape</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> width</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> height</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Constructor</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  Rectangle</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">int</span><span style="color: light-dark(#E36209, #FFAB70);"> w</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> int</span><span style="color: light-dark(#E36209, #FFAB70);"> h</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>     width</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> w</span><span>;</span></span>
+<span class="giallo-l"><span>     height</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> h</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">     printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Rectangle created with width=</span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#032F62, #9ECBFF);"> height=</span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> width</span><span>,</span><span> height</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>  ...</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p>构造函数也需要初始化对象中的字段，就像我们在这里所做的那样。然后，当你想要创建一个 <strong><code>Rectangle</code></strong> 时，你可以这样做：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Rectangle r(10, 20);</span></span></code></pre>
+<p>这会在栈上创建一个 <strong><code>Rectangle</code></strong> 。如果你想在堆上创建一个 <strong><code>Rectangle</code></strong> ，你不用 <strong><code>malloc()</code></strong> ，而是使用一个名为 <strong><code>new</code></strong> 的新运算符，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Rectangle *r = new Rectangle(10, 20);</span></span></code></pre>
+<p><strong><code>new</code></strong> 告诉 C++ 编译器这是一个对象，应该运行构造函数（概念上就像调用 <strong><code>malloc()</code></strong> 然后调用构造函数）。如果你使用 <strong><code>malloc()</code></strong> ，你只会得到适当大小的未初始化内存。</p>
+<p>C++ 还支持析构函数，它们是在对象销毁之前运行的函数。但你可能会问，对象何时被销毁。记得我之前说过，在 C 中释放对象只是意味着你释放内存供其他用途使用吗？然而，C++ 对对象生命周期有更丰富的概念：每当 C 对象只需返回其内存时，C++ 就将其视为对象被销毁。这意味着：</p>
+<ul>
+<li>如果对象在栈上，当对象超出作用域时（例如，当函数返回时）。</li>
+<li>如果对象在堆上，当它被显式地用 <strong><code>delete</code></strong> 销毁时（注意：不是 <strong><code>free()).</code></strong> 如果你有指向栈上对象的指针，当它超出作用域时，你会得到一个内存泄漏，就像在 C 语言中一样。</li>
+</ul>
+<p>析构函数这样编写：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> Rectangle</span><span> :</span><span style="color: light-dark(#D73A49, #F97583);"> public</span><span style="color: light-dark(#6F42C1, #B392F0);"> Shape</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> width</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> height</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Destructor</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  ~Rectangle</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">     printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Rectangle destroyed with width=</span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#032F62, #9ECBFF);"> height=</span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> width</span><span>,</span><span> height</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>  ...</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p><strong><code>~</code></strong> 前缀表示这是一个析构函数。请注意，析构函数仍然可以访问成员变量，这就是它能够打印它们的原因。只要它们是普通变量而不是指针，它就不需要对他们做任何处理，因为当对象最终被销毁时，它们会自动被销毁。然而，如果它们是指针，析构函数需要调用 <strong><code>delete</code></strong> ，否则很可能会出现内存泄漏（除非数据在其他地方被引用）。在任一情况下，成员变量的析构函数也会作为销毁过程的一部分被运行。</p>
+<p>将所有内容结合起来，如果我们有以下程序：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span>Rectangle</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>r</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Rectangle</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">10</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 20</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>r</span><span>-&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);">print_area</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">delete</span><span> r</span><span>;</span></span></code></pre>
+<p>我们预期会看到：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span>Rectangle</span><span> created</span><span> with</span><span> width</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);">10</span><span> height</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);">2</span></span>
+<span class="giallo-l"><span>Area</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 20</span></span>
+<span class="giallo-l"><span>Rectangle</span><span> destroyed</span><span> with</span><span> width</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);">10</span><span> height</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);">2</span></span></code></pre>
+<p>你会注意到，我在进行 <strong><code>new</code></strong> 操作时并没有检查错误，这与 C 语言不同，在 C 语言中我们必须检查 <strong><code>malloc()</code></strong> 是否失败。默认情况下，如果 <strong><code>new</code></strong> 无法分配内存，它将崩溃程序而不是返回错误（或者一个空指针）。这个技术的术语是 <strong><code>new</code></strong> 是“不可失败的”，而 <strong><code>malloc()</code></strong> 是“可失败的”，因此迫使你必须处理分配失败。可以通过使用 <strong><code>std::new_throw</code></strong> 告诉 C++ 你希望 <strong><code>new</code></strong> 是可失败的，在这种情况下， <strong><code>new</code></strong> 将像 <strong><code>malloc()</code></strong> 一样返回 <strong><code>nullptr</code></strong> (0)。不可失败的内存分配是较新语言中的一种常见模式，其中许多语言甚至根本不允许你检测内存失败；它们只是崩溃程序。这是好是坏是一个见仁见智的问题。</p>
+<h3 id="raii"><strong>RAII</strong><a class="zola-anchor" href="#raii" aria-label="raii"></a></h3>
+<p>我们现在有了显著改进内存分配所需的组件。让我们回到我们之前的程序，而不是仅仅有一个原始指针，我们将定义一个包含行列表的类。它看起来像这样：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> Data</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>lines</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  size_t</span><span> num_lines</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  Data</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    lines</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> nullptr</span><span>;</span></span>
+<span class="giallo-l"><span>    num_lines</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  ~Data</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    for</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">size_t</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span>num_lines</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">      free</span><span>(</span><span>lines</span><span>[</span><span>i</span><span>]</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    free</span><span>(</span><span>lines</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p>这是之前相同的数据结构，除了我们做了以下修改：</p>
+<ol>
+<li>将局部变量移入类中。</li>
+<li>将初始化逻辑放在构造函数中，将清理逻辑放在析构函数中。</li>
+</ol>
+<p>程序的其余部分保持不变，除了我们需要通过 <strong><code>data</code></strong> 对象来访问 <strong><code>lines</code></strong> 和 <strong><code>num_lines</code></strong> 。注意，我们永远不需要显式调用析构函数，它会在我们返回函数时自动运行。这可能看起来是一个小的改进，但让我们回到第一部分中我们讨论的错误处理案例。回想一下那段代码看起来是这样的：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> status </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> OK</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>  ...</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>l </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> fgets</span><span>(</span><span>line</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span>line</span><span>)</span><span>,</span><span> fp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>l</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      break</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> End of file (hopefully).</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">l</span><span>[</span><span style="color: light-dark(#6F42C1, #B392F0);">strlen</span><span>(</span><span>l</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">-</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>]</span><span style="color: light-dark(#D73A49, #F97583);"> !=</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>      status </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> BAD_LINE_ERROR</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      goto</span><span> error</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>    ...</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>error:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Clean up.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  fclose</span><span>(</span><span>fp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  for</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">size_t</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span>num_lines</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    free</span><span>(</span><span style="color: light-dark(#E36209, #FFAB70);">lines</span><span>[</span><span>i</span><span>]</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  free</span><span>(</span><span>lines</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> status</span><span>;</span></span></code></pre>
+<p>我们不得不有一个特殊的、容易出错的 <strong><code>error:</code></strong> 块来执行清理工作。现在让我们看看（几乎）相同的 C++ 代码：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  Data</span><span style="color: light-dark(#6F42C1, #B392F0);"> data</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>  ...</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>l</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> fgets</span><span>(</span><span>line</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span>line</span><span>)</span><span>,</span><span> fp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>l</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      break</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> End of file (hopefully).</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span>l</span><span>[</span><span style="color: light-dark(#6F42C1, #B392F0);">strlen</span><span>(</span><span>l</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">-</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>]</span><span style="color: light-dark(#D73A49, #F97583);"> !=</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">       return</span><span> BAD_LINE_ERROR</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>    ...</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Clean up.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  fclose</span><span>(</span><span>fp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> OK</span><span>;</span></span></code></pre>
+<p>通过使用析构函数，我们完全消除了潜在的内存泄漏：任何导致 <strong><code>data</code></strong> 超出作用域的情况都会自动调用析构函数，因此我们分配的内存会被清理。然而，我们仍然存在一个泄漏：文件指针 <strong><code>fp</code></strong> ，在正常情况下会被正确清理，但在错误情况下不会。如果我们愿意，可以通过创建一个新类来包装 <strong><code>fp</code></strong> 来解决这个问题，但 C++ 已经使用 <strong><code>std::fstream</code></strong> 为我们完成了这件事，用法如下：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">fstream</span><span style="color: light-dark(#6F42C1, #B392F0);"> fs</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">input.txt</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">fstream</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">in</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>fs</span><span>.</span><span>open</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  abort</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>fs</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">getline</span><span>(</span><span>line</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1024</span><span>)</span><span>;</span></span></code></pre>
+<p>如果我们使用 <strong><code>std::fstream</code></strong> ，则完全无需清理文件，因为它会自动发生，最终的代码块看起来就像：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> OK</span><span>;</span></span></code></pre>
+<p>这种内存管理方式通常被称为"RAII"，全称为"Resource Acquisition Is Initialization"。RAII 并不是一个特别清晰的名字，大多数人只是直接说"RAII"。其核心思想是：对象的创建过程（例如 <strong><code>Data</code></strong> 或 <strong><code>fstream</code></strong> ）会分配其资源，而对象的销毁过程会释放其资源，只要你有对象的有效副本，就知晓其安全可使用，一旦对象超出作用域，清理工作将自动完成。如您所见，RAII 确实简化了内存管理，通常被认为是 C++内存管理的最便捷方式（尽管也有不少 RAII 的反对者）。
+需要注意的是，RAII 之所以能起作用，是因为对象位于栈上，但持有堆上的资源。这样当函数返回时，对象会自动销毁。如果你改为在堆上分配对象，并在栈上存储指针，我们仍然会面临问题。我将在后续文章中探讨如何解决这个问题。</p>
+<h2 id="rong-qi"><strong>容器</strong><a class="zola-anchor" href="#rong-qi" aria-label="rong-qi"></a></h2>
+<p>将我们存储的行列表放入类中能起到一定作用，但这并不是最佳方案。我们不得不创建这个新的 <strong><code>Data</code></strong> 类，然后需要通过类来添加新行和排序行。当然，我们可以为 <strong><code>Data</code></strong> 添加新的接口，但 C++ 已经通过提供容器为我们完成了繁重的列表工作。容器基本上只是一个用于存储一定数量其他对象的对象的术语，比如列表、向量或映射。还记得我们最初的 Python 版本中的 <strong><code>all_lines = []</code></strong> 吗？那就是一个容器。这是我们的新程序，使用了一些 C++ 容器重写。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span>vector</span><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span>string</span><span style="color: light-dark(#D73A49, #F97583);">&gt;</span><span> lines</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span>string</span><span> line</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">fstream</span><span style="color: light-dark(#6F42C1, #B392F0);"> fs</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">input.txt</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">fstream</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">in</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 1. Read in the file.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>fs</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">is_open</span><span>(</span><span>)</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    abort</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  while</span><span> (</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">getline</span><span>(</span><span>fs</span><span>,</span><span> line</span><span>)</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">good</span><span>(</span><span>)</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    lines</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">push_back</span><span>(</span><span>line</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 2. Sort the list.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">sort</span><span>(</span><span>lines</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">begin</span><span>(</span><span>)</span><span>,</span><span> lines</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">end</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 3. Print out the result.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  for</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">size_t</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span>lines</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">size</span><span>(</span><span>)</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">%s</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> lines</span><span>[</span><span>i</span><span>]</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">c_str</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>这里需要关注的关键行是以下这一行：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span>vector</span><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span>string</span><span style="color: light-dark(#D73A49, #F97583);">&gt;</span><span> lines</span><span>;</span></span></code></pre>
+<p>这会创建一个名为 <strong><code>lines</code></strong> 的 "vector"，它本质上是一个可以像数组一样进行索引的自增长容器。 <strong><code>lines</code></strong> 将包含任意数量的 <strong><code>string</code></strong> 类型的对象，而 <strong><code>string</code></strong> 并非出人意料，它是一个包含字符序列的 C++ 对象。这大致类似于 Python 代码 <strong><code>all_lines = []</code></strong> ，但 Python 列表可以包含混合类型的对象，例如：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="python"><span class="giallo-l"><span>all_lines</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> [</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">abc</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span><span>]</span></span></code></pre>
+<p>其中包含一个字符串和一个整数；这个向量只能包含字符串。</p>
+<p>容器极大地简化了操作，因为现在当我们想将读取的行添加到行列表中时，只需一行代码：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  while</span><span> (</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">getline</span><span>(</span><span>fs</span><span>,</span><span> line</span><span>)</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">good</span><span>(</span><span>)</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    lines</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">push_back</span><span>(</span><span>line</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>这取代了我们之前复杂的机制，之前我们需要手动在 <strong><code>lines</code></strong> 中腾出空间，然后将字符串复制到 lines 中，因为 C++会为我们处理所有这些操作。此外，我们不必担心字符串太大，因为 <strong><code>std::getline()</code></strong> 会自动扩展我们的缓冲区（ <strong><code>line</code></strong> ）到所需的大小，这消除了许多错误情况。然而，如果我们确实遇到了错误，RAII 当然会进行清理。例如，以下代码会在行长度超过 1024 个字符时返回错误。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  while</span><span> (</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">getline</span><span>(</span><span>fs</span><span>,</span><span> line</span><span>)</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">good</span><span>(</span><span>)</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span>line</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">size</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> &gt;</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1024</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">       return</span><span> BAD_LINE_ERROR</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>    lines</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">push_back</span><span>(</span><span>line</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>由于我们使用了 RAII，这完全没问题，文件和字符串列表都会被正确清理。</p>
+<p>排序也是一行代码，不过语法有点丑陋。你可以大致看出这里发生了什么，即我们提供了向量的第一个和最后一个元素，然后 <strong><code>std::sort()</code></strong> 函数自动处理。具体细节有点微妙，不属于这篇帖子的讨论范围。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 2. Sort the list.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">sort</span><span>(</span><span>lines</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">begin</span><span>(</span><span>)</span><span>,</span><span> lines</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">end</span><span>(</span><span>)</span><span>)</span><span>;</span></span></code></pre>
+<p>这留给我们最后一个部分，即遍历排序后的行列表并打印它们。这段代码与之前的版本最相似，主要区别在于我们不需要记住有多少行，因为 <strong><code>.size()</code></strong> 函数可以让我们询问一个向量有多大：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 3. Print out the result.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  for</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">size_t</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span>lines</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">size</span><span>(</span><span>)</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">%s</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> lines</span><span>[</span><span>i</span><span>]</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">c_str</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>另一个变化是我们必须使用 <strong><code>.c_str()</code></strong> 方法来获取底层的 <strong><code>char *</code></strong> 并将其传递给 <strong><code>printf()</code></strong> ，因为 <strong><code>printf()</code></strong> 不知道如何处理 C++字符串。
+这并不是非常地道的 C++，原因有几点：</p>
+<ol>
+<li>C++有自己的函数用于向控制台打印内容，大多数程序员也更倾向于使用这些函数。这些函数可以直接接收字符串，而无需使用 <strong><code>c_str()</code></strong> 。</li>
+<li>在现代 C++中，你会使用迭代器（ <strong><code>for (auto x : lines)</code></strong> ）。</li>
+</ol>
+<p>更现代的代码看起来是这样的：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  for</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">auto</span><span> x</span><span> :</span><span> lines</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    std</span><span>::</span><span>cout</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span> x</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span>endl</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>我以不太符合惯用法的方式编写它是出于两个原因。首先，这种方式更熟悉，我试图一次不要引入太多新事物。理解这里发生的事情需要一系列新的概念。其次，更重要的是，它说明了关于 C++的一个重要方面，即虽然更好的现代技术已经可用，但你并非必须使用它们，事实上 C++允许你做各种不安全的事情。例如：</p>
+<ul>
+<li>向 vector 元素进行数组风格的访问不会进行边界检查，所以如果我读取一行后执行 <strong><code>lines[100000]</code></strong> ，可能会发生任何事情，包括编译器决定删除你的所有文件、开始挖比特币，或者拨打 911（这里的术语是未定义行为）。</li>
+<li><strong><code>c_str()</code></strong> 返回一个指向字符串对象用来存储其值的内部存储的指针（自 C++11 起），这意味着我们必须像之前一样关注所有相同的作用域生命周期问题。例如，如果我们从这个函数返回 <strong><code>c_str()</code></strong> 的值，那么这个值将不安全，因为它会指向在字符串出作用域时已被销毁的存储。</li>
+</ul>
+<p>关键点在于 C++提供了安全处理这些对象的方法，但它也允许你做所有旧的 C 语言不安全操作。</p>
+<h3 id="qian-kao-bei-he-shen-kao-bei"><strong>浅拷贝和深拷贝</strong><a class="zola-anchor" href="#qian-kao-bei-he-shen-kao-bei" aria-label="qian-kao-bei-he-shen-kao-bei"></a></h3>
+<p>记得我之前说过，当您将一个变量赋值给另一个变量时，C 只是复制内部值。这包括结构体，所以例如当我们执行以下操作时：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">struct</span><span> rectangle </span><span>{</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> width</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> height</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>rectangle r </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> {</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span> }</span><span>;</span></span>
+<span class="giallo-l"><span>rectangle r2 </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> r</span><span>;</span></span></code></pre>
+<p><strong><code>r2</code></strong> 变成了 <strong><code>r</code></strong> 的副本，它们完全独立，所以在以下代码中：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span>rectangle r </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> {</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span> }</span><span>;</span></span>
+<span class="giallo-l"><span>rectangle r2 </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> r</span><span>;</span></span>
+<span class="giallo-l"><span>r2.height </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> I&#39;m a square!</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Rectangle 1: </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#032F62, #9ECBFF);"> x </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> r1.width</span><span>,</span><span> r1.height</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Rectangle 2: </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#032F62, #9ECBFF);"> x </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> r2.width</span><span>,</span><span> r2.height</span><span>)</span><span>;</span></span></code></pre>
+<p>我们会得到输出：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Rectangle 1: 10 x 2</span></span>
+<span class="giallo-l"><span>Rectangle 2: 10 x 10</span></span></code></pre>
+<p>当结构体中的一个字段是指针时，情况也是如此。例如：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> Wrap strdup so that we don&#39;t have to error check every</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> time we use it.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#6F42C1, #B392F0);">infallible_strdup</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#E36209, #FFAB70);">from</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>retval </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> strdup</span><span>(</span><span>from</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>retval</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    abort</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Out of memory</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> retval</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">struct</span><span> rectangle </span><span>{</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>name</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> width</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> height</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>rectangle r1 </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> {</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> infallible_strdup</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Rectangle 1</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span> }</span><span>;</span></span>
+<span class="giallo-l"><span>rectangle r2 </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> r</span><span>;</span></span>
+<span class="giallo-l"><span>r2.height </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> I&#39;m a square!</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">strcpy</span><span>(</span><span>r2.name</span><span>,</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Square 1</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">%s</span><span style="color: light-dark(#032F62, #9ECBFF);">: </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#032F62, #9ECBFF);"> x </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> r1.name</span><span>,</span><span> r1.width</span><span>,</span><span> r1.height</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">%s</span><span style="color: light-dark(#032F62, #9ECBFF);">: </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#032F62, #9ECBFF);"> x </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> r2.name</span><span>,</span><span> r2.width</span><span>,</span><span> r2.height</span><span>)</span><span>;</span></span></code></pre>
+<p>注意：我添加了 <strong><code>infallible_strdup()</code></strong> ，因为我厌倦了反复编写错误检查，而且我认为这会分散代码的主要流程。在真实程序中，你可能会做得更好。</p>
+<p>This prints:  这会打印：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Square 1: 10 x 2</span></span>
+<span class="giallo-l"><span>Square 1: 10 x 10</span></span></code></pre>
+<p>等等，什么情况？大小不同但名称相同。这是因为当我们进行赋值时，我们只是赋值了指针的值而不是字符串的值（即 <strong><code>r1.name == r2.name</code></strong> ），所以 <strong><code>r1.name</code></strong> 和 <strong><code>r2.name</code></strong> 指向的是同一个对象。 <strong><code>strcpy()</code></strong> 只是覆盖了那块内存，结果两个对象都变成了 <strong><code>name = "Square"</code></strong> 。相比之下，因为 <strong><code>width</code></strong> 和 <strong><code>height</code></strong> 只是值，所以 <strong><code>r1</code></strong> 和 <strong><code>r2</code></strong> 中有不同的值，如下所示：</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/asset-01.png" alt="image.png" /></p>
+<p>这通常被称为"浅拷贝"，与"深拷贝"相对，在深拷贝的情况下， <strong><code>r1</code></strong> 和 <strong><code>r2</code></strong> 中会有两个不同的字符串。在这种情况下进行深拷贝显然需要为 <strong><code>r2.name</code></strong> 分配新的内存，然后将字符串的内容复制到其中（可能通过某种 API 如 <strong><code>infallible_strdup</code></strong> 进行）。如果我们想在 C 语言中实现深拷贝，需要显式地去做。例如：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> copy_rectangle</span><span>(</span><span>rectangle </span><span style="color: light-dark(#D73A49, #F97583);">*</span><span style="color: light-dark(#E36209, #FFAB70);">to</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> const</span><span> rectangle </span><span style="color: light-dark(#D73A49, #F97583);">*</span><span style="color: light-dark(#E36209, #FFAB70);">from</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    to</span><span>.</span><span>name</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> infallible_strdup</span><span>(</span><span>from</span><span>.</span><span>name</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    to</span><span>.</span><span>width</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> from</span><span>.</span><span>width</span><span>;</span></span>
+<span class="giallo-l"><span>    to</span><span>.</span><span>height</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> from</span><span>.</span><span>height</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>结果看起来是这样的：</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/asset-02.png" alt="image.png" /></p>
+<h3 id="kao-bei-gou-zao-han-shu"><strong>拷贝构造函数</strong><a class="zola-anchor" href="#kao-bei-gou-zao-han-shu" aria-label="kao-bei-gou-zao-han-shu"></a></h3>
+<p>默认情况下，C++也进行浅拷贝，但它提供了一个机制，让你能做得更好。当你从一个同类型的对象创建另一个 C++对象时，编译器会调用所谓的"拷贝构造函数"，这是新对象的一个特殊方法，它将你要拷贝的对象作为参数。例如，如果我们只想对 <strong><code>Rectangle</code></strong> 进行浅拷贝，它看起来会像这样（回想一下，在方法中成员变量的未限定名称仅指向当前对象）：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  Rectangle</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">const</span><span> Rectangle</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span> other</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    name</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> name</span><span>;</span></span>
+<span class="giallo-l"><span>    width</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> other</span><span>.</span><span>width</span><span>;</span></span>
+<span class="giallo-l"><span>    height</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> other</span><span>.</span><span>height</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>这和上面发生的事情完全一样，但我们现在是显式地做了。如果你不提供自己的拷贝构造函数，C++会生成一个执行浅拷贝的构造函数，也就是说基本上就是这段代码。但你也可以提供一个拷贝构造函数，让它做任何你想做的事情。 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-2/#fn14">[14]</a><a class="cite" href="#ref-2" aria-label="源码 2">[2]</a> 例如，这里是一个深拷贝：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  Rectangle</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">const</span><span> Rectangle</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span> other</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> Deep copy of |name|</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>tmp</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> infallible_strdup</span><span>(</span><span>other</span><span>.</span><span>name</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> Just copy |width| and |height| because they are</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> numbers and don&#39;t point to other memory.</span></span>
+<span class="giallo-l"><span>    width</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> other</span><span>.</span><span>width</span><span>;</span></span>
+<span class="giallo-l"><span>    height</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> other</span><span>.</span><span>height</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>请注意，我们不需要为 <strong><code>width</code></strong> 和 <strong><code>height</code></strong> 做任何特殊处理，因为它们不是任何对象的指针，只是值。然而，因为我们替换了拷贝构造函数，所以我们需要显式地复制它们。但对于 <strong><code>name</code></strong> ，我们希望分配新的内存并将 <strong><code>name</code></strong> 复制到其中。现在让我们做与之前相同的事情，即操作 <strong><code>r2</code></strong> 中的值：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  Rectangle</span><span style="color: light-dark(#6F42C1, #B392F0);"> r1</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Rectangle 1</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  Rectangle</span><span> r2</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> r1</span><span>;</span></span>
+<span class="giallo-l"><span>  r2</span><span>.</span><span>height</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> I&#39;m a square!</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  strcpy</span><span>(</span><span>r2</span><span>.</span><span>name</span><span>,</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Square 1</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">%s</span><span style="color: light-dark(#032F62, #9ECBFF);">: </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#032F62, #9ECBFF);"> x </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> r1</span><span>.</span><span>name</span><span>,</span><span> r1</span><span>.</span><span>width</span><span>,</span><span> r1</span><span>.</span><span>height</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">%s</span><span style="color: light-dark(#032F62, #9ECBFF);">: </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#032F62, #9ECBFF);"> x </span><span style="color: light-dark(#005CC5, #79B8FF);">%d</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> r2</span><span>.</span><span>name</span><span>,</span><span> r2</span><span>.</span><span>width</span><span>,</span><span> r2</span><span>.</span><span>height</span><span>)</span><span>;</span></span></code></pre>
+<p>这得到了我们想要的结果：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Rectangle 1: 10 x 2</span></span>
+<span class="giallo-l"><span>Square 1: 10 x 10</span></span></code></pre>
+<p>此时你可能觉得这不过是语法糖。毕竟， <strong><code>copy_rectangle()</code></strong> 和拷贝构造函数基本上是同样的代码，写 <strong><code>copy_rectangle(r2, r1)</code></strong> 比写 <strong><code>Rectangle r2 = r1</code></strong> 难多少呢？当然，在某种程度上这是真的，因为所有编程语言都是汇编之上的语法糖，但这是非常有用的语法糖。</p>
+<p>考虑如果我们有如下类会发生什么：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> TwoRectangles</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);"> public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">   Rectangle</span><span> r1</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">   Rectangle</span><span> r2</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>如果我们现在这样做：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span>TwoRectangles</span><span> t1</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> t2</span><span>;</span></span></code></pre>
+<p>这会正常工作，因为 <strong><code>TwoRectangles</code></strong> 的默认拷贝构造函数在尝试从 <strong><code>t2</code></strong> 创建 <strong><code>t1</code></strong> 时会调用 <strong><code>Rectangle</code></strong> 的拷贝构造函数。相比之下，如果没有这个特性，我们就需要编写 <strong><code>copy_two_rectangles()</code></strong> ：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> copy_two_rectangles</span><span>(</span><span>TwoRectangles </span><span style="color: light-dark(#D73A49, #F97583);">*</span><span style="color: light-dark(#E36209, #FFAB70);">to</span><span>,</span><span> TwoRectangles </span><span style="color: light-dark(#D73A49, #F97583);">*</span><span style="color: light-dark(#E36209, #FFAB70);">from</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  copy_rectangle</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span>to</span><span>-&gt;</span><span>r1</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>from</span><span>-&gt;</span><span>r1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  copy_rectangle</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span>to</span><span>-&gt;</span><span>r2</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>from</span><span>-&gt;</span><span>r2</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>基本上，只要你在处理的对象只包含其他正确实现了拷贝操作的对象，那么当你尝试拷贝它们时，它们就会正常工作，而无需你做任何特殊处理。在小系统中这不是什么大问题，但一旦系统变得庞大，不用考虑编写所有用于递归拷贝所有内容的样板代码就非常方便了。就像我们之前的 <strong><code>area()</code></strong> 方法一样，这个想法是让你能够专注于程序逻辑。</p>
+<p>然而，这只有在对象包含其他对象时才有效。如果对象包含指针，那么这些指针会像往常一样直接被复制，而不会调用拷贝构造函数。幸运的是，C++有一套丰富的容器类，因此你通常——尽管不总是——可以避免在对象中存储指针。在这个特定情况下，如果我们像下面这样使用 C++的 <strong><code>string</code></strong> 类而不是 C 风格的 <strong><code>char *</code></strong> ，那么默认的拷贝构造函数就可以很好地工作，我们就不需要做任何事（这就是为什么我展示了使用 <strong><code>char *</code></strong> 的更糟糕的版本）。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> Rectangle</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span> name</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> width</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  int</span><span> height</span><span>;</span></span>
+<span class="giallo-l"><span>  ...</span></span></code></pre>
+<p>RAII 是一种强大的技术，但我们目前所看到的是一种部分解决方案。在处理对象时（大多）情况良好，但如果我们想处理指针（如我们的 <strong><code>Rectangle</code></strong> 示例），那么如果我们希望它们安全，就需要实现自定义的拷贝构造函数、拷贝赋值运算符等。即使我们想在堆上存储对象，但在栈上有一个指针，这也是真实的。在下一篇文章中，我将介绍一种称为"智能指针"的技术，它有助于解决这些问题。</p>
+<h1 id="can-kao">参考<a class="zola-anchor" href="#can-kao" aria-label="can-kao"></a></h1>
+<p>翻译自<a rel="external" href="https://educatedguesswork.org/posts/memory-management-2/">理解内存管理（第二部分）：C++ 和 RAII --- Understanding Memory Management, Part 2: C++ and RAII</a><a class="cite" href="#ref-3" aria-label="源码 3">[3]</a></p>
+</div>
+  
+  <section class="meta-block references">
+    <h2 class="label">参考</h2>
+    <ol>
+      <li id="ref-1"><a href="https://educatedguesswork.org/posts/memory-management-2/#fn6">[1] [6] ↗</a></li>
+      <li id="ref-2"><a href="https://educatedguesswork.org/posts/memory-management-2/#fn14">[2] [14] ↗</a></li>
+      <li id="ref-3"><a href="https://educatedguesswork.org/posts/memory-management-2/">[3] 理解内存管理（第二部分）：C++ 和 RAII --- Understanding Memory Management, Part 2: C++ and RAII ↗</a></li>
+    </ol>
+  </section>
+
+  
+<section class="meta-block">
+  <h2 class="label">另见</h2>
+  <ol class="nearby">
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/">【翻译】理解内存管理，第六部分：基础垃圾回收</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/">【翻译】理解内存管理，第四部分：Rust 所有权和借用</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/">【翻译】理解内存管理，第五部分：与 Rust 战斗</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/">【翻译】理解内存管理，第三部分：C++智能指针</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/">【翻译】理解内存管理，第一部分：C 语言</a></li>
+  </ol>
+</section>
+
+</article>
+
+  </main>
+  <footer>
+    <a href="https://example.com/atom.xml">订阅</a>
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

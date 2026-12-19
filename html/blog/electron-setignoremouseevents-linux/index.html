@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>electron鼠标穿透兼容linux方案 · hou 的博客</title>
+  <meta name="description" content="electron鼠标穿透兼容linux方案">
+  <meta name="author" content="hou">
+  <link rel="canonical" href="https://example.com/blog/electron-setignoremouseevents-linux/">
+  <meta property="og:site_name" content="hou 的博客">
+  <meta property="og:title" content="electron鼠标穿透兼容linux方案">
+  <meta property="og:description" content="electron鼠标穿透兼容linux方案">
+  <meta property="og:url" content="https://example.com/blog/electron-setignoremouseevents-linux/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh">
+  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
+  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+<meta property="article:published_time" content="2024-12-30">
+<meta property="article:tag" content="Electron">
+<meta property="article:tag" content="总结">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "electron鼠标穿透兼容linux方案",
+  "description": "electron鼠标穿透兼容linux方案",
+  "url": "https://example.com/blog/electron-setignoremouseevents-linux/",
+  "mainEntityOfPage": "https://example.com/blog/electron-setignoremouseevents-linux/",
+  "inLanguage": "zh",
+  "datePublished": "2024-12-30",
+  "dateModified": "2024-12-30",
+  "wordCount": 499,
+  "keywords": ["Electron","总结"]
+,
+  "image": "https://example.com/void-card.png",
+  "author": [{"@type": "Person", "name": "hou"}],
+  "isPartOf": [
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+  ]
+}
+</script><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "electron鼠标穿透兼容linux方案", "item": "https://example.com/blog/electron-setignoremouseevents-linux/"}
+  ]
+}
+</script>
+
+
+</head>
+<body>
+  <header>
+    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <nav aria-label="Main">
+      <a href="https://example.com/blog/">归档</a>
+      <a href="https://example.com/tags/">标签</a>
+      <a href="https://example.com/search/">搜索</a>
+      <a href="https://example.com/about/">关于</a>
+      <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
+    </nav>
+  </header>
+  <main>
+<article>
+  <h1>electron鼠标穿透兼容linux方案</h1>
+  <p class="lede">electron鼠标穿透兼容linux方案</p>
+  <time datetime="2024-12-30">2024.12.30</time>
+  <small>· 2 分钟</small>
+  <div class="tags">
+    <a href="https://example.com/tags/electron/">#Electron</a>
+    <a href="https://example.com/tags/zong-jie/">#总结</a>
+  </div>
+  <div class="prose"><h1 id="bei-jing">背景<a class="zola-anchor" href="#bei-jing" aria-label="bei-jing"></a></h1>
+<p>electron中有一个处理鼠标穿透的API: <strong><code>win.setIgnoreMouseEvents(ignore[, options])</code></strong> <strong>,</strong> 可以忽略窗口内的所有鼠标事件；在设置已经忽略鼠标事件时，可是使用第二个参数<code>forward</code> 设置为 true时，把鼠标移动消息给 Chromium，这样Chromium就可以监听到鼠标事件，并根据条件判断何时禁止鼠标穿透。</p>
+<h1 id="wen-ti">问题<a class="zola-anchor" href="#wen-ti" aria-label="wen-ti"></a></h1>
+<p><strong><code>win.setIgnoreMouseEvents(ignore[, options])</code></strong> 的第二个参数只支持在_<strong>macOS和Windows</strong>_；在Linux上不支持，相当于在linux上设置鼠标穿透后，无法再根据鼠标的事件让鼠标回到Chromium上。</p>
+<h1 id="jie-jue-si-lu">解决思路<a class="zola-anchor" href="#jie-jue-si-lu" aria-label="jie-jue-si-lu"></a></h1>
+<h2 id="gen-ju-zuo-biao-wei-zhi-pan-duan">根据坐标位置判断<a class="zola-anchor" href="#gen-ju-zuo-biao-wei-zhi-pan-duan" aria-label="gen-ju-zuo-biao-wei-zhi-pan-duan"></a></h2>
+<p>前置条件：鼠标移动到一个位置固定的矩形区域内回到Chromium上，移动到其他地方穿透；</p>
+<p>原理：使用主进程监听鼠标的坐标位置，判断是否移动到特定的区域内。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="typescript"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  let</span><span> timer</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> NodeJS</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">Timeout</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#005CC5, #79B8FF);"> null</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> null</span><span>;</span></span>
+<span class="giallo-l"><span>  ipcMain</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">handle</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">setIgnoreMouseEvents</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">_event</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> IpcMainInvokeEvent</span><span>,</span><span style="color: light-dark(#E36209, #FFAB70);"> ignore</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> boolean</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>    log</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">info</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">electron:setIgnoreMouseEvents</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span> ignore</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span>ignore</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>      mainWindow</span><span>?.</span><span style="color: light-dark(#6F42C1, #B392F0);">setIgnoreMouseEvents</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">true</span><span>,</span><span> {</span><span> forward</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> true</span><span> }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      if</span><span> (</span><span>process</span><span>.</span><span>platform</span><span style="color: light-dark(#D73A49, #F97583);"> ===</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">linux</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        if</span><span> (</span><span>timer</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">          clearInterval</span><span>(</span><span>timer</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>          timer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> null</span><span>;</span></span>
+<span class="giallo-l"><span>        }</span></span>
+<span class="giallo-l"><span>        timer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> setInterval</span><span>(</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">          const</span><span style="color: light-dark(#005CC5, #79B8FF);"> point</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> screen</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">getCursorScreenPoint</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">          const</span><span> [</span><span style="color: light-dark(#005CC5, #79B8FF);">x</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> y</span><span>]</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> [</span><span style="color: light-dark(#005CC5, #79B8FF);">100</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 100</span><span>]</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 特定矩形区域的位置</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">          const</span><span> [</span><span style="color: light-dark(#005CC5, #79B8FF);">w</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> h</span><span> ]</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> [</span><span style="color: light-dark(#005CC5, #79B8FF);">100</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 100</span><span>]</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 特定矩形区域的大小</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">          if</span><span> (</span><span>point</span><span>.</span><span>x</span><span style="color: light-dark(#D73A49, #F97583);"> &gt;</span><span> x</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;&amp;</span><span> point</span><span>.</span><span>x</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;</span><span> x</span><span style="color: light-dark(#D73A49, #F97583);"> +</span><span> w</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;&amp;</span><span> point</span><span>.</span><span>y</span><span style="color: light-dark(#D73A49, #F97583);"> &gt;</span><span> y</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;&amp;</span><span> point</span><span>.</span><span>y</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;</span><span> y</span><span style="color: light-dark(#D73A49, #F97583);"> +</span><span> h</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>            mainWindow</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">setIgnoreMouseEvents</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">true</span><span>)</span></span>
+<span class="giallo-l"><span>          }</span></span>
+<span class="giallo-l"><span>        }</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 500</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>      }</span></span>
+<span class="giallo-l"><span>    }</span><span style="color: light-dark(#D73A49, #F97583);"> else</span><span> {</span></span>
+<span class="giallo-l"><span>      mainWindow</span><span>?.</span><span style="color: light-dark(#6F42C1, #B392F0);">setIgnoreMouseEvents</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">false</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      if</span><span> (</span><span>process</span><span>.</span><span>platform</span><span style="color: light-dark(#D73A49, #F97583);"> ===</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">linux</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        if</span><span> (</span><span>timer</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">          clearInterval</span><span>(</span><span>timer</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>          timer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> null</span><span>;</span></span>
+<span class="giallo-l"><span>        }</span></span>
+<span class="giallo-l"><span>      }</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>  }</span><span>)</span><span>;</span></span></code></pre><h2 id="gen-ju-tou-ming-du-pan-duan">根据透明度判断<a class="zola-anchor" href="#gen-ju-tou-ming-du-pan-duan" aria-label="gen-ju-tou-ming-du-pan-duan"></a></h2>
+<p>前置条件：只有不穿透的Chromium区域内是不透明的，其他需要穿透的区域都是透明的；</p>
+<p>原理：使用主进程监听鼠标的坐标位置，判断当前位置是否透明，如果非透明，则让鼠标回到Chromium上。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="typescript"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">let</span><span> timer</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> NodeJS</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">Timeout</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#005CC5, #79B8FF);"> null</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> null</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 事件穿透</span></span>
+<span class="giallo-l"><span>ipcMain</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">handle</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">setIgnoreMouseEvents</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">_event</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> IpcMainInvokeEvent</span><span>,</span><span style="color: light-dark(#E36209, #FFAB70);"> ignore</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> boolean</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>  log</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">info</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">electron:setIgnoreMouseEvents</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span> ignore</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  if</span><span> (</span><span>ignore</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    mainWindow</span><span>?.</span><span style="color: light-dark(#6F42C1, #B392F0);">setIgnoreMouseEvents</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">true</span><span>,</span><span> {</span><span> forward</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> true</span><span> }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span>process</span><span>.</span><span>platform</span><span style="color: light-dark(#D73A49, #F97583);"> ===</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">linux</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      if</span><span> (</span><span>timer</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        clearInterval</span><span>(</span><span>timer</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>        timer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> null</span><span>;</span></span>
+<span class="giallo-l"><span>      }</span></span>
+<span class="giallo-l"><span>      timer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> setInterval</span><span>(</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        const</span><span style="color: light-dark(#005CC5, #79B8FF);"> point</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> screen</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">getCursorScreenPoint</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        const</span><span> [</span><span style="color: light-dark(#005CC5, #79B8FF);">x</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> y</span><span>]</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> mainWindow</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">getPosition</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        const</span><span> [</span><span style="color: light-dark(#005CC5, #79B8FF);">w</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> h</span><span> ]</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> mainWindow</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">getSize</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        if</span><span> (</span><span>point</span><span>.</span><span>x</span><span style="color: light-dark(#D73A49, #F97583);"> &gt;</span><span> x</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;&amp;</span><span> point</span><span>.</span><span>x</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;</span><span> x</span><span style="color: light-dark(#D73A49, #F97583);"> +</span><span> w</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;&amp;</span><span> point</span><span>.</span><span>y</span><span style="color: light-dark(#D73A49, #F97583);"> &gt;</span><span> y</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;&amp;</span><span> point</span><span>.</span><span>y</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;</span><span> y</span><span style="color: light-dark(#D73A49, #F97583);"> +</span><span> h</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">          updateIgnoreMouseEvents</span><span>(</span><span>point</span><span>.</span><span>x</span><span style="color: light-dark(#D73A49, #F97583);"> -</span><span> x</span><span>,</span><span> point</span><span>.</span><span>y</span><span style="color: light-dark(#D73A49, #F97583);"> -</span><span> y</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>        }</span></span>
+<span class="giallo-l"><span>      }</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 500</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>  }</span><span style="color: light-dark(#D73A49, #F97583);"> else</span><span> {</span></span>
+<span class="giallo-l"><span>    mainWindow</span><span>?.</span><span style="color: light-dark(#6F42C1, #B392F0);">setIgnoreMouseEvents</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">false</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span>process</span><span>.</span><span>platform</span><span style="color: light-dark(#D73A49, #F97583);"> ===</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">linux</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      if</span><span> (</span><span>timer</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        clearInterval</span><span>(</span><span>timer</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>        timer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> null</span><span>;</span></span>
+<span class="giallo-l"><span>      }</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>}</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#6F42C1, #B392F0);"> updateIgnoreMouseEvents</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> async</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">x</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> number</span><span>,</span><span style="color: light-dark(#E36209, #FFAB70);"> y</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> number</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> image</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> await</span><span> mainWindow</span><span>.</span><span>webContents</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">capturePage</span><span>(</span><span>{</span></span>
+<span class="giallo-l"><span>    x</span><span>,</span><span> y</span><span>,</span><span> width</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span><span>,</span><span> height</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span><span>,</span></span>
+<span class="giallo-l"><span>  }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> buffer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> image</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">getBitmap</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>  mainWindow</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">setIgnoreMouseEvents</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>buffer</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">3</span><span>]</span><span>)</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h1 id="zong-jie">总结<a class="zola-anchor" href="#zong-jie" aria-label="zong-jie"></a></h1>
+<p>还有一种web的穿透方案，禁用硬件加速，使用纯web端的css属性<code>pointer-events</code> 做事件穿透。</p>
+</div>
+  
+
+  
+<section class="meta-block">
+  <h2 class="label">另见</h2>
+  <ol class="nearby">
+    <li><a href="https://example.com/blog/summary-of-electron-development-issues/">Electron开发问题汇总</a></li>
+    <li><a href="https://example.com/blog/tauriru-men-ji-shi-yong-zong-jie/">Tauri入门及使用总结</a></li>
+    <li><a href="https://example.com/blog/windowsshang-gou-jian-rustcheng-xu-dong-tai-lian-jie-ku-que-shi-wen-ti-jie-jue-fang-an/">windows上构建rust程序，动态链接库缺失问题解决方案</a></li>
+    <li><a href="https://example.com/blog/webcodecs-introduction/">【webcodecs】概览及介绍</a></li>
+    <li><a href="https://example.com/blog/audiodata-processing-in-webcodecs-api/">WebCodecs API 中的 AudioData 处理</a></li>
+  </ol>
+</section>
+
+</article>
+
+  </main>
+  <footer>
+    <a href="https://example.com/atom.xml">订阅</a>
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

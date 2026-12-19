@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>Tauri入门及使用总结 · hou 的博客</title>
+  <meta name="description" content="Tauri入门及使用总结">
+  <meta name="author" content="hou">
+  <link rel="canonical" href="https://example.com/blog/tauriru-men-ji-shi-yong-zong-jie/">
+  <meta property="og:site_name" content="hou 的博客">
+  <meta property="og:title" content="Tauri入门及使用总结">
+  <meta property="og:description" content="Tauri入门及使用总结">
+  <meta property="og:url" content="https://example.com/blog/tauriru-men-ji-shi-yong-zong-jie/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh">
+  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
+  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+<meta property="article:published_time" content="2026-02-03">
+<meta property="article:tag" content="总结">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Tauri入门及使用总结",
+  "description": "Tauri入门及使用总结",
+  "url": "https://example.com/blog/tauriru-men-ji-shi-yong-zong-jie/",
+  "mainEntityOfPage": "https://example.com/blog/tauriru-men-ji-shi-yong-zong-jie/",
+  "inLanguage": "zh",
+  "datePublished": "2026-02-03",
+  "dateModified": "2026-02-03",
+  "wordCount": 1681,
+  "keywords": ["总结"]
+,
+  "image": "https://example.com/void-card.png",
+  "author": [{"@type": "Person", "name": "hou"}],
+  "citation": [
+    {"@type": "CreativeWork", "name": "实验性 Tauri Verso 集成 |金牛座 --- Experimental Tauri Verso Integration | Tauri", "url": "https://tauri.app/blog/tauri-verso-integration/"}
+    ,{"@type": "CreativeWork", "name": "https://github.com/electron/electron/blob/main/docs/breaking-changes.md", "url": "https://github.com/electron/electron/blob/main/docs/breaking-changes.md"}
+    ,{"@type": "CreativeWork", "name": "为什么选择 Electron | Electron", "url": "https://www.electronjs.org/zh/docs/latest/why-electon"}
+  ],
+  "isPartOf": [
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+  ]
+}
+</script><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "Tauri入门及使用总结", "item": "https://example.com/blog/tauriru-men-ji-shi-yong-zong-jie/"}
+  ]
+}
+</script>
+
+
+</head>
+<body>
+  <header>
+    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <nav aria-label="Main">
+      <a href="https://example.com/blog/">归档</a>
+      <a href="https://example.com/tags/">标签</a>
+      <a href="https://example.com/search/">搜索</a>
+      <a href="https://example.com/about/">关于</a>
+      <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
+    </nav>
+  </header>
+  <main>
+<article>
+  <h1>Tauri入门及使用总结</h1>
+  <p class="lede">Tauri入门及使用总结</p>
+  <time datetime="2026-02-03">2026.02.03</time>
+  <small>· 4 分钟</small>
+  <div class="tags">
+    <a href="https://example.com/tags/zong-jie/">#总结</a>
+  </div>
+  <div class="prose"><h1 id="tauriru-men">Tauri入门<a class="zola-anchor" href="#tauriru-men" aria-label="tauriru-men"></a></h1>
+<h2 id="taurijian-jie">Tauri简介<a class="zola-anchor" href="#taurijian-jie" aria-label="taurijian-jie"></a></h2>
+<p>创建小型、快速、安全、跨平台的应用程序。</p>
+<h2 id="you-shi">优势<a class="zola-anchor" href="#you-shi" aria-label="you-shi"></a></h2>
+<ol>
+<li>构建包体积小</li>
+<li>渲染进程使用web生态</li>
+<li>兼容性和Electron比起来不差上下</li>
+</ol>
+<h2 id="lie-shi">劣势<a class="zola-anchor" href="#lie-shi" aria-label="lie-shi"></a></h2>
+<ol>
+<li>需要学习一门语言</li>
+<li>部分笔记本需要安装webview，微软在系统更新是否安装webview这里的策略比较模糊</li>
+<li>缺乏类似 vscode、Notion、Obsidian、Discord等超级应用站台</li>
+</ol>
+<h2 id="an-zhuang">安装<a class="zola-anchor" href="#an-zhuang" aria-label="an-zhuang"></a></h2>
+<p>先决条件：Rust环境和Nodejs环境</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">npm</span><span style="color: light-dark(#032F62, #9ECBFF);"> create</span><span style="color: light-dark(#032F62, #9ECBFF);"> tauri-app@latest</span></span></code></pre><h2 id="xiang-mu-jie-gou"><strong>项目结构</strong><a class="zola-anchor" href="#xiang-mu-jie-gou" aria-label="xiang-mu-jie-gou"></a></h2>
+<p>一个 Tauri 项目通常由两部分组成：一个 Rust 项目和一个 JavaScript 项目（可选），其典型设置如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> package.json</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> index.html</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> src/</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">   ├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> main.js</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> src-tauri/</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">   ├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> Cargo.toml</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">   ├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> Cargo.lock</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">   ├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> build.rs</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">   ├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> tauri.conf.json</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">   ├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> src/</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">   │</span><span style="color: light-dark(#032F62, #9ECBFF);">   ├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> main.rs</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">   │</span><span style="color: light-dark(#032F62, #9ECBFF);">   └──</span><span style="color: light-dark(#032F62, #9ECBFF);"> lib.rs</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">   ├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> icons/</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">   │</span><span style="color: light-dark(#032F62, #9ECBFF);">   ├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> icon.png</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">   │</span><span style="color: light-dark(#032F62, #9ECBFF);">   ├──</span><span style="color: light-dark(#032F62, #9ECBFF);"> icon.icns</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">   │</span><span style="color: light-dark(#032F62, #9ECBFF);">   └──</span><span style="color: light-dark(#032F62, #9ECBFF);"> icon.ico</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">   └──</span><span style="color: light-dark(#032F62, #9ECBFF);"> capabilities/</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">│</span><span style="color: light-dark(#032F62, #9ECBFF);">       └──</span><span style="color: light-dark(#032F62, #9ECBFF);"> default.json</span></span></code></pre><h2 id="qian-duan-pei-zhi">前端配置<a class="zola-anchor" href="#qian-duan-pei-zhi" aria-label="qian-duan-pei-zhi"></a></h2>
+<p>在 tauri.conf.json 中配置：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">&quot;</span><span style="color: light-dark(#6F42C1, #B392F0);">build</span><span style="color: light-dark(#6F42C1, #B392F0);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">:</span><span style="color: light-dark(#032F62, #9ECBFF);"> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    &quot;</span><span style="color: light-dark(#6F42C1, #B392F0);">beforeDevCommand</span><span style="color: light-dark(#6F42C1, #B392F0);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">npm run dev</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">,</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    &quot;</span><span style="color: light-dark(#6F42C1, #B392F0);">devUrl</span><span style="color: light-dark(#6F42C1, #B392F0);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">http://localhost:1420</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">,</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    &quot;</span><span style="color: light-dark(#6F42C1, #B392F0);">beforeBuildCommand</span><span style="color: light-dark(#6F42C1, #B392F0);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">npm run build</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">,</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    &quot;</span><span style="color: light-dark(#6F42C1, #B392F0);">frontendDist</span><span style="color: light-dark(#6F42C1, #B392F0);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">../dist</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span></span>
+<span class="giallo-l"><span>  },</span></span></code></pre>
+<p>对应的package.json中的配置：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  &quot;</span><span style="color: light-dark(#6F42C1, #B392F0);">scripts</span><span style="color: light-dark(#6F42C1, #B392F0);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">:</span><span style="color: light-dark(#032F62, #9ECBFF);"> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    &quot;</span><span style="color: light-dark(#6F42C1, #B392F0);">dev</span><span style="color: light-dark(#6F42C1, #B392F0);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">vite</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">,</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    &quot;</span><span style="color: light-dark(#6F42C1, #B392F0);">build</span><span style="color: light-dark(#6F42C1, #B392F0);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">tsc &amp;&amp; vite build</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">,</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    &quot;</span><span style="color: light-dark(#6F42C1, #B392F0);">preview</span><span style="color: light-dark(#6F42C1, #B392F0);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">vite preview</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">,</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    &quot;</span><span style="color: light-dark(#6F42C1, #B392F0);">tauri</span><span style="color: light-dark(#6F42C1, #B392F0);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">tauri</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span></span>
+<span class="giallo-l"><span>  },</span></span></code></pre><h2 id="tong-xin">通信<a class="zola-anchor" href="#tong-xin" aria-label="tong-xin"></a></h2>
+<p>主要有两种： <strong>Commands 和 Events。</strong></p>
+<h3 id="ming-ling-commands"><strong>命令 (Commands)</strong> <a class="zola-anchor" href="#ming-ling-commands" aria-label="ming-ling-commands"></a></h3>
+<p><strong>特点</strong>：前端主动调用，后端执行后<strong>返回结果</strong>，一对一、同步感强（前端 <code>await</code> 拿到返回值）
+<strong>典型场景</strong>：点击「提交」、查数据、执行一次计算等。
+<strong>Rust：</strong></p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 用 #[tauri::command] 标记，函数名即命令名</span></span>
+<span class="giallo-l"><span>#</span><span>[</span><span>tauri</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span>command</span><span>]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> greet</span><span>(</span><span>name</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> String</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    format!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Hello, </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">! You&#39;ve been greeted from Rust!</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> name</span><span>)</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>ts：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="typescript"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">import</span><span> {</span><span> invoke</span><span> }</span><span style="color: light-dark(#D73A49, #F97583);"> from</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">@tauri-apps/api/core</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 调用命令，传入参数对象，得到返回值</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#005CC5, #79B8FF);"> result</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> await</span><span style="color: light-dark(#6F42C1, #B392F0);"> invoke</span><span>&lt;</span><span style="color: light-dark(#005CC5, #79B8FF);">string</span><span>&gt;</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">greet</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> {</span><span> name</span><span>:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">World</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span> }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>console</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">log</span><span>(</span><span>result</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> &quot;Hello, World! You&#39;ve been greeted from Rust!&quot;</span></span></code></pre><h3 id="events">Events<a class="zola-anchor" href="#events" aria-label="events"></a></h3>
+<p><strong>特点</strong>：后端<strong>主动推送</strong>，前端通过监听事件名接收，可 1:N（多个窗口/多个监听器都能收到）。无返回值。
+<strong>典型场景</strong>：后端任务完成通知、状态变更、进度推送等。</p>
+<p>rust:</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span>app</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">emit</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">global-demo</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> payload</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">map_err</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">|</span><span>e</span><span style="color: light-dark(#D73A49, #F97583);">|</span><span> e</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">to_string</span><span>(</span><span>)</span><span>)</span></span></code></pre>
+<p>ts:</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">useEffect</span><span>(</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  let</span><span> unlisten</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span> (</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> void</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> undefined</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>  listen</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Payload</span><span>&gt;</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">global-demo</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> (</span><span>event</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>    console</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">log</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">收到事件:</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> event</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>payload</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    setEventMsg</span><span>(</span><span>event</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>payload</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>message</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">then</span><span>(</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">fn</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>    unlisten</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> (</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>    unlisten</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 组件卸载时取消监听</span></span>
+<span class="giallo-l"><span>  }</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>,</span><span> [</span><span>]</span><span>)</span><span>;</span></span></code></pre><h2 id="cha-jian">插件<a class="zola-anchor" href="#cha-jian" aria-label="cha-jian"></a></h2>
+<p>Tauri 在设计之初就充分考虑了可扩展性，很多插件支持js调用，意味着一些基础的功能可以用js去适配，可以不用Rust处理。</p>
+<h2 id="zhan-wang">展望<a class="zola-anchor" href="#zhan-wang" aria-label="zhan-wang"></a></h2>
+<ol>
+<li><a rel="external" href="https://tauri.app/blog/tauri-verso-integration/">实验性 Tauri Verso 集成 |金牛座 --- Experimental Tauri Verso Integration | Tauri</a><a class="cite" href="#ref-1" aria-label="源码 1">[1]</a></li>
+</ol>
+<h1 id="taurihe-electrondui-bi">Tauri和Electron对比<a class="zola-anchor" href="#taurihe-electrondui-bi" aria-label="taurihe-electrondui-bi"></a></h1>
+<h2 id="jia-gou">架构<a class="zola-anchor" href="#jia-gou" aria-label="jia-gou"></a></h2>
+<h3 id="tauri">Tauri<a class="zola-anchor" href="#tauri" aria-label="tauri"></a></h3>
+<p>System WebView + Rust Core + Tauri 内置模块（系统托盘|开机自启动|对话框等）</p>
+<h3 id="electron">Electron<a class="zola-anchor" href="#electron" aria-label="electron"></a></h3>
+<p>Chromium + Node.js + Electron 内置模块（系统托盘|开机自启动|对话框等）</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="mermaid"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">graph</span><span style="color: light-dark(#6F42C1, #B392F0);"> TD</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    subgraph </span><span>&quot;</span><span style="color: light-dark(#E36209, #FFAB70);">Electron </span><span style="color: light-dark(#D73A49, #F97583);">(</span><span style="color: light-dark(#032F62, #9ECBFF);">Fat Client</span><span style="color: light-dark(#D73A49, #F97583);">)</span><span>&quot;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">        A</span><span style="color: light-dark(#D73A49, #F97583);">[</span><span style="color: light-dark(#032F62, #9ECBFF);">Frontend: HTML/JS/CSS</span><span style="color: light-dark(#D73A49, #F97583);">]</span><span style="color: light-dark(#D73A49, #F97583);"> --&gt;</span><span style="color: light-dark(#E36209, #FFAB70);"> B</span><span style="color: light-dark(#D73A49, #F97583);">[</span><span style="color: light-dark(#032F62, #9ECBFF);">Renderer Process</span><span style="color: light-dark(#D73A49, #F97583);">]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">        B </span><span style="color: light-dark(#D73A49, #F97583);">--&gt;</span><span style="color: light-dark(#E36209, #FFAB70);"> C</span><span style="color: light-dark(#D73A49, #F97583);">[</span><span style="color: light-dark(#032F62, #9ECBFF);">Bundled Chromium</span><span style="color: light-dark(#D73A49, #F97583);">]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">        B </span><span style="color: light-dark(#D73A49, #F97583);">--&gt;</span><span style="color: light-dark(#E36209, #FFAB70);"> D</span><span style="color: light-dark(#D73A49, #F97583);">[</span><span style="color: light-dark(#032F62, #9ECBFF);">Bundled Node.js</span><span style="color: light-dark(#D73A49, #F97583);">]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">        C </span><span>&amp; </span><span style="color: light-dark(#E36209, #FFAB70);">D </span><span style="color: light-dark(#D73A49, #F97583);">--&gt;</span><span style="color: light-dark(#E36209, #FFAB70);"> E</span><span style="color: light-dark(#D73A49, #F97583);">[</span><span style="color: light-dark(#032F62, #9ECBFF);">Electron API</span><span style="color: light-dark(#D73A49, #F97583);">]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">        E </span><span style="color: light-dark(#D73A49, #F97583);">--&gt;</span><span style="color: light-dark(#E36209, #FFAB70);"> F</span><span style="color: light-dark(#D73A49, #F97583);">[</span><span style="color: light-dark(#032F62, #9ECBFF);">Operating System</span><span style="color: light-dark(#D73A49, #F97583);">]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    end</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    subgraph </span><span>&quot;</span><span style="color: light-dark(#E36209, #FFAB70);">Tauri </span><span style="color: light-dark(#D73A49, #F97583);">(</span><span style="color: light-dark(#032F62, #9ECBFF);">Thin Client</span><span style="color: light-dark(#D73A49, #F97583);">)</span><span>&quot;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">        G</span><span style="color: light-dark(#D73A49, #F97583);">[</span><span style="color: light-dark(#032F62, #9ECBFF);">Frontend: HTML/JS/CSS</span><span style="color: light-dark(#D73A49, #F97583);">]</span><span style="color: light-dark(#D73A49, #F97583);"> --&gt;</span><span style="color: light-dark(#E36209, #FFAB70);"> H</span><span style="color: light-dark(#D73A49, #F97583);">[</span><span style="color: light-dark(#032F62, #9ECBFF);">System WebView</span><span style="color: light-dark(#D73A49, #F97583);">]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">        H </span><span style="color: light-dark(#D73A49, #F97583);">--</span><span style="color: light-dark(#032F62, #9ECBFF);"> IPC: Commands/Events </span><span style="color: light-dark(#D73A49, #F97583);">--&gt;</span><span style="color: light-dark(#E36209, #FFAB70);"> I</span><span style="color: light-dark(#D73A49, #F97583);">[</span><span style="color: light-dark(#032F62, #9ECBFF);">Rust Core / Tauri Runtime</span><span style="color: light-dark(#D73A49, #F97583);">]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">        I </span><span style="color: light-dark(#D73A49, #F97583);">--&gt;</span><span style="color: light-dark(#E36209, #FFAB70);"> J</span><span style="color: light-dark(#D73A49, #F97583);">[</span><span style="color: light-dark(#032F62, #9ECBFF);">Operating System</span><span style="color: light-dark(#D73A49, #F97583);">]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    end</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    style </span><span style="color: light-dark(#E36209, #FFAB70);">C </span><span style="color: light-dark(#E36209, #FFAB70);">fill</span><span>:#</span><span style="color: light-dark(#E36209, #FFAB70);">f96</span><span>,</span><span style="color: light-dark(#E36209, #FFAB70);">stroke</span><span>:#</span><span style="color: light-dark(#E36209, #FFAB70);">333</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    style </span><span style="color: light-dark(#E36209, #FFAB70);">D </span><span style="color: light-dark(#E36209, #FFAB70);">fill</span><span>:#</span><span style="color: light-dark(#E36209, #FFAB70);">f96</span><span>,</span><span style="color: light-dark(#E36209, #FFAB70);">stroke</span><span>:#</span><span style="color: light-dark(#E36209, #FFAB70);">333</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    style </span><span style="color: light-dark(#E36209, #FFAB70);">I </span><span style="color: light-dark(#E36209, #FFAB70);">fill</span><span>:#</span><span style="color: light-dark(#E36209, #FFAB70);">69f</span><span>,</span><span style="color: light-dark(#E36209, #FFAB70);">stroke</span><span>:#</span><span style="color: light-dark(#E36209, #FFAB70);">333</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    style </span><span style="color: light-dark(#E36209, #FFAB70);">H </span><span style="color: light-dark(#E36209, #FFAB70);">fill</span><span>:#</span><span style="color: light-dark(#E36209, #FFAB70);">bbf</span><span>,</span><span style="color: light-dark(#E36209, #FFAB70);">stroke</span><span>:#</span><span style="color: light-dark(#E36209, #FFAB70);">333</span></span></code></pre><h2 id="jian-rong-xing">兼容性<a class="zola-anchor" href="#jian-rong-xing" aria-label="jian-rong-xing"></a></h2>
+<h3 id="tauri-1">Tauri<a class="zola-anchor" href="#tauri-1" aria-label="tauri-1"></a></h3>
+<ol>
+<li>windows:  win7兼容  rustc 1.77.2  tauri 版本不限制</li>
+<li>mac: macOS 10.15</li>
+</ol>
+<h3 id="electron-1">Electron<a class="zola-anchor" href="#electron-1" aria-label="electron-1"></a></h3>
+<ol>
+<li>windows: win7兼容 nodejs 16.9.1 electron 22</li>
+<li>mac:  macOS 10.13</li>
+</ol>
+<p>总结： 在windows和mac系统上两个框架的兼容性差不太多;</p>
+<h2 id="chan-wu-ti-ji">产物体积<a class="zola-anchor" href="#chan-wu-ti-ji" aria-label="chan-wu-ti-ji"></a></h2>
+<h3 id="tauri-2">Tauri<a class="zola-anchor" href="#tauri-2" aria-label="tauri-2"></a></h3>
+<ol>
+<li>windows:  安装包：5MB</li>
+<li>mac: 双架构安装包：10MB</li>
+</ol>
+<h3 id="electron-2">Electron<a class="zola-anchor" href="#electron-2" aria-label="electron-2"></a></h3>
+<ol>
+<li>windows:  安装包：90MB</li>
+<li>mac: 双架构安装包： 180MB</li>
+</ol>
+<p>总结： 在windows和mac系统上两个框架的构建包体积差异很大，特别是mac需要打双架构的包，会放大这种特性；但是在没有webview的系统上，Tauri运行需要额外安装一下webView。</p>
+<h2 id="nei-cun-zhan-yong">内存占用<a class="zola-anchor" href="#nei-cun-zhan-yong" aria-label="nei-cun-zhan-yong"></a></h2>
+<ol>
+<li>tauri 在windows10上内存占用：150MB</li>
+<li>electron 在windows10上内存占用：200MB</li>
+</ol>
+<p>总结： 由于有webview，Tauri在内存占用方面没什么特别明显的优势</p>
+<h2 id="chuang-kou-xian-zhi">窗口限制<a class="zola-anchor" href="#chuang-kou-xian-zhi" aria-label="chuang-kou-xian-zhi"></a></h2>
+<ol>
+<li>Tauri 需要最小有一个应用窗口，所有窗口关闭后，应用强制退出。</li>
+<li>Electron 可以无窗口静默运行。</li>
+</ol>
+<h2 id="yi-zhi-de-chai-yi-xing">已知的差异性<a class="zola-anchor" href="#yi-zhi-de-chai-yi-xing" aria-label="yi-zhi-de-chai-yi-xing"></a></h2>
+<ol>
+<li>Tauri 在透明窗口的鼠标穿透逻辑支持比较弱，基本需要自己手动处理。</li>
+<li>在 Electron API中，<strong>Web Bluetooth、Web Serial、WebUSB等接口</strong>提供了可供开发者自动选择设备或提示用户通过开发者创建的接口选择设备，不用弹出web端的权限请求弹框。</li>
+<li>Electron 中可以通过**<code>navigator.mediaDevices.getUserMedia</code>** API 获取的可以用来从桌面捕获音频和视频的媒体源的信息。</li>
+</ol>
+<h1 id="taurihe-electronshi-yong-chang-jing-jian-yi">Tauri和Electron使用场景建议<a class="zola-anchor" href="#taurihe-electronshi-yong-chang-jing-jian-yi" aria-label="taurihe-electronshi-yong-chang-jing-jian-yi"></a></h1>
+<ol>
+<li>Electron 可靠、安全、稳定且成熟，Notion、Vscode等超级App都在使用；如果对系统底层的C++接口调用需求不多的情况下，推荐用Electron 。</li>
+<li>对系统底层的C++接口调用有强需求的情况下，追求开发速度，建议选择Tauri，Rust的生态比较丰富，和C、C++等调用起来比较方便；有底层开发的性能，有web开发UI的效率。</li>
+<li>如果对于磁盘占用有严格的要求，也只能选择Tauri。</li>
+</ol>
+<h2 id="can-kao">参考<a class="zola-anchor" href="#can-kao" aria-label="can-kao"></a></h2>
+<ol>
+<li><a rel="external" href="https://github.com/electron/electron/blob/main/docs/breaking-changes.md">https://github.com/electron/electron/blob/main/docs/breaking-changes.md</a><a class="cite" href="#ref-2" aria-label="源码 2">[2]</a></li>
+<li><a rel="external" href="https://www.electronjs.org/zh/docs/latest/why-electon">为什么选择 Electron | Electron</a><a class="cite" href="#ref-3" aria-label="源码 3">[3]</a></li>
+</ol>
+</div>
+  
+  <section class="meta-block references">
+    <h2 class="label">参考</h2>
+    <ol>
+      <li id="ref-1"><a href="https://tauri.app/blog/tauri-verso-integration/">[1] 实验性 Tauri Verso 集成 |金牛座 --- Experimental Tauri Verso Integration | Tauri ↗</a></li>
+      <li id="ref-2"><a href="https://github.com/electron/electron/blob/main/docs/breaking-changes.md">[2] https://github.com/electron/electron/blob/main/docs/breaking-changes.md ↗</a></li>
+      <li id="ref-3"><a href="https://www.electronjs.org/zh/docs/latest/why-electon">[3] 为什么选择 Electron | Electron ↗</a></li>
+    </ol>
+  </section>
+
+  
+<section class="meta-block">
+  <h2 class="label">另见</h2>
+  <ol class="nearby">
+    <li><a href="https://example.com/blog/windowsshang-gou-jian-rustcheng-xu-dong-tai-lian-jie-ku-que-shi-wen-ti-jie-jue-fang-an/">windows上构建rust程序，动态链接库缺失问题解决方案</a></li>
+    <li><a href="https://example.com/blog/webcodecs-introduction/">【webcodecs】概览及介绍</a></li>
+    <li><a href="https://example.com/blog/audiodata-processing-in-webcodecs-api/">WebCodecs API 中的 AudioData 处理</a></li>
+    <li><a href="https://example.com/blog/the-principle-and-implementation-of-wasapi-collection-and-playback-under-windows/">Windows 下 WASAPI 采集与播放的原理及实现</a></li>
+    <li><a href="https://example.com/blog/mac-settings-start-the-automatic-startup-process/">Mac设置开机自启动进程</a></li>
+  </ol>
+</section>
+
+</article>
+
+  </main>
+  <footer>
+    <a href="https://example.com/atom.xml">订阅</a>
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

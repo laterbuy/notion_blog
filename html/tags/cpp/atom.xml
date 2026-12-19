@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh">
+    <title>hou 的博客 - CPP</title>
+    <subtitle>记录技术学习与生活思考</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://example.com/tags/cpp/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://example.com/"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2026-09-09T00:00:00+00:00</updated>
+    <id>https://example.com/tags/cpp/atom.xml</id>
+    <entry xml:lang="zh">
+        <title>CMake 构建入门</title>
+        <published>2026-09-09T00:00:00+00:00</published>
+        <updated>2026-09-09T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://example.com/blog/cmake-gou-jian-ru-men/"/>
+        <id>https://example.com/blog/cmake-gou-jian-ru-men/</id>
+        
+        <content type="html" xml:base="https://example.com/blog/cmake-gou-jian-ru-men/">&lt;h2 id=&quot;wei-shen-me-xu-yao-cmake&quot;&gt;为什么需要 CMake&lt;a class=&quot;zola-anchor&quot; href=&quot;#wei-shen-me-xu-yao-cmake&quot; aria-label=&quot;wei-shen-me-xu-yao-cmake&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;只写源码还不能直接得到 exe。还要告诉工具：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;用哪个编译器（例如 Visual Studio 2019）&lt;/li&gt;
+&lt;li&gt;编哪些源文件&lt;/li&gt;
+&lt;li&gt;链接哪些库（Direct3D 要 &lt;code&gt;d3d11.lib&lt;/code&gt;、&lt;code&gt;dxgi.lib&lt;/code&gt; 等）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;code&gt;CMakeLists.txt&lt;/code&gt; 就是这份说明书。CMake 读它，生成 Visual Studio 工程（&lt;code&gt;.sln&lt;/code&gt; / &lt;code&gt;.vcxproj&lt;/code&gt;），再由 MSBuild 真正编译。&lt;/p&gt;
+&lt;p&gt;不要直接编译 &lt;code&gt;build&lt;/code&gt; 空目录：&lt;code&gt;cmake --build&lt;/code&gt; 只负责第二步，必须先有配置生成的缓存。&lt;/p&gt;
+&lt;h2 id=&quot;san-bu-ming-ling&quot;&gt;三步命令&lt;a class=&quot;zola-anchor&quot; href=&quot;#san-bu-ming-ling&quot; aria-label=&quot;san-bu-ming-ling&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;在&lt;strong&gt;项目目录&lt;/strong&gt;里执行：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;mkdir&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; build&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;cmake&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;S&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; .&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;B&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; build&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;G&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;Visual Studio 16 2019&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;A&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; x64&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;cmake&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;-build&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; build&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;-config&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; Debug&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;命令&lt;/th&gt;&lt;th&gt;作用&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;mkdir build&lt;/code&gt;&lt;/td&gt;&lt;td&gt;建一个空的输出目录，源码和生成物分开&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;cmake -S . -B build ...&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;strong&gt;配置&lt;/strong&gt;：读 &lt;code&gt;CMakeLists.txt&lt;/code&gt;，在 &lt;code&gt;build&lt;/code&gt; 里生成 VS 工程和 &lt;code&gt;CMakeCache.txt&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;cmake --build build --config Debug&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;strong&gt;编译&lt;/strong&gt;：按已生成的工程编 Debug 版 exe&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;配置成功后，改 &lt;code&gt;.cpp&lt;/code&gt; 再编译，一般只需重复最后一行。&lt;code&gt;CMakeLists.txt&lt;/code&gt; 改了，再跑一次中间那行配置。&lt;/p&gt;
+&lt;h3 id=&quot;ge-can-shu-han-yi&quot;&gt;各参数含义&lt;a class=&quot;zola-anchor&quot; href=&quot;#ge-can-shu-han-yi&quot; aria-label=&quot;ge-can-shu-han-yi&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;cmake&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;S&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; .&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;B&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; build&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;G&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;Visual Studio 16 2019&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;A&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; x64&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;S .&lt;/code&gt;：源码目录是当前目录（里面有 &lt;code&gt;CMakeLists.txt&lt;/code&gt;）&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;B build&lt;/code&gt;：生成文件放到 &lt;code&gt;build/&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;G &quot;Visual Studio 16 2019&quot;&lt;/code&gt;：生成 VS 2019 工程（16 = VS2019）&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;A x64&lt;/code&gt;：64 位。不写可能变成 Win32&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;cmake&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;-build&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; build&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;-config&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; Debug&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;-build build&lt;/code&gt;：去 &lt;code&gt;build&lt;/code&gt; 目录里编译（必须已有 &lt;code&gt;CMakeCache.txt&lt;/code&gt;）&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;-config Debug&lt;/code&gt;：VS 是多配置生成器，必须指定 Debug 或 Release&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;cmakelists-txt-zai-zuo-shen-me&quot;&gt;&lt;code&gt;CMakeLists.txt&lt;/code&gt; 在做什么&lt;a class=&quot;zola-anchor&quot; href=&quot;#cmakelists-txt-zai-zuo-shen-me&quot; aria-label=&quot;cmakelists-txt-zai-zuo-shen-me&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;一份常见的 CMake 说明书大致如下。没有着色器、也不链额外库时，可以只留 &lt;code&gt;add_executable&lt;/code&gt; 和源文件。&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;make&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;cmake_minimum_required(VERSION 3.14)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;project(MyApp LANGUAGES CXX)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;set(CMAKE_CXX_STANDARD 17)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;set(CMAKE_CXX_STANDARD_REQUIRED ON)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;file(GLOB SRC *.cpp)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;file(GLOB HDR *.h)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;file(GLOB SHADERS shaders/*.hlsl)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;set_source_files_properties(shaders/vertex.hlsl PROPERTIES&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    VS_SHADER_TYPE Vertex&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    VS_SHADER_MODEL 5.0&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    VS_SHADER_ENTRYPOINT main)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;add_library(MyLib SHARED lib.cpp)          &lt;/span&gt;&lt;span style=&quot;color: light-dark(#6A737D, #6A737D);&quot;&gt;#&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6A737D, #6A737D);&quot;&gt; 自己的动态库（Windows 上是 .dll）&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;add_executable(MyApp &lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;${&lt;/span&gt;&lt;span&gt;SRC&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;}&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; ${&lt;/span&gt;&lt;span&gt;HDR&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;}&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; ${&lt;/span&gt;&lt;span&gt;SHADERS&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;}&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;target_include_directories(MyApp PRIVATE &lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;${&lt;/span&gt;&lt;span&gt;CMAKE_CURRENT_SOURCE_DIR&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;}&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;target_link_libraries(MyApp&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    MyLib                                  &lt;/span&gt;&lt;span style=&quot;color: light-dark(#6A737D, #6A737D);&quot;&gt;#&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6A737D, #6A737D);&quot;&gt; 自己编的动态库&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    some_sdk.lib)                          &lt;/span&gt;&lt;span style=&quot;color: light-dark(#6A737D, #6A737D);&quot;&gt;#&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6A737D, #6A737D);&quot;&gt; 系统/第三方 DLL 的导入库&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;set_target_properties(MyApp PROPERTIES&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    OUTPUT_NAME &amp;quot;MyApp&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    RUNTIME_OUTPUT_DIRECTORY_DEBUG &lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;${&lt;/span&gt;&lt;span&gt;CMAKE_CURRENT_BINARY_DIR&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    RUNTIME_OUTPUT_DIRECTORY_RELEASE &lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;${&lt;/span&gt;&lt;span&gt;CMAKE_CURRENT_BINARY_DIR&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;}&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;cmake_minimum_required&lt;/code&gt;  CMake 太旧就拒绝配置。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;project(... LANGUAGES CXX)&lt;/code&gt; 工程名；只编 C++。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;CMAKE_CXX_STANDARD 17&lt;/code&gt; &lt;strong&gt;/&lt;/strong&gt; &lt;code&gt;REQUIRED ON&lt;/code&gt; 按 C++17 编译；不支持就报错。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;file(GLOB ...)&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;按通配符收集文件，不用逐个写名字。&lt;code&gt;SRC&lt;/code&gt; / &lt;code&gt;HDR&lt;/code&gt; 是源码和头文件；头文件不参与链接，加进工程是为了在 IDE 里能看见。没有要收集的文件时，这条可以省略，直接在 &lt;code&gt;add_executable&lt;/code&gt; 里写 &lt;code&gt;main.cpp&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;着色器&lt;/strong&gt; &lt;code&gt;set_source_files_properties&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;.hlsl&lt;/code&gt; 不是普通 C++，编译器需要知道：这是顶点还是像素着色器、用哪套模型、入口函数叫什么。多个文件就对每个文件设一次（或写一个 &lt;code&gt;foreach&lt;/code&gt;）。编出来的是字节码（VS 下通常是 &lt;code&gt;.cso&lt;/code&gt;），程序运行时再加载。没有着色器的项目删掉 &lt;code&gt;SHADERS&lt;/code&gt; 和这段即可。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;add_library(... SHARED)&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;生成动态库：Windows 是 &lt;code&gt;.dll&lt;/code&gt;（外加一份导入用的 &lt;code&gt;.lib&lt;/code&gt;），Linux 是 &lt;code&gt;.so&lt;/code&gt;。&lt;code&gt;STATIC&lt;/code&gt; 则是打进 exe 的静态库。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;add_executable&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;生成 exe。第一个参数是目标名（给 CMake/IDE 用）；后面是要编进去的源文件。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;target_include_directories&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;把头文件搜索路径指到源码目录，这样 &lt;code&gt;#include &quot;xxx.h&quot;&lt;/code&gt; 能找到同目录的头。&lt;code&gt;${CMAKE_CURRENT_SOURCE_DIR}&lt;/code&gt; 是这份 &lt;code&gt;CMakeLists.txt&lt;/code&gt; 所在目录。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;target_link_libraries&lt;/code&gt;&lt;strong&gt;（动态链接）&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;只 &lt;code&gt;#include&lt;/code&gt; 不够，还要链上库，否则会出现「无法解析的外部符号」。两种常见来源：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;自己的库&lt;/strong&gt;：写 &lt;code&gt;MyLib&lt;/code&gt; 这种 CMake 目标名，CMake 会同时处理编译顺序和链接。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;系统/第三方 DLL&lt;/strong&gt;：Windows 上链的是导入库 &lt;code&gt;foo.lib&lt;/code&gt;，运行时再加载 &lt;code&gt;foo.dll&lt;/code&gt;。Linux 上一般写库名（如 &lt;code&gt;pthread&lt;/code&gt;），链接器去找 &lt;code&gt;.so&lt;/code&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;code&gt;OUTPUT_NAME&lt;/code&gt; &lt;strong&gt;/&lt;/strong&gt; &lt;code&gt;RUNTIME_OUTPUT_DIRECTORY_&lt;/code&gt;*&lt;/p&gt;
+&lt;p&gt;最终 exe 叫什么、放到哪。上面把 Debug/Release 都输出到 &lt;code&gt;build/&lt;/code&gt;，而不是 &lt;code&gt;build/Debug/&lt;/code&gt;。&lt;code&gt;${CMAKE_CURRENT_BINARY_DIR}&lt;/code&gt; 就是 &lt;code&gt;-B&lt;/code&gt; 指定的目录。&lt;/p&gt;
+&lt;h2 id=&quot;bian-chu-lai-zhi-hou&quot;&gt;编出来之后&lt;a class=&quot;zola-anchor&quot; href=&quot;#bian-chu-lai-zhi-hou&quot; aria-label=&quot;bian-chu-lai-zhi-hou&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;exe 在 &lt;code&gt;build/&lt;/code&gt; 下，文件名由 &lt;code&gt;OUTPUT_NAME&lt;/code&gt; 决定。&lt;/p&gt;
+&lt;p&gt;在 &lt;code&gt;build&lt;/code&gt; 目录运行 exe：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;cd&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; build&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;&amp;lt;exe 文件名&amp;gt;.exe&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&quot;chang-jian-wen-ti&quot;&gt;常见问题&lt;a class=&quot;zola-anchor&quot; href=&quot;#chang-jian-wen-ti&quot; aria-label=&quot;chang-jian-wen-ti&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+&lt;h3 id=&quot;error-could-not-load-cache&quot;&gt;&lt;code&gt;Error: could not load cache&lt;/code&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#error-could-not-load-cache&quot; aria-label=&quot;error-could-not-load-cache&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+&lt;p&gt;&lt;code&gt;build&lt;/code&gt; 是空的，或刚 &lt;code&gt;mkdir&lt;/code&gt; 完还没配置。先跑：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;cmake&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;S&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; .&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;B&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; build&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;G&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;Visual Studio 16 2019&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;A&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; x64&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;看到生成 &lt;code&gt;.sln&lt;/code&gt; 后再 &lt;code&gt;--build&lt;/code&gt;。&lt;/p&gt;
+&lt;h3 id=&quot;pwsh-exe-bu-shi-nei-bu-huo-wai-bu-ming-ling&quot;&gt;&lt;code&gt;&#39;pwsh.exe&#39; 不是内部或外部命令&lt;/code&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#pwsh-exe-bu-shi-nei-bu-huo-wai-bu-ming-ling&quot; aria-label=&quot;pwsh-exe-bu-shi-nei-bu-huo-wai-bu-ming-ling&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+&lt;p&gt;exe 往往已经编出来了。这是本机全局 vcpkg 在拷 DLL 时找不到 PowerShell 7，下载安装一个  &lt;a rel=&quot;external&quot; href=&quot;https://github.com/PowerShell/PowerShell/releases/tag/v7.7.0-preview.5&quot;&gt;Release v7.7.0-preview.5 Release of PowerShell · PowerShell/PowerShell&lt;/a&gt;&lt;/p&gt;
+&lt;h3 id=&quot;sheng-cheng-qi-zhao-bu-dao-ban-ben-bu-dui&quot;&gt;生成器找不到 / 版本不对&lt;a class=&quot;zola-anchor&quot; href=&quot;#sheng-cheng-qi-zhao-bu-dao-ban-ben-bu-dui&quot; aria-label=&quot;sheng-cheng-qi-zhao-bu-dao-ban-ben-bu-dui&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;G &quot;Visual Studio 16 2019&quot;&lt;/code&gt; 对应 VS 2019 Community。若本机是 VS 2022，改成：&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;cmake&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;S&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; .&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;B&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; build&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;G&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;Visual Studio 17 2022&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;A&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; x64&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;查看本机有哪些生成器：&lt;code&gt;cmake --help&lt;/code&gt;。&lt;/p&gt;
+&lt;h3 id=&quot;xiang-zhong-xin-pei-zhi&quot;&gt;想重新配置&lt;a class=&quot;zola-anchor&quot; href=&quot;#xiang-zhong-xin-pei-zhi&quot; aria-label=&quot;xiang-zhong-xin-pei-zhi&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+&lt;p&gt;删掉整个 &lt;code&gt;build&lt;/code&gt; 文件夹，再重新 &lt;code&gt;mkdir&lt;/code&gt; + 配置 + 编译。&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

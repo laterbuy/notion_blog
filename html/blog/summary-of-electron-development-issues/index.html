@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>Electron开发问题汇总 · hou 的博客</title>
+  <meta name="description" content="持续记录Electron开发过程中的问题总结">
+  <meta name="author" content="hou">
+  <link rel="canonical" href="https://example.com/blog/summary-of-electron-development-issues/">
+  <meta property="og:site_name" content="hou 的博客">
+  <meta property="og:title" content="Electron开发问题汇总">
+  <meta property="og:description" content="持续记录Electron开发过程中的问题总结">
+  <meta property="og:url" content="https://example.com/blog/summary-of-electron-development-issues/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh">
+  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
+  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+<meta property="article:published_time" content="2024-11-20">
+<meta property="article:tag" content="Electron">
+<meta property="article:tag" content="总结">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Electron开发问题汇总",
+  "description": "持续记录Electron开发过程中的问题总结",
+  "url": "https://example.com/blog/summary-of-electron-development-issues/",
+  "mainEntityOfPage": "https://example.com/blog/summary-of-electron-development-issues/",
+  "inLanguage": "zh",
+  "datePublished": "2024-11-20",
+  "dateModified": "2024-11-20",
+  "wordCount": 1073,
+  "keywords": ["Electron","总结"]
+,
+  "image": "https://example.com/void-card.png",
+  "author": [{"@type": "Person", "name": "hou"}],
+  "citation": [
+    {"@type": "CreativeWork", "name": "https://github.com/electron/electron/issues/35030", "url": "https://github.com/electron/electron/issues/35030"}
+  ],
+  "isPartOf": [
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+  ]
+}
+</script><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "Electron开发问题汇总", "item": "https://example.com/blog/summary-of-electron-development-issues/"}
+  ]
+}
+</script>
+
+
+</head>
+<body>
+  <header>
+    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <nav aria-label="Main">
+      <a href="https://example.com/blog/">归档</a>
+      <a href="https://example.com/tags/">标签</a>
+      <a href="https://example.com/search/">搜索</a>
+      <a href="https://example.com/about/">关于</a>
+      <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
+    </nav>
+  </header>
+  <main>
+<article>
+  <h1>Electron开发问题汇总</h1>
+  <p class="lede">持续记录Electron开发过程中的问题总结</p>
+  <time datetime="2024-11-20">2024.11.20</time>
+  <small>· 3 分钟</small>
+  <div class="tags">
+    <a href="https://example.com/tags/electron/">#Electron</a>
+    <a href="https://example.com/tags/zong-jie/">#总结</a>
+  </div>
+  <div class="prose"><h1 id="tou-ming-chuang-kou-chuan-tou">透明窗口穿透<a class="zola-anchor" href="#tou-ming-chuang-kou-chuan-tou" aria-label="tou-ming-chuang-kou-chuan-tou"></a></h1>
+<p>electron设置透明窗口后需要处理鼠标穿透到桌面，有以下两种方式：</p>
+<h2 id="tou-ming-chuang-kou-she-zhi-shu-biao-chuan-tou">透明窗口设置鼠标穿透<a class="zola-anchor" href="#tou-ming-chuang-kou-she-zhi-shu-biao-chuan-tou" aria-label="tou-ming-chuang-kou-she-zhi-shu-biao-chuan-tou"></a></h2>
+<p>使用<code>setIgnoreMouseEvents</code> 处理，核心代码：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="javascript"><span class="giallo-l"><span>mainWindow</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> BrowserWindow</span><span>(</span><span>{</span></span>
+<span class="giallo-l"><span>    width</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> 800</span><span>,</span></span>
+<span class="giallo-l"><span>    height</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> 600</span><span>,</span></span>
+<span class="giallo-l"><span>    transparent</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> true</span><span>,</span></span>
+<span class="giallo-l"><span>    frame</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> false</span><span>,</span></span>
+<span class="giallo-l"><span>    alwaysOnTop</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> true</span><span>,</span></span>
+<span class="giallo-l"><span>    webPreferences</span><span>:</span><span> {</span></span>
+<span class="giallo-l"><span>        nodeIntegration</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> true</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 通过ipc通信动态处理是否忽略鼠标事件</span></span>
+<span class="giallo-l"><span>mainWindow</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">setIgnoreMouseEvents</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">true</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 忽略鼠标事件</span></span></code></pre>
+<p>问题：</p>
+<ol>
+<li>在windows系统上，透明窗口悬浮到浏览器上边时，浏览器会误认为被遮挡住了，此时浏览器上的页面会产生静帧现象。</li>
+<li>在Mac系统上，不会有静帧的现象。</li>
+</ol>
+<h2 id="tou-ming-chuang-kou-jin-yong-gpu">透明窗口禁用GPU<a class="zola-anchor" href="#tou-ming-chuang-kou-jin-yong-gpu" aria-label="tou-ming-chuang-kou-jin-yong-gpu"></a></h2>
+<p>主进程设置禁用gpu：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="javascript"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 禁用gpu 使用纯web的窗口穿透方案</span></span>
+<span class="giallo-l"><span>app</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">disableHardwareAcceleration</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>mainWindow</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> BrowserWindow</span><span>(</span><span>{</span></span>
+<span class="giallo-l"><span>    width</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> 800</span><span>,</span></span>
+<span class="giallo-l"><span>    height</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> 600</span><span>,</span></span>
+<span class="giallo-l"><span>    transparent</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> true</span><span>,</span></span>
+<span class="giallo-l"><span>    frame</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> false</span><span>,</span></span>
+<span class="giallo-l"><span>    alwaysOnTop</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> true</span><span>,</span></span>
+<span class="giallo-l"><span>    webPreferences</span><span>:</span><span> {</span></span>
+<span class="giallo-l"><span>        nodeIntegration</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> true</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span><span>)</span><span>;</span></span></code></pre>
+<p>渲染进程设置：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="css"><span class="giallo-l"><span style="color: light-dark(#22863A, #85E89D);">body</span><span>{</span></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">   pointer-events</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> auto</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>问题：</p>
+<ol>
+<li>mac上不支持，这种处理方式，只支持在windows上这样处理</li>
+</ol>
+<h2 id="zong-jie">总结：<a class="zola-anchor" href="#zong-jie" aria-label="zong-jie"></a></h2>
+<ol>
+<li>在mac上处理透明窗口使用<code>setIgnoreMouseEvents</code> 处理。</li>
+<li>在windows上处理透明窗口使用禁用GPU处理。</li>
+</ol>
+<h1 id="tou-ming-chuang-kou-xian-shi-wen-ti">透明窗口显示问题<a class="zola-anchor" href="#tou-ming-chuang-kou-xian-shi-wen-ti" aria-label="tou-ming-chuang-kou-xian-shi-wen-ti"></a></h1>
+<p><code>BrowserWindow</code> 如果是透明窗口，<code>hide()</code> 后，调用显示（<code>.show()</code>）时，会出现渲染闪一下的过程，这个是electron透明窗口的已知渲染问题，可以结合<code>setOpacity(0)</code> 延时显示规避这个过程：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="javascript"><span class="giallo-l"><span>window</span><span>?.</span><span style="color: light-dark(#6F42C1, #B392F0);">setOpacity</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>window</span><span>?.</span><span style="color: light-dark(#6F42C1, #B392F0);">show</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">setTimeout</span><span>(</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>  window</span><span>?.</span><span style="color: light-dark(#6F42C1, #B392F0);">setOpacity</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 40</span><span>)</span><span>;</span></span></code></pre>
+<p>这样相当于让窗口先透明显示出来，然后再延时设置透明度，但是延时时间不是很好控制。</p>
+<p>还有一种思路就是不用窗口的隐藏和显示接口，而使用窗口的最小化和恢复接口代替，只是窗口隐藏时不会在任务栏显示，所以最小化时处理下任务栏的隐藏即可：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="javascript"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#6F42C1, #B392F0);"> show</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">window</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>  window</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">restore</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#6F42C1, #B392F0);"> hide</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">window</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span>  {</span></span>
+<span class="giallo-l"><span>  window</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">minimize</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  window</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">setSkipTaskbar</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">true</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h1 id="chuang-kou-zui-xiao-hua-hou-yin-cang-de-wen-ti">窗口最小化后隐藏的问题<a class="zola-anchor" href="#chuang-kou-zui-xiao-hua-hou-yin-cang-de-wen-ti" aria-label="chuang-kou-zui-xiao-hua-hou-yin-cang-de-wen-ti"></a></h1>
+<p>窗口最小化后再次调用隐藏尺寸会发生变化，可以在穿过隐藏前保存下尺寸，隐藏后再重置下尺寸即可：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="javascript"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 窗口最小化状态 调用window.hide()后，主窗口的尺寸会发生变化 [ 539, 450 ] =&gt; [ 475, 386 ]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#005CC5, #79B8FF);"> catchSize</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> window</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">getSize</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> hide window</span></span>
+<span class="giallo-l"><span>window</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">hide</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">if</span><span> (</span><span>catchSize</span><span>.</span><span style="color: light-dark(#005CC5, #79B8FF);">length</span><span style="color: light-dark(#D73A49, #F97583);"> ===</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>  window</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">setSize</span><span>(</span><span>catchSize</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>]</span><span>,</span><span> catchSize</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>]</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>可以完全规避掉这种场景，只使用最小化接口和隐藏任务栏接口实现隐藏接口</p>
+<h1 id="cai-ji-aacyin-pin">采集aac音频<a class="zola-anchor" href="#cai-ji-aacyin-pin" aria-label="cai-ji-aacyin-pin"></a></h1>
+<p>electron可以直接从桌面流中采集到音频数据，并转为16 bit的小端序的pcm数据，然后传给主进程用ffmpeg转码为aac格式。</p>
+<h2 id="zhu-jin-cheng-zhuan-ma">主进程转码<a class="zola-anchor" href="#zhu-jin-cheng-zhuan-ma" aria-label="zhu-jin-cheng-zhuan-ma"></a></h2>
+<p>可以使用ffmpeg把录制的音频数据实时转码为aac格式：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="javascript"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">import</span><span> fluentFfmpeg</span><span style="color: light-dark(#D73A49, #F97583);"> from</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">fluent-ffmpeg</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">import</span><span> {</span><span> PassThrough</span><span> }</span><span style="color: light-dark(#D73A49, #F97583);"> from</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">stream</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#005CC5, #79B8FF);"> ffmpeg</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> fluentFfmpeg</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#005CC5, #79B8FF);"> streamIn</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> PassThrough</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 创建输出流</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#005CC5, #79B8FF);"> streamOut</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> this</span><span>.</span><span>ffmpeg</span></span>
+<span class="giallo-l"><span>  .</span><span style="color: light-dark(#6F42C1, #B392F0);">input</span><span>(</span><span>streamIn</span><span>)</span></span>
+<span class="giallo-l"><span>  .</span><span style="color: light-dark(#6F42C1, #B392F0);">addInputOption</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">-fflags</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">nobuffer</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 禁用缓冲</span></span>
+<span class="giallo-l"><span>  .</span><span style="color: light-dark(#6F42C1, #B392F0);">addInputOption</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">-flags</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">low_delay</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 低延迟</span></span>
+<span class="giallo-l"><span>  .</span><span style="color: light-dark(#6F42C1, #B392F0);">inputFormat</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">s16le</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 输入格式为 PCM（16-bit little-endian）</span></span>
+<span class="giallo-l"><span>  .</span><span style="color: light-dark(#6F42C1, #B392F0);">inputOptions</span><span>(</span><span>[</span></span>
+<span class="giallo-l"><span style="color: light-dark(#032F62, #9ECBFF);">    &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">-ar 48000</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 设置采样率为 48000 Hz</span></span>
+<span class="giallo-l"><span style="color: light-dark(#032F62, #9ECBFF);">    &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">-ac 2</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 指定输入为双通道</span></span>
+<span class="giallo-l"><span>  ]</span><span>)</span></span>
+<span class="giallo-l"><span>  .</span><span style="color: light-dark(#6F42C1, #B392F0);">audioCodec</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">aac</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 设置音频编码器为 AAC</span></span>
+<span class="giallo-l"><span>  .</span><span style="color: light-dark(#6F42C1, #B392F0);">format</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">adts</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 输出格式为 ADTS</span></span>
+<span class="giallo-l"><span>  .</span><span style="color: light-dark(#6F42C1, #B392F0);">pipe</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  </span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 处理输出流</span></span>
+<span class="giallo-l"><span>streamOut</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">on</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">data</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">val</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>  console</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">log</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">aac data</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span> data</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 接收渲染进程的pcm数据</span></span>
+<span class="giallo-l"><span>ipcMain</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">on</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">get-pcm-data</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">event</span><span>,</span><span style="color: light-dark(#E36209, #FFAB70);"> val</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> buffer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> Buffer</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">from</span><span>(</span><span>val</span><span>.</span><span>data</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  streamIn</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">write</span><span>(</span><span>buffer</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>)</span><span>;</span></span></code></pre><h2 id="xuan-ran-jin-cheng-cai-ji-pcmshu-ju">渲染进程采集pcm数据<a class="zola-anchor" href="#xuan-ran-jin-cheng-cai-ji-pcmshu-ju" aria-label="xuan-ran-jin-cheng-cai-ji-pcmshu-ju"></a></h2>
+<h3 id="shi-yong-createscriptprocessor-shou-ji-yin-pin-shu-ju">使用<code>createScriptProcessor</code> 收集音频数据<a class="zola-anchor" href="#shi-yong-createscriptprocessor-shou-ji-yin-pin-shu-ju" aria-label="shi-yong-createscriptprocessor-shou-ji-yin-pin-shu-ju"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="javascript"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);"> const</span><span style="color: light-dark(#005CC5, #79B8FF);"> stream</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> await</span><span> navigator</span><span>.</span><span>mediaDevices</span><span>?.</span><span style="color: light-dark(#6F42C1, #B392F0);">getUserMedia</span><span>(</span><span>{</span></span>
+<span class="giallo-l"><span>  audio</span><span>:</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> @ts-ignore</span></span>
+<span class="giallo-l"><span>    mandatory</span><span>:</span><span> {</span></span>
+<span class="giallo-l"><span>      chromeMediaSource</span><span>:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">desktop</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span></span>
+<span class="giallo-l"><span>      chromeMediaSourceId</span><span>:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">screen:0:0</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span></span>
+<span class="giallo-l"><span>    }</span><span>,</span></span>
+<span class="giallo-l"><span>  }</span><span>,</span></span>
+<span class="giallo-l"><span>  video</span><span>:</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> @ts-ignore</span></span>
+<span class="giallo-l"><span>    mandatory</span><span>:</span><span> {</span></span>
+<span class="giallo-l"><span>      chromeMediaSource</span><span>:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">desktop</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span></span>
+<span class="giallo-l"><span>      chromeMediaSourceId</span><span>:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">screen:0:0</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span></span>
+<span class="giallo-l"><span>    }</span><span>,</span></span>
+<span class="giallo-l"><span>  }</span><span>,</span></span>
+<span class="giallo-l"><span>}</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 获取音频的原始数据，需要处理为aac</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#005CC5, #79B8FF);"> audioContext</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> AudioContext</span><span>(</span><span>{</span><span> sampleRate</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> 48000</span><span> }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#005CC5, #79B8FF);"> source</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> audioContext</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">createMediaStreamSource</span><span>(</span><span>stream</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#005CC5, #79B8FF);"> processor</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> audioContext</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">createScriptProcessor</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">512</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 256, 512, 1024, 2048, 4096, 8192, 16384</span></span>
+<span class="giallo-l"><span>processor</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">onaudioprocess</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">event</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 改为双通道处理</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> inputBuffer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> event</span><span>.</span><span>inputBuffer</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 获取左、右声道的 PCM 数据</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> leftChannel</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> inputBuffer</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">getChannelData</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> rightChannel</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> inputBuffer</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">getChannelData</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 转换为 16-bit PCM</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> leftPCM</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> floatTo16BitPCM</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Float32Array</span><span>(</span><span>leftChannel</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> rightPCM</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> floatTo16BitPCM</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Float32Array</span><span>(</span><span>rightChannel</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> interleavedPCM</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> interleave</span><span>(</span><span>leftPCM</span><span>,</span><span> rightPCM</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> buffer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> ArrayBuffer</span><span>(</span><span>interleavedPCM</span><span>.</span><span style="color: light-dark(#005CC5, #79B8FF);">length</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> view</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> DataView</span><span>(</span><span>buffer</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  for</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">let</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;</span><span> interleavedPCM</span><span>.</span><span style="color: light-dark(#005CC5, #79B8FF);">length</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    view</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">setInt16</span><span>(</span><span>i</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>,</span><span> interleavedPCM</span><span>[</span><span>i</span><span>]</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> true</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> little-endian</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>  ScreencastService</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">sendAudioData</span><span>(</span><span>{</span><span> data</span><span>:</span><span> view</span><span>.</span><span>buffer</span><span> }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>source</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">connect</span><span>(</span><span>processor</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>processor</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">connect</span><span>(</span><span>audioContext</span><span>.</span><span>destination</span><span>)</span><span>;</span></span></code></pre>
+<p>音频原始数据转换为16-bit little-endian PCM</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="typescript"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#6F42C1, #B392F0);"> floatTo16BitPCM</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">input</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> Float32Array</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> output</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Int16Array</span><span>(</span><span>input</span><span>.</span><span style="color: light-dark(#005CC5, #79B8FF);">length</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  for</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">let</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;</span><span> input</span><span>.</span><span style="color: light-dark(#005CC5, #79B8FF);">length</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    const</span><span style="color: light-dark(#005CC5, #79B8FF);"> s</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> Math</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">max</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">-</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>,</span><span> Math</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">min</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>,</span><span> input</span><span>[</span><span>i</span><span>]</span><span>)</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> Clipping the input data</span></span>
+<span class="giallo-l"><span>    output</span><span>[</span><span>i</span><span>]</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> s</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span style="color: light-dark(#D73A49, #F97583);"> ?</span><span> s</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0x8000</span><span style="color: light-dark(#D73A49, #F97583);"> :</span><span> s</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0x7fff</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> Converting to 16-bit PCM</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> output</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p>将双通道数据交错存储</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="typescript"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 将双通道数据交错存储</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#6F42C1, #B392F0);"> interleave</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">left</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> Int16Array</span><span>,</span><span style="color: light-dark(#E36209, #FFAB70);"> right</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> Int16Array</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> length</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> left</span><span>.</span><span style="color: light-dark(#005CC5, #79B8FF);">length</span><span style="color: light-dark(#D73A49, #F97583);"> +</span><span> right</span><span>.</span><span style="color: light-dark(#005CC5, #79B8FF);">length</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> interleaved</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Int16Array</span><span>(</span><span>length</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  for</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">let</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span>,</span><span> j</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;</span><span> left</span><span>.</span><span style="color: light-dark(#005CC5, #79B8FF);">length</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>,</span><span> j</span><span style="color: light-dark(#D73A49, #F97583);"> +=</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    interleaved</span><span>[</span><span>j</span><span>]</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> left</span><span>[</span><span>i</span><span>]</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 左声道样本</span></span>
+<span class="giallo-l"><span>    interleaved</span><span>[</span><span>j</span><span style="color: light-dark(#D73A49, #F97583);"> +</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span><span>]</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> right</span><span>[</span><span>i</span><span>]</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 右声道样本</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> interleaved</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p>由于<code>onaudioprocess</code> 接口已经废弃，所以可以使用新的接口采集原始音频数据</p>
+<h3 id="shi-yong-addmoduleshou-ji-yin-pin-shu-ju">使用addModule收集音频数据<a class="zola-anchor" href="#shi-yong-addmoduleshou-ji-yin-pin-shu-ju" aria-label="shi-yong-addmoduleshou-ji-yin-pin-shu-ju"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="typescript"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#005CC5, #79B8FF);"> audioContext</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> AudioContext</span><span>(</span><span>{</span><span> sampleRate</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> 48000</span><span> }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#005CC5, #79B8FF);"> stream</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> await</span><span>  navigator</span><span>.</span><span>mediaDevices</span></span>
+<span class="giallo-l"><span>  ?.</span><span style="color: light-dark(#6F42C1, #B392F0);">getUserMedia</span><span>(</span><span>{</span></span>
+<span class="giallo-l"><span>    audio</span><span>:</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">      //</span><span style="color: light-dark(#6A737D, #6A737D);"> @ts-ignore</span></span>
+<span class="giallo-l"><span>      mandatory</span><span>:</span><span> {</span></span>
+<span class="giallo-l"><span>        chromeMediaSource</span><span>:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">desktop</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span></span>
+<span class="giallo-l"><span>        chromeMediaSourceId</span><span>:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">screen:0:0</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span></span>
+<span class="giallo-l"><span>      }</span><span>,</span></span>
+<span class="giallo-l"><span>    }</span><span>,</span></span>
+<span class="giallo-l"><span>    video</span><span>:</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">      //</span><span style="color: light-dark(#6A737D, #6A737D);"> @ts-ignore</span></span>
+<span class="giallo-l"><span>      mandatory</span><span>:</span><span> {</span></span>
+<span class="giallo-l"><span>        chromeMediaSource</span><span>:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">desktop</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span></span>
+<span class="giallo-l"><span>        chromeMediaSourceId</span><span>:</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">screen:0:0</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span></span>
+<span class="giallo-l"><span>      }</span><span>,</span></span>
+<span class="giallo-l"><span>    }</span><span>,</span></span>
+<span class="giallo-l"><span>  }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">await</span><span> audioContext</span><span>?.</span><span>audioWorklet</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">addModule</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">web-worker/audioProcessor.worker.js</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#005CC5, #79B8FF);"> mediaStreamAudioSourceNode</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> audioContext</span><span>?.</span><span style="color: light-dark(#6F42C1, #B392F0);">createMediaStreamSource</span><span>(</span><span>mediaStream</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#005CC5, #79B8FF);"> node</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> AudioWorkletNode</span><span>(</span><span>audioContext</span><span>,</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">audioProcessor</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span> {</span></span>
+<span class="giallo-l"><span>  numberOfInputs</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>,</span></span>
+<span class="giallo-l"><span>}</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>node</span><span>.</span><span>port</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">onmessage</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">event</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>  ScreencastService</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">sendAudioData</span><span>(</span><span>{</span><span> data</span><span>:</span><span> event</span><span>.</span><span>data</span><span> }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span>
+<span class="giallo-l"><span>mediaStreamAudioSourceNode</span><span>?.</span><span style="color: light-dark(#6F42C1, #B392F0);">connect</span><span>(</span><span>node</span><span>)</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">connect</span><span>(</span><span>audioContext</span><span>.</span><span>destination</span><span>)</span><span>;</span></span></code></pre>
+<p>子线程 <code>audioProcessor.worker.js</code> 处理音频，处理完成后在传递给主线程</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="typescript"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> audioProcessor.worker.js</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> audioProcessor</span><span style="color: light-dark(#D73A49, #F97583);"> extends</span><span style="color: light-dark(#6F42C1, #B392F0);"> AudioWorkletProcessor</span><span> {</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  constructor</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">    super</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  process</span><span>(</span><span style="color: light-dark(#E36209, #FFAB70);">inputs</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    const</span><span style="color: light-dark(#005CC5, #79B8FF);"> leftChannel</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> inputs</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>]</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>]</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    const</span><span style="color: light-dark(#005CC5, #79B8FF);"> rightChannel</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> inputs</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>]</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>]</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> 转换为 16-bit PCM</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    const</span><span style="color: light-dark(#005CC5, #79B8FF);"> leftPCM</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> floatTo16BitPCM</span><span>(</span><span>leftChannel</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    const</span><span style="color: light-dark(#005CC5, #79B8FF);"> rightPCM</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> floatTo16BitPCM</span><span>(</span><span>rightChannel</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    const</span><span style="color: light-dark(#005CC5, #79B8FF);"> interleavedPCM</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> interleave</span><span>(</span><span>leftPCM</span><span>,</span><span> rightPCM</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    const</span><span style="color: light-dark(#005CC5, #79B8FF);"> buffer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> ArrayBuffer</span><span>(</span><span>interleavedPCM</span><span>.</span><span style="color: light-dark(#005CC5, #79B8FF);">length</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    const</span><span style="color: light-dark(#005CC5, #79B8FF);"> view</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> DataView</span><span>(</span><span>buffer</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    for</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">let</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;</span><span> interleavedPCM</span><span>.</span><span style="color: light-dark(#005CC5, #79B8FF);">length</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>      view</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">setInt16</span><span>(</span><span>i</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>,</span><span> interleavedPCM</span><span>[</span><span>i</span><span>]</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> true</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> little-endian</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">    this</span><span>.</span><span>port</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">postMessage</span><span>(</span><span>view</span><span>.</span><span>buffer</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    return</span><span style="color: light-dark(#005CC5, #79B8FF);"> true</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">registerProcessor</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">audioProcessor</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span> audioProcessor</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 注册一个处理函数 注意：与主线程中的名字对应。</span></span></code></pre>
+<p>这个过程很繁琐，且难以理解，唯一能理解的就是音频处理不阻塞主线程。</p>
+<h1 id="she-zhi-shu-biao-chuan-tou-hui-dao-zhi-qi-ta-chuang-kou-zai-tuo-dong-shi-shan-shuo">设置鼠标穿透会导致其他窗口在拖动时闪烁<a class="zola-anchor" href="#she-zhi-shu-biao-chuan-tou-hui-dao-zhi-qi-ta-chuang-kou-zai-tuo-dong-shi-shan-shuo" aria-label="she-zhi-shu-biao-chuan-tou-hui-dao-zhi-qi-ta-chuang-kou-zai-tuo-dong-shi-shan-shuo"></a></h1>
+<p>有两个BrowserWindow同时存在时，一个窗口设置鼠标穿透 <code>setIgnoreMouseEvents(true, {forward: true})</code> 时，另外一个窗口会在拖动时闪烁，仅限windows。<a rel="external" href="https://github.com/electron/electron/issues/35030">https://github.com/electron/electron/issues/35030</a><a class="cite" href="#ref-1" aria-label="源码 1">[1]</a></p>
+<h2 id="jie-jue-fang-an">解决方案：<a class="zola-anchor" href="#jie-jue-fang-an" aria-label="jie-jue-fang-an"></a></h2>
+<p>当前窗口拖动时，禁用掉其他窗口的鼠标穿透时间，完了后延时恢复。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="javascript"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">let</span><span> timer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> null</span><span>;</span></span>
+<span class="giallo-l"><span>window</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">on</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">will-move</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>,</span><span> (</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  const</span><span style="color: light-dark(#005CC5, #79B8FF);"> win</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> getOtherWindow</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">otherWindowId</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  win</span><span>?.</span><span style="color: light-dark(#6F42C1, #B392F0);">setIgnoreMouseEvents</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">false</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  if</span><span> (</span><span>timer</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    clearTimeout</span><span>(</span><span>timer</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    timer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> null</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>  timer</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> setTimeout</span><span>(</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>    win</span><span>?.</span><span style="color: light-dark(#6F42C1, #B392F0);">setIgnoreMouseEvents</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">true</span><span>,</span><span> {</span><span> forward</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> true</span><span> }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 100</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>)</span><span>;</span></span></code></pre></div>
+  
+  <section class="meta-block references">
+    <h2 class="label">参考</h2>
+    <ol>
+      <li id="ref-1"><a href="https://github.com/electron/electron/issues/35030">[1] https://github.com/electron/electron/issues/35030 ↗</a></li>
+    </ol>
+  </section>
+
+  
+<section class="meta-block">
+  <h2 class="label">另见</h2>
+  <ol class="nearby">
+    <li><a href="https://example.com/blog/electron-setignoremouseevents-linux/">electron鼠标穿透兼容linux方案</a></li>
+    <li><a href="https://example.com/blog/tauriru-men-ji-shi-yong-zong-jie/">Tauri入门及使用总结</a></li>
+    <li><a href="https://example.com/blog/windowsshang-gou-jian-rustcheng-xu-dong-tai-lian-jie-ku-que-shi-wen-ti-jie-jue-fang-an/">windows上构建rust程序，动态链接库缺失问题解决方案</a></li>
+    <li><a href="https://example.com/blog/webcodecs-introduction/">【webcodecs】概览及介绍</a></li>
+    <li><a href="https://example.com/blog/audiodata-processing-in-webcodecs-api/">WebCodecs API 中的 AudioData 处理</a></li>
+  </ol>
+</section>
+
+</article>
+
+  </main>
+  <footer>
+    <a href="https://example.com/atom.xml">订阅</a>
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

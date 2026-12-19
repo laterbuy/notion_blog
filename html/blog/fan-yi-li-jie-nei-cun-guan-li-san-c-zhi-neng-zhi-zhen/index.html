@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>【翻译】理解内存管理，第三部分：C++智能指针 · hou 的博客</title>
+  <meta name="description" content="【翻译】理解内存管理（三）：C++智能指针">
+  <meta name="author" content="hou">
+  <link rel="canonical" href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/">
+  <meta property="og:site_name" content="hou 的博客">
+  <meta property="og:title" content="【翻译】理解内存管理，第三部分：C++智能指针">
+  <meta property="og:description" content="【翻译】理解内存管理（三）：C++智能指针">
+  <meta property="og:url" content="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh">
+  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
+  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+<meta property="article:published_time" content="2025-07-29">
+<meta property="article:tag" content="学习">
+<meta property="article:tag" content="内存管理">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "【翻译】理解内存管理，第三部分：C++智能指针",
+  "description": "【翻译】理解内存管理（三）：C++智能指针",
+  "url": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/",
+  "mainEntityOfPage": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/",
+  "inLanguage": "zh",
+  "datePublished": "2025-07-29",
+  "dateModified": "2025-07-29",
+  "wordCount": 10028,
+  "keywords": ["学习","内存管理"]
+,
+  "image": "https://example.com/void-card.png",
+  "author": [{"@type": "Person", "name": "hou"}],
+  "citation": [
+    {"@type": "CreativeWork", "name": "[1]", "url": "https://educatedguesswork.org/posts/memory-management-3/#fn1"}
+    ,{"@type": "CreativeWork", "name": "[5]", "url": "https://educatedguesswork.org/posts/memory-management-3/#fn5"}
+    ,{"@type": "CreativeWork", "name": "理解内存管理，第三部分：C++ 智能指针 --- Understanding Memory Management, Part 3: C++ Smart Pointers", "url": "https://educatedguesswork.org/posts/memory-management-3/"}
+  ],
+  "isPartOf": [
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+  ]
+}
+</script><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "【翻译】理解内存管理，第三部分：C++智能指针", "item": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/"}
+  ]
+}
+</script>
+
+
+</head>
+<body>
+  <header>
+    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <nav aria-label="Main">
+      <a href="https://example.com/blog/">归档</a>
+      <a href="https://example.com/tags/">标签</a>
+      <a href="https://example.com/search/">搜索</a>
+      <a href="https://example.com/about/">关于</a>
+      <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
+    </nav>
+  </header>
+  <main>
+<article>
+  <h1>【翻译】理解内存管理，第三部分：C++智能指针</h1>
+  <p class="lede">【翻译】理解内存管理（三）：C++智能指针</p>
+  <time datetime="2025-07-29">2025.07.29</time>
+  <small>· 23 分钟</small>
+  <div class="tags">
+    <a href="https://example.com/tags/xue-xi/">#学习</a>
+    <a href="https://example.com/tags/nei-cun-guan-li/">#内存管理</a>
+  </div>
+  <div class="prose"><h1 id="wei-shen-me-yao-shi-yong-zhi-zhen"><strong>为什么要使用指针？</strong><a class="zola-anchor" href="#wei-shen-me-yao-shi-yong-zhi-zhen" aria-label="wei-shen-me-yao-shi-yong-zhi-zhen"></a></h1>
+<p>如果你想使用 RAII，需要在栈上存储一个实际的对象，而不是对象指针，因为如果对象在堆上，当函数退出时它不会被清理。这是一个令人烦恼的限制。</p>
+<p>例如，假设我们想编写一个函数，用于对文件内容进行哈希处理，并返回一个包含哈希值的单个字符串。如果只有一个哈希函数，它可能看起来像这样：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span style="color: light-dark(#6F42C1, #B392F0);"> hash_file</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span style="color: light-dark(#E36209, #FFAB70);"> filename</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  char</span><span> buf</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">1024</span><span>]</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">fstream</span><span style="color: light-dark(#6F42C1, #B392F0);"> fs</span><span>(</span><span>filename</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">fstream</span><span>::</span><span>in</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  SHA1</span><span> sha1</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> Hash object</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>fs</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">is_open</span><span>(</span><span>)</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    abort</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  while</span><span> (</span><span>fs</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">read</span><span>(</span><span>buf</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span>buf</span><span>)</span><span>)</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    sha1</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">update</span><span>(</span><span>fs</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">gcount</span><span>(</span><span>)</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Hash a chunk of data.</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> sha1</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">final</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>我们的哈希函数只是一个具有两个方法的对象：</p>
+<p>• <strong><code>update()</code></strong> 对数据块进行哈希处理。</p>
+<p>• <strong><code>final()</code></strong> 返回哈希值。</p>
+<p>也就是说，</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> SHA1</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);"> public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">   void</span><span style="color: light-dark(#6F42C1, #B392F0);"> update</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#D73A49, #F97583);"> char</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span style="color: light-dark(#E36209, #FFAB70);"> buf</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> size_t</span><span style="color: light-dark(#E36209, #FFAB70);"> len</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">   std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span style="color: light-dark(#6F42C1, #B392F0);"> final</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p>这种方式工作得很好，但如果我们要支持多个哈希函数，比如 SHA-1、SHA-256 等，该怎么办？一种方法是由函数的调用者提供一个字符串来指定哈希函数的名称，即，
+<code>std::string hash_value = hash_file("input.txt", "sha-1");</code></p>
+<p>在内部，我们会有一个工厂函数，它根据字符串名称创建一个哈希对象。也就是说，</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> Hasher</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);"> public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">   virtual</span><span style="color: light-dark(#D73A49, #F97583);"> void</span><span style="color: light-dark(#6F42C1, #B392F0);"> update</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#D73A49, #F97583);"> char</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span style="color: light-dark(#E36209, #FFAB70);"> buf</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> size_t</span><span style="color: light-dark(#E36209, #FFAB70);"> len</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">   virtual</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span style="color: light-dark(#6F42C1, #B392F0);"> final</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">Hasher</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#6F42C1, #B392F0);">get_hasher</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span style="color: light-dark(#E36209, #FFAB70);"> hash_name</span><span>)</span><span>;</span></span></code></pre>
+<p>所有的具体哈希器（例如， <strong><code>HashSHA</code></strong> ）都继承自 <strong><code>Hasher</code></strong> ，并且 <strong><code>get_hasher()</code></strong> 返回一个所需哈希对象的实例。由于继承，我们可以将它们全部赋值给 <strong><code>Hasher *</code></strong> 。这给我们提供了如下函数：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span style="color: light-dark(#6F42C1, #B392F0);"> hash_file</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span style="color: light-dark(#E36209, #FFAB70);"> filename</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span style="color: light-dark(#E36209, #FFAB70);"> hash_name</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  char</span><span> buf</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">1024</span><span>]</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">fstream</span><span style="color: light-dark(#6F42C1, #B392F0);"> fs</span><span>(</span><span>filename</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">fstream</span><span>::</span><span>in</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  Hasher</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>h</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> get_hasher</span><span>(</span><span>hash_name</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>fs</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">is_open</span><span>(</span><span>)</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    abort</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  while</span><span> (</span><span>fs</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">read</span><span>(</span><span>buf</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span>buf</span><span>)</span><span>)</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>     h</span><span>-&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);">update</span><span>(</span><span>fs</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">gcount</span><span>(</span><span>)</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Hash a chunk of data.</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> h</span><span>-&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);">final</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>到目前为止一切都好，但现在我们不再在栈上有 <strong><code>SHA1</code></strong> 的实例，而是在堆上有 <strong><code>Hasher</code></strong> 的实例，当函数返回时会发生内存泄漏。RAII（资源获取即初始化）的用武之地就到此为止了。幸运的是，我们可以使用“智能指针”以通用方式恢复 RAII 语义。</p>
+<h1 id="zhi-neng-zhi-zhen-shi-shen-me-ta-wei-shen-me-zhi-neng"><strong>智能指针是什么？它为什么智能？</strong><a class="zola-anchor" href="#zhi-neng-zhi-zhen-shi-shen-me-ta-wei-shen-me-zhi-neng" aria-label="zhi-neng-zhi-zhen-shi-shen-me-ta-wei-shen-me-zhi-neng"></a></h1>
+<p>从宏观上看，智能指针是一种可以像指针一样使用但具有更好语义的对象。例如，C++ 提供了类似栈的 RAII 属性给堆上的对象。它的使用方式如下：
+<code>unique_ptr&lt;Hasher&gt; h(get_hasher(hash_name));</code></p>
+<p>这实际上是我们唯一需要做的修改。从那时起，我们可以像使用 <strong><code>Hasher *</code></strong> 一样使用 <strong><code>h</code></strong> ，它实际上是一个持有 <strong><code>Hasher *</code></strong> 的 <strong><code>unique_ptr</code></strong> 。当 <strong><code>h</code></strong> 超出函数作用域时，它持有的指针将被释放，就像哈希器对象本身在栈上一样。
+C++ 内置了多种不同的智能指针类型，但首先我想看看你实际上是如何实现一个智能指针的。</p>
+<h2 id="shi-xian-zhi-neng-zhi-zhen"><strong>实现智能指针</strong><a class="zola-anchor" href="#shi-xian-zhi-neng-zhi-zhen" aria-label="shi-xian-zhi-neng-zhi-zhen"></a></h2>
+<p>例如，如果我们想为 <strong><code>Hasher</code></strong> 实现一个类似 <strong><code>unique_ptr</code></strong> 的功能，首先我们需要一个持有 <strong><code>Hasher*</code></strong> 并在销毁时销毁它的类：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> UniquePtrHasher</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);"> private</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  Hasher</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>ptr_</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);"> public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  UniquePtrHasher</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">Hasher</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#E36209, #FFAB70);">ptr</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    ptr_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> ptr</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  ~UniquePtrHasher</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    delete</span><span> ptr_</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p>这实际上已经足够实现 RAII 行为：我们可以按常规方式创建一个 <strong><code>UniquePtrHasher</code></strong> ，当它超出作用域时，它内部的哈希器对象也会随之被销毁：
+<code>HasherUniquePtr h(get_hasher(hash_name));</code></p>
+<p>这其实并不是一个智能指针，而仅仅是一个对象的容器。如果我们想对对象内部进行任何操作，我们需要以某种方式获取到指针。最直接的方法是提供一个名为 <strong><code>get()</code></strong> 的函数，该函数返回指针：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  Hasher</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#6F42C1, #B392F0);">get</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    return</span><span> ptr_</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>这被称为"解包"，因为我们把指针放在了一个盒子（智能指针）里，但现在我们把它拿出来使用。解包会起作用，但现在我们必须改变所有之前使用 <strong><code>h</code></strong> 作为指针的代码，来使用 <strong><code>h.get()</code></strong> ：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  while</span><span> (</span><span>fs</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">read</span><span>(</span><span>buf</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span>buf</span><span>)</span><span>)</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>     h</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">get</span><span>(</span><span>)</span><span>-&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);">update</span><span>(</span><span>fs</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">gcount</span><span>(</span><span>)</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Hash a chunk of data.</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> h</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">get</span><span>(</span><span>)</span><span>-&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);">final</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>真糟糕！这不仅是个麻烦，而且破坏了我们在这里试图避免直接处理原始指针的整个目标。</p>
+<p>幸运的是，C++有一个特性可以避免这种情况，因为我们可以使用运算符重载。在第二部分中，我们重载了拷贝赋值运算符，但在这里我们将重载 <strong><code>-&gt;</code></strong> 运算符，以便 <strong><code>UniquePtrHasher</code></strong> 表现得像 <strong><code>Hasher*</code></strong> 。实现该功能的代码如下： <a rel="external" href="https://educatedguesswork.org/posts/memory-management-3/#fn1">[1]</a><a class="cite" href="#ref-1" aria-label="源码 1">[1]</a></p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);"> T</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#D73A49, #F97583);">operator</span><span style="color: light-dark(#6F42C1, #B392F0);">-&gt;</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    return</span><span> ptr_</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>你不需要太担心语法，但最终效果是当你使用 <strong><code>-&gt;</code></strong> 与 <strong><code>UniquePtrHasher</code></strong> 时，它表现得就像你使用 <strong><code>-&gt;</code></strong> 与内部指针一样，这正是我们想要的。这是我们的新代码：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span style="color: light-dark(#6F42C1, #B392F0);"> hash_file</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span style="color: light-dark(#E36209, #FFAB70);"> filename</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span style="color: light-dark(#E36209, #FFAB70);"> hash_name</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  char</span><span> buf</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">1024</span><span>]</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">fstream</span><span style="color: light-dark(#6F42C1, #B392F0);"> fs</span><span>(</span><span>filename</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">fstream</span><span>::</span><span>in</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  UniquePtrHasher</span><span style="color: light-dark(#6F42C1, #B392F0);"> h</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">get_hasher</span><span>(</span><span>hash_name</span><span>)</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> NEW</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>fs</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">is_open</span><span>(</span><span>)</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    abort</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  while</span><span> (</span><span>fs</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">read</span><span>(</span><span>buf</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span>buf</span><span>)</span><span>)</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>     h</span><span>-&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);">update</span><span>(</span><span>fs</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">gcount</span><span>(</span><span>)</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Hash a chunk of data.</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> h</span><span>-&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);">final</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>我们原始代码中唯一更改的行是标记为 <strong><code>NEW</code></strong> 的那一行，我们在这一行创建 <strong><code>UniquePtrHasher</code></strong> ，但现在我们已经消除了内存泄漏。</p>
+<p>这是一个事后才出现的智能指针，但它有点傻。至少有两个大问题：</p>
+<ol>
+<li>它不保证唯一性。</li>
+<li>它不是通用的。</li>
+</ol>
+<p>我们逐一解决这些问题。</p>
+<h2 id="bao-chi-du-te-shi-hao-shi"><strong>保持独特是好事</strong><a class="zola-anchor" href="#bao-chi-du-te-shi-hao-shi" aria-label="bao-chi-du-te-shi-hao-shi"></a></h2>
+<p>考虑以下代码：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  UniquePtrHasher</span><span style="color: light-dark(#6F42C1, #B392F0);"> h</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">get_hasher</span><span>(</span><span>hash_name</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  UniquePtrHasher</span><span> h2</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> h</span><span>;</span></span></code></pre>
+<p>正如第一部分所见，这将调用拷贝构造函数。因为我们没有定义拷贝构造函数，所以我们最终使用的是默认的拷贝构造函数，它进行浅拷贝，结果 <strong><code>h</code></strong> 和 <strong><code>h2</code></strong> 都指向 <strong><code>Hasher</code></strong> 的同一个实例。当函数结束时它们都会尝试释放它，这会导致双重释放，并产生以下错误：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>uniqueptrhasher(20294,0x2000dcf80) malloc: *** error for object 0x600003694040: pointer being freed was not allocated</span></span>
+<span class="giallo-l"><span>uniqueptrhasher(20294,0x2000dcf80) malloc: *** set a breakpoint in malloc_error_break to debug</span></span>
+<span class="giallo-l"><span>Abort trap: 6</span></span></code></pre>
+<p>正如预期， <strong><code>UniquePtrHasher</code></strong> 的析构函数触发了两次，但使用的是相同的指针（ <strong><code>0x600003694040</code></strong> ）。在这种情况下，实现者选择生成错误并使程序崩溃，以处理这个双重 <strong><code>free()</code></strong> （注意，错误发生在 <strong><code>malloc()</code></strong> ，因为 <strong><code>new/delete</code></strong> 的这个 C++实现基于 <strong><code>malloc()</code></strong> ），但这只是编写它的人为你提供的一个方便。如我在第一篇文章中所述，此时任何事情都可能发生，但无论是什么，很可能都是坏事。这绝对是一个缺陷，而且很可能是一个漏洞。</p>
+<p>我们想要做的是让这种情况不可能发生，也就是说让 <strong><code>UniquePtrHasher</code></strong> 实际上唯一。到这个阶段，应该很清楚该怎么做：我们将重载拷贝构造函数和拷贝赋值运算符。根据我们现在所知，最明显的方法就是让它们直接终止，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  UniquePtrHasher</span><span>(</span><span>UniquePtrHasher</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>other</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    abort</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>这在某种程度上是可行的，但它是一个运行时错误，这意味着如果我们尝试复制 <strong><code>UniquePtrHasher</code></strong> ，程序会崩溃，但编译器不会捕获它，所以程序仍然可以编译。此外，没有保证这种失败是安全的；它很容易通过使用后释放成为严重的安全漏洞。</p>
+<p>我们真正想要的是编译时保证。旧的方法是使拷贝构造函数为 <strong><code>private</code></strong> ，这样就不能调用它，但新方法（自 C++-11 起）是使用 <strong><code>delete</code></strong> 标记它：
+<code>UniquePtrHasher(UniquePtrHasher &amp;other) = delete;</code></p>
+<p>如果我们尝试从一个现有的 <strong><code>UniquePtrHasher</code></strong> 构造一个新的 <strong><code>UniquePtrHasher</code></strong>，我们会得到一个有点帮助的错误：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>uniqueptrhasher.cpp:23:19: error: call to deleted constructor of &#39;UniquePtrHasher&#39;</span></span>
+<span class="giallo-l"><span>   23 |   UniquePtrHasher u2(u);</span></span>
+<span class="giallo-l"><span>      |                   ^  ~</span></span>
+<span class="giallo-l"><span>uniqueptrhasher.cpp:18:3: note: &#39;UniquePtrHasher&#39; has been explicitly marked deleted here</span></span>
+<span class="giallo-l"><span>   18 |   UniquePtrHasher(UniquePtrHasher &amp;other) = delete;</span></span>
+<span class="giallo-l"><span>      |   ^</span></span></code></pre>
+<p>如果我们对拷贝赋值运算符做同样的事情，我们就阻止了任何人创建一个指向相同底层对象的第二个 <strong><code>UniquePtrHasher</code></strong> 。嗯，差不多吧。</p>
+<p>确实，如果我们做了所有这些，你就不能从一个现有的 <strong><code>UniquePtrHasher</code></strong> 构造另一个 <strong><code>UniquePtrHasher</code></strong>，但没有任何东西阻止你从同一个指针创建两个 <strong><code>UniquePtrHasher</code></strong> s：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span>  Hasher</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span> hasher</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> get_hasher</span><span>(</span><span>hash_name</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  UniquePtrHasher</span><span style="color: light-dark(#6F42C1, #B392F0);"> h</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">hasher</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  UniquePtrHasher</span><span style="color: light-dark(#6F42C1, #B392F0);"> hr</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">hasher</span><span>)</span><span>;</span></span></code></pre>
+<p>显而易见的答案是“那就别这么做”，但我们只是依赖于程序员的自觉性，因为编译器不会阻止你。它怎么知道你并不想要那个结果（而且稍后我们会看到一个例子，这种做法完全合理，只是稍微不太建议）？</p>
+<h2 id="yi-dong-zhi-neng-zhi-zhen"><strong>移动智能指针</strong><a class="zola-anchor" href="#yi-dong-zhi-neng-zhi-zhen" aria-label="yi-dong-zhi-neng-zhi-zhen"></a></h2>
+<p>好的，现在我们有了唯一指针，但这相当有限。虽然我们不想复制唯一指针（这就是它独特的原因），但有时我们希望将对象从一个唯一指针移动到另一个唯一指针。例如，假设我们创建了一个对象，但我们想将其存储在容器中，比如向量。这提出了两个问题：</p>
+<ol>
+<li>我们希望向量拥有它，这样当它超出作用域时我们的析构函数不会销毁它。</li>
+<li>向量在重新分配自己的内存以增长或缩小时可能需要移动对象。</li>
+</ol>
+<p>关键点在于我们需要保持唯一性保证。在执行 <strong><code>a = b</code></strong> 后，我们希望 <strong><code>a</code></strong> 持有指针，而 <strong><code>b</code></strong> 不持有。</p>
+<p>毫不奇怪，我们将使用移动赋值运算符来实现这一点，我们在第一部分中见过它。它看起来大致像这样：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  UniquePtrHasher</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#D73A49, #F97583);"> operator</span><span style="color: light-dark(#6F42C1, #B392F0);">=</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">UniquePtrHasher</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#E36209, #FFAB70);">other</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> Check for self-assignment.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#005CC5, #79B8FF);">this</span><span style="color: light-dark(#D73A49, #F97583);"> ==</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>other</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      return</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#005CC5, #79B8FF);">this</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>    ptr_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> other</span><span>.</span><span>ptr_</span><span>;</span></span>
+<span class="giallo-l"><span>    other</span><span>.</span><span>ptr_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> nullptr</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    return</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#005CC5, #79B8FF);">this</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>移动赋值运算符做了两件事：</p>
+<ol>
+<li>它将新智能指针（被移动到的那个）中的 <strong><code>ptr_</code></strong> 字段设置为指向被持有的对象。</li>
+<li>它通过将原始指针（被移动走的那个）中的 <strong><code>ptr_</code></strong> 字段设置为 <strong><code>nullptr</code></strong> 来使 <strong><code>ptr_</code></strong> 字段失效。</li>
+</ol>
+<p>结合起来，这些操作将防止对象在被源智能指针销毁时被销毁。我们还希望确保任何对旧智能指针的使用都能干净地失败，因此我们应该在 <strong><code>operator-&gt;()</code></strong> 实现中添加一个检查：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  Hasher</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#D73A49, #F97583);">operator</span><span style="color: light-dark(#6F42C1, #B392F0);">-&gt;</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>ptr_</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">      abort</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    return</span><span> ptr_</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>我们还需要实现移动构造函数，它基本上和移动赋值运算符相同。</p>
+<h2 id="yi-ge-tong-yong-zhi-neng-zhi-zhen"><strong>一个通用智能指针</strong><a class="zola-anchor" href="#yi-ge-tong-yong-zhi-neng-zhi-zhen" aria-label="yi-ge-tong-yong-zhi-neng-zhi-zhen"></a></h2>
+<p>这样很好，但请注意，我们并没有编写一个通用的 unique 指针类，而只是编写了一个仅适用于 <strong><code>Hasher</code></strong> 的类。如果我们想要一个适用于名为 <strong><code>Smasher</code></strong> 的新类的类，我们需要再次全部编写它，或者更准确地说，我们需要获取 <strong><code>Hasher</code></strong> 类，并将全局替换 <strong><code>Hasher</code></strong> 为 <strong><code>Smasher</code></strong> （而且最好希望你没有任何名为 <strong><code>NotHasher</code></strong> 的东西，因为它会变成 <strong><code>NotSmasher</code></strong> ）。幸运的是，C++ 提供了一种更好的方法：模板。</p>
+<p>模板的思路是让编译器为你进行搜索和替换，这显然比文本替换效果要好得多。我们通过创建一个使用占位符 typename（通常为 <strong><code>T</code></strong> ）的类版本，而不是实际的具象 typename 来实现这一点，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">template</span><span>&lt;</span><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> T</span><span>&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> class</span><span style="color: light-dark(#6F42C1, #B392F0);"> UniquePtr</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  T</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span> ptr_</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  UniquePtr</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">T</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#E36209, #FFAB70);">t</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    ptr_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> t</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  ~UniquePtr</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    delete</span><span> ptr_</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  T</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#D73A49, #F97583);">operator</span><span style="color: light-dark(#6F42C1, #B392F0);">-&gt;</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    return</span><span> ptr_</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  UniquePtr</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">UniquePtr</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#E36209, #FFAB70);">u</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    ptr_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> other</span><span>.</span><span>ptr_</span><span>;</span></span>
+<span class="giallo-l"><span>    other</span><span>.</span><span>ptr_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> nullptr</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    return</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#005CC5, #79B8FF);">this</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  UniquePtr</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#D73A49, #F97583);"> operator</span><span style="color: light-dark(#6F42C1, #B392F0);">=</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">UniquePtr</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#E36209, #FFAB70);">u</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> Check for self-assignment.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#005CC5, #79B8FF);">this</span><span style="color: light-dark(#D73A49, #F97583);"> ==</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>other</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      return</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#005CC5, #79B8FF);">this</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>    ptr_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> other</span><span>.</span><span>ptr_</span><span>;</span></span>
+<span class="giallo-l"><span>    other</span><span>.</span><span>ptr_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> nullptr</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    return</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#005CC5, #79B8FF);">this</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Delete the copy constructor and copy assignment operator.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  UniquePtr</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">UniquePtr</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#E36209, #FFAB70);">u</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> delete</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  UniquePtr</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#D73A49, #F97583);"> operator</span><span style="color: light-dark(#6F42C1, #B392F0);">=</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#6F42C1, #B392F0);"> UniquePtr</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#E36209, #FFAB70);"> other</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> delete</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p>请注意，我们将称之为 <strong><code>UniquePtr</code></strong> 而不是 <strong><code>unique_ptr</code></strong> ，以避免与 C++的内置实现混淆。</p>
+<p>语法 <strong><code>template&lt;class T&gt;</code></strong> 告诉 C++ 这是一个模板，占位符类型的名称是 <strong><code>T</code></strong> （顺便一提，你可以有多个占位符类型）。当你实际使用模板类时，你需要告诉它你想为哪种类型创建一个唯一指针，编译器会将 <strong><code>T</code></strong> 替换为该类型名称，生成一个针对该类型定制的 <strong><code>UniquePtr</code></strong> 类的新版本（技术术语：实例化模板）。</p>
+<p>现在应该熟悉这种语法了：</p>
+<p><code>UniquePtr&lt;Hasher&gt; h(get_hasher("sha-1"));</code></p>
+<p>重要的是， <strong><code>UniquePtr&lt;Hasher&gt;</code></strong> 和 <strong><code>UniquePtr&lt;Smasher&gt;</code></strong> 是完全不同的类，如果你尝试将 <strong><code>Smasher *</code></strong> 塞进 <strong><code>UniquePtr&lt;Hasher&gt;</code></strong> ，就会引发以下非常有用的编译器错误消息：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>./smart.cpp:44:21: error: no matching constructor for initialization of &#39;UniquePtr&lt;Hasher&gt;&#39;</span></span>
+<span class="giallo-l"><span>   44 |   UniquePtr&lt;Hasher&gt; h(new Smasher());</span></span>
+<span class="giallo-l"><span>      |                     ^ ~~~~~~~~~~~~~</span></span>
+<span class="giallo-l"><span>./smart.cpp:6:3: note: candidate constructor not viable: no known conversion from &#39;Smasher *&#39; to &#39;UniquePtr&lt;Hasher&gt; &amp;&#39; for 1st argument</span></span>
+<span class="giallo-l"><span>    6 |   UniquePtr(UniquePtr &amp;t) = delete;</span></span>
+<span class="giallo-l"><span>      |   ^         ~~~~~~~~~~~~</span></span>
+<span class="giallo-l"><span>./smart.cpp:10:3: note: candidate constructor not viable: no known conversion from &#39;Smasher *&#39; to &#39;Hasher *&#39; for 1st argument</span></span>
+<span class="giallo-l"><span>   10 |   UniquePtr(T *t) {</span></span>
+<span class="giallo-l"><span>      |   ^         ~~~~</span></span></code></pre><h2 id="tiao-chu-si-wei-ding-shi"><strong>跳出思维定式</strong> <a class="zola-anchor" href="#tiao-chu-si-wei-ding-shi" aria-label="tiao-chu-si-wei-ding-shi"></a></h2>
+<p>这并不是一个完整的唯一指针实现，但它说明了基本特性。</p>
+<p>好消息是，如果你只使用智能指针而不使用普通指针，那么你的程序将安全得多。这并不是说不会出现任何内存错误，因为还有其他方法可以做一些不安全的事情，但至少在第一顺序上，你不必担心内存泄漏或使用后释放。这里的问题是，在 C++ 中没有任何东西限制你只能使用智能指针。</p>
+<p>例如，对于 unique_ptr：</p>
+<ol>
+<li>你可以创建一个原始指针，然后将其添加到智能指针中，但这并不会使原始的原始指针失效；你最终会得到一个在智能指针中的副本（即"装箱"版本）以及一个在原始指针中的原始版本（即"拆箱"版本）。</li>
+<li>你只需通过 <strong><code>.get()</code></strong> 操作即可获取一个拆箱版本的指针。这不会像 <strong><code>std::move()</code></strong> 那样使装箱版本失效。</li>
+</ol>
+<p>这两种操作都违反了 <strong><code>unique_ptr&lt;T&gt;</code></strong> 的唯一性保证，所以如果你执行了其中任何一种操作，那么你将重新回到需要手动管理内存的情况，此时 C++将无法保护你。</p>
+<p>自然地，你会说"我只需处理装箱指针"，在某种程度上你可以这样做（尽管再次强调，C++不会阻止你拆箱，你只需不这样做即可），但通常需要处理不知道智能指针的代码，然后你最终会拆箱它们，此时你又回到了困境之中。</p>
+<h2 id="qi-ta-zhi-neng-zhi-zhen"><strong>其他智能指针</strong><a class="zola-anchor" href="#qi-ta-zhi-neng-zhi-zhen" aria-label="qi-ta-zhi-neng-zhi-zhen"></a></h2>
+<p>当你需要将 unique 指针传递给函数时，比如：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> doit</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">unique_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Foo</span><span>&gt;</span><span style="color: light-dark(#E36209, #FFAB70);"> foo</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> do something</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> f</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">unique_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Foo</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> x</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Foo</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  doit</span><span>(</span><span>x</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>正如预期，这会失败，因为按值传递 <strong><code>x</code></strong> 需要复制 <strong><code>x</code></strong> ，这会违反唯一性不变式。我们可以移动 <strong><code>x</code></strong> ，但那样之后我们就无法再使用它了，而我们真正想要的是让 <strong><code>doit()</code></strong> 暂时处理 <strong><code>x</code></strong> ，同时保留所有权。解决这个问题的一种方法就是传递指向 <strong><code>x</code></strong> 的指针，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> doit</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">unique_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Foo</span><span>&gt;</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span style="color: light-dark(#E36209, #FFAB70);"> foo</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> do something</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> f</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">unique_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Foo</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> x</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Foo</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  doit</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span>x</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>这样是可以工作的，但它实际上是在规避唯一性规则：我们只有一个对象持有内部的 <strong><code>Foo *</code></strong> ，但我们有多个变量指向 <strong><code>unique_ptr&lt;Foo&gt;</code></strong> ，一个在 <strong><code>f()</code></strong> 中，一个作为指针传递给 <strong><code>doit()</code></strong> 。所以，从技术上讲我们没有解包内部的指针，但我们解包了 <strong><code>x</code></strong> ，它和之前的问题一样。C++ 还有一个称为“引用”的特性，调用者（在这个例子中是 <strong><code>doit()</code></strong> ）可以直接请求一个指向对象的指针，而无需修改调用位置，你可以请求 <strong><code>x</code></strong> 的引用，但这仍然存在可以复制引用的问题，所以有可能让一个指向 <strong><code>x</code></strong> 的引用比 <strong><code>x</code></strong> 存活更久。这并不是说不能安全地使用指向 <strong><code>unique_ptr</code></strong> 的引用或指针，只是你必须小心遵循规则，因为编译器不会帮你。 （旁注：在生产代码中应该使用引用而不是指针，但我尽量保持新语法的使用最小化）。</p>
+<p>有时候我们确实需要两个指针指向同一个底层数据对象。例如，假设我们正在开发一个人力资源应用程序，并希望跟踪员工的管理者。两个人可能同时有两位管理者，但我们不能复制 <strong><code>unique_ptr</code></strong> ，这就变得复杂了。幸运的是， <strong><code>unique_ptr</code></strong> 并不是唯一的智能指针类型。对于这个任务，我们需要的是 <strong><code>shared_ptr</code></strong> 。</p>
+<h2 id="gong-xiang-zhi-zhen"><strong>共享指针</strong><a class="zola-anchor" href="#gong-xiang-zhi-zhen" aria-label="gong-xiang-zhi-zhen"></a></h2>
+<p>与普通指针不同，多个共享指针实例可以指向同一个对象，就像普通指针一样（如果你熟悉 Python、JavaScript 或 Go 等编程语言，这种情况其实经常发生）。共享指针会跟踪有多少个实例指向该对象（即"引用计数"）。当你复制一个共享指针时，引用计数会增加 1。当一个共享指针实例被销毁时，引用计数会减少 1。如果引用计数变为零，这意味着没有指针指向该对象，它将被销毁。</p>
+<p>例如，考虑以下代码：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> Foo</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);"> public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  Foo</span><span>(</span><span>)</span><span> {</span><span>}</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  ~Foo</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Destructor for Foo</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">int</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">int</span><span style="color: light-dark(#E36209, #FFAB70);"> argc</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span style="color: light-dark(#E36209, #FFAB70);">argv</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Foo</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> p1</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Foo</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Reference count </span><span style="color: light-dark(#005CC5, #79B8FF);">%ld</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> p1</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">use_count</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Foo</span><span>&gt;</span><span> p2</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> p1</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Reference count </span><span style="color: light-dark(#005CC5, #79B8FF);">%ld</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> p1</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">use_count</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Reference count </span><span style="color: light-dark(#005CC5, #79B8FF);">%ld</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> p2</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">use_count</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  p2</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">reset</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> Forget about the pointer.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Reference count </span><span style="color: light-dark(#005CC5, #79B8FF);">%ld</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> p1</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">use_count</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  p1</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">reset</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>运行时，这将产生输出：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Reference count 1</span></span>
+<span class="giallo-l"><span>Reference count 2</span></span>
+<span class="giallo-l"><span>Reference count 2</span></span>
+<span class="giallo-l"><span>Reference count 1</span></span>
+<span class="giallo-l"><span>Destructor for Foo</span></span></code></pre>
+<p>注意，当 <strong><code>p1</code></strong> 和 <strong><code>p2</code></strong> 都指向该对象时，它们也共享相同的引用计数（2）。当我们重置 <strong><code>p2</code></strong> ，告诉它忘记该对象时，引用计数会降至 1，然后当我们重置 <strong><code>p1</code></strong> 时，引用计数降至零，对象被销毁。
+一旦我们有了共享指针，我们就可以用它来传递对象，而无需解包它：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> doit</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Foo</span><span>&gt;</span><span style="color: light-dark(#E36209, #FFAB70);"> foo</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> do something</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> f</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Foo</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> p1</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Foo</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  doit</span><span>(</span><span>p1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>当我们把 <strong><code>p1</code></strong> 传递给 <strong><code>doit()</code></strong> 时，它会复制 <strong><code>p1</code></strong> ，增加引用计数。然后当 <strong><code>doit()</code></strong> 返回时，那个副本会被销毁，减少引用计数。当我们想要有多个指向同一个对象的指针时，比如存储一个员工经理的指针，同样会发生这种情况。
+值得快速了解一下 <strong><code>shared_ptr</code></strong> 的工作原理。下面的代码展示了自制实现的核心部分，重点在于新内容。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">template</span><span>&lt;</span><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> T</span><span>&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> class</span><span style="color: light-dark(#6F42C1, #B392F0);"> SharedPtr</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  struct</span><span style="color: light-dark(#6F42C1, #B392F0);"> detail</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    T</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span> ptr_</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    size_t</span><span> ct_</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  detail</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>ptr_</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);"> public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  SharedPtr</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    ptr_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> nullptr</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  SharedPtr</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">T</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#E36209, #FFAB70);">t</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    ptr_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> detail</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    ptr_</span><span>-&gt;</span><span>ptr_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> t</span><span>;</span></span>
+<span class="giallo-l"><span>    ptr_</span><span>-&gt;</span><span>ct_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  SharedPtr</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">SharedPtr</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#E36209, #FFAB70);">u</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    ptr_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> u</span><span>.</span><span>ptr_</span><span>;</span></span>
+<span class="giallo-l"><span>    ptr_</span><span>-&gt;</span><span>ct_</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  SharedPtr</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#D73A49, #F97583);"> operator</span><span style="color: light-dark(#6F42C1, #B392F0);">=</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#6F42C1, #B392F0);"> SharedPtr</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#E36209, #FFAB70);"> u</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    ptr_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> u</span><span>.</span><span>ptr_</span><span>;</span></span>
+<span class="giallo-l"><span>    ptr_</span><span>-&gt;</span><span>ct_</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    return</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#005CC5, #79B8FF);">this</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  ~SharedPtr</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    ptr_</span><span>-&gt;</span><span>ct_</span><span style="color: light-dark(#D73A49, #F97583);">--</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>ptr_</span><span>-&gt;</span><span>ct_</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      delete</span><span> ptr_</span><span>-&gt;</span><span>ptr_</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      delete</span><span> ptr_</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p>关键在于我们需要一个地方来存储引用计数，并且这个引用计数需要在不同实例之间共享，以便它们对引用有相同的看法。这意味着它不能存储在任何单个副本中，以防该副本超出作用域。相反，我们分配一个新的 <strong><code>detail</code></strong> 对象来存储引用计数，而每个 <strong><code>SharedPtr</code></strong> 实例都指向单个 <strong><code>detail</code></strong> 实例，就像这里展示的那样：</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/asset-02.png" alt="image.png" /></p>
+<p>两个指向同一对象的共享指针</p>
+<p>在这种情况下，它也存储了所拥有对象的指针，尽管原则上这个指针也可以放在 <strong><code>SharedPtr</code></strong> 类中，每个对象都有自己的指针副本，这看起来是 Windows 所做的事情。</p>
+<h2 id="xun-huan-yin-yong"> <strong>循环引用</strong><a class="zola-anchor" href="#xun-huan-yin-yong" aria-label="xun-huan-yin-yong"></a></h2>
+<p>考虑以下（可能比必要更复杂）的代码，它模拟了一个简单的家庭，有一个父母和一个孩子。我们希望每个父母知道自己的孩子，每个孩子知道自己的父母，这样我们就可以从父母到孩子，反之亦然。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> Child</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> Parent</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);"> public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  Parent</span><span>(</span><span>)</span><span> {</span><span>}</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  ~Parent</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    std</span><span>::</span><span>cout</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">~Parent</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span>endl</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Child</span><span>&gt;</span><span> child_</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Forward declaration.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  void</span><span style="color: light-dark(#6F42C1, #B392F0);"> set_child</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Child</span><span>&gt;</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#E36209, #FFAB70);"> child</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> Child</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);"> public</span><span style="color: light-dark(#D73A49, #F97583);">:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  Child</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Parent</span><span>&gt;</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#E36209, #FFAB70);"> parent</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    parent_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> parent</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  ~Child</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    std</span><span>::</span><span>cout</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">~Child</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span>endl</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Parent</span><span>&gt;</span><span> parent_</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> Definition of set_child()</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> Parent</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">set_child</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Child</span><span>&gt;</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#E36209, #FFAB70);"> child</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>  child_</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> child</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> make_family</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Parent</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> parent</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Parent</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Child</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> child</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Child</span><span>(</span><span>parent</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  parent</span><span>-&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);">set_child</span><span>(</span><span>child</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>当我们运行 <strong><code>make_family()</code></strong> 代码时，我们期望得到以下输出：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>~Parent</span></span>
+<span class="giallo-l"><span>~Child</span></span></code></pre>
+<p>然而在实践中我们什么也没得到。原因很简单： <strong><code>parent</code></strong> 和 <strong><code>child</code></strong> 并没有被实际销毁。但为什么呢？为了调试这个问题，让我们添加一些探测代码：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Parent</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> parent</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Parent</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span>cout</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Parent refct=</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span> parent</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">use_count</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span>endl</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Child</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> child</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Child</span><span>(</span><span>parent</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span>cout</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Parent refct=</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span> parent</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">use_count</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">; Child refct=</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span> child</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">use_count</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span>endl</span><span>;</span></span>
+<span class="giallo-l"><span>  parent</span><span>-&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);">set_child</span><span>(</span><span>child</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span>cout</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Parent refct=</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span> parent</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">use_count</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">; Child refct=</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span> child</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">use_count</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span>endl</span><span>;</span></span></code></pre>
+<p>这是输出结果：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Parent refct=1</span></span>
+<span class="giallo-l"><span>Parent refct=2; Child refct=1</span></span>
+<span class="giallo-l"><span>Parent refct=2; Child refct=2</span></span></code></pre>
+<p>在 <strong><code>make_family()</code></strong> 完成后打印引用计数有点棘手，因为如果我们返回 <strong><code>shared_ptr&lt;Parent&gt;</code></strong> ，那么调用者将持有对它的引用，而我们不希望它被销毁。我们想要的是以某种方式保留 <strong><code>parent</code></strong> 而不持有对它的引用。如果我们通过 <strong><code>parent.get()</code></strong> 解包 <strong><code>parent</code></strong> 并将其返回，就可以实现这一点，从而让我们能够查看内部情况：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span>  Parent</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span> parent</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> make_family</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span>cout</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Child refct=</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span> parent</span><span>-&gt;</span><span>child_</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">use_count</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span>endl</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span>cout</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Parent refct=</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span> parent</span><span>-&gt;</span><span>child_</span><span>-&gt;</span><span>parent_</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">use_count</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span>::</span><span>endl</span><span>;</span></span></code></pre>
+<p>输出是：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>  Parent* parent = make_family();</span></span>
+<span class="giallo-l"><span>  std::cout &lt;&lt; &quot;Child refct=&quot; &lt;&lt; parent-&gt;child_.use_count() &lt;&lt; std::endl;</span></span>
+<span class="giallo-l"><span>  std::cout &lt;&lt; &quot;Parent refct=&quot; &lt;&lt; parent-&gt;child_-&gt;parent_.use_count() &lt;&lt; std::endl;</span></span></code></pre>
+<p> 输出是：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Child refct=1</span></span>
+<span class="giallo-l"><span>Parent refct=1</span></span></code></pre>
+<p>你可能已经猜到这里发生了什么，但如果还没有，按部就班地逐步分析并查看结构会有所帮助，如下面的图表所示。</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/asset-01.png" alt="image.png" /></p>
+<p>共享指针逐步详解。</p>
+<ol>
+<li>首先，我们分配一个新的 <strong><code>Parent</code></strong> 实例，将其指针存储在局部智能指针变量 <strong><code>parent</code></strong> 中，引用计数=1。</li>
+<li>然后，我们分配一个新的 <strong><code>Child</code></strong> 实例，并将指向 <strong><code>parent</code></strong> 的智能指针传递给它。 <strong><code>Child</code></strong> 的构造函数将指针 <strong><code>parent</code></strong> 复制到其内部的 <strong><code>parent_</code></strong> 智能指针中，引用计数增加到 2。接着，我们将新的 <strong><code>Child</code></strong> 赋值给局部智能指针 <strong><code>child</code></strong> 。</li>
+<li>然后，我们通过 <strong><code>set_child()</code></strong> 函数通知我们的 <strong><code>Parent</code></strong> 实例关于新的 <strong><code>Child</code></strong> 实例，该函数将智能指针复制到其内部的 <strong><code>child_</code></strong> 智能指针中，引用计数增加到 2。</li>
+<li>最后，当 <strong><code>make_family()</code></strong> 返回时，两个局部智能指针实例都被销毁，相应的引用计数减少，结果每个智能指针的引用计数都变为 1。</li>
+</ol>
+<p><strong><code>Parent</code></strong> 和 <strong><code>Child</code></strong> 没有被销毁的原因是它们各自被一个引用计数为 1 的 shared pointer 所拥有，而 shared pointer 由对方持有： <strong><code>Parent</code></strong> 持有对 <strong><code>Child</code></strong> 的 shared pointer， <strong><code>Child</code></strong> 持有对父对象的 shared pointer。除了我们为调试目的泄露的未装箱的 <strong><code>Parent</code></strong> 指针外，没有其他指针指向它们（你可以忽略这个指针，因为它对引用计数没有影响，你可以像在原始程序中那样轻松地重现这种效果）。每个对象都在维持另一个对象的生命，但它们本身并不相关。</p>
+<p>我们在这里重现了引用计数内存管理中的经典问题：循环引用。引用计数系统（如 shared pointers）的基本假设是，shared pointers 被组织成程序员所说的有向无环图（DAG），即不存在这样的循环：如果你从对象 A 开始跟随 shared pointers，最终会回到 A。如果存在这样的循环，那么即使循环外的所有引用都被销毁，你也可能得到无法释放的对象。在这种情况下，内存将变得无法访问，但无法被释放。</p>
+<h2 id="que-bao-xiao-hui"><strong>确保销毁</strong> <a class="zola-anchor" href="#que-bao-xiao-hui" aria-label="que-bao-xiao-hui"></a></h2>
+<p>好了，我们有一些无法释放的数据？这有那么严重吗。重要的是要认识到，当你使用 RAII 时，这种错误不仅仅是资源浪费的问题，而是一个正确性问题，因为对象销毁可能产生可见的副作用。
+作为一个简单的例子，考虑以下简单的代码：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">function</span><span style="color: light-dark(#6F42C1, #B392F0);"> write_stuff</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">ofstream</span><span style="color: light-dark(#6F42C1, #B392F0);"> file</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">x.out</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  file</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Hello world</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>这仅仅是将 <strong><code>Hello world</code></strong> 写入文件 <strong><code>x.out</code></strong> 。然而，"仅仅"这个词背后隐藏着许多内容，因为程序并不是直接操作磁盘硬件。相反，它使用"系统调用" <strong><code>write()</code></strong> 请求操作系统将某些数据写入磁盘，从而引发一连串其他事件，这些事件在此不再赘述。每次调用 <strong><code>write()</code></strong> 都相对昂贵，因此程序通常会内部缓冲单个写入，并在缓冲区满时或关键情况下——即文件关闭时——刷新缓冲区。在这段代码中，这种机制被 RAII 的使用所隐藏，它神奇地在函数返回时处理这些事务，但实际上发生的情况大致如下：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">function</span><span style="color: light-dark(#6F42C1, #B392F0);"> write_stuff</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">ofstream</span><span style="color: light-dark(#6F42C1, #B392F0);"> file</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">x.out</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  file</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Hello world</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> flush |file|</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> free file&#39;s memory</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>如果某事物干扰了 <strong><code>file</code></strong> 的销毁，那么缓冲区中可能会残留一些数据，导致 <strong><code>x.out</code></strong> 被截断。我们可以通过在 <strong><code>write_stuff()</code></strong> 的末尾调用 <strong><code>exit()</code></strong> 来重现这个问题。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> write_stuff</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">ofstream</span><span style="color: light-dark(#6F42C1, #B392F0);"> file</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">x.out</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  file</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Hello world</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  exit</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>顾名思义， <strong><code>exit()</code></strong> 会导致程序退出，并且永不返回，这意味着 <strong><code>write_stuff()</code></strong> 永不返回，这意味着 <strong><code>file</code></strong> 永远不会被销毁（或者说，析构函数不会运行，因为当然所有程序内存都会被释放），这意味着缓冲区中仍然保留的内容永远不会写入磁盘。在我的电脑（一台 Mac）上，这个程序的输出是一个只包含字母 <strong><code>H</code></strong> 的文件，所以推测 <strong><code>ello World</code></strong> 仍然在缓冲区中，永远丢失了。如果我们有某种错误导致对象无法被销毁，比如像上面那样被某个循环引用持有，情况也会一样。</p>
+<p>请注意，你观察到的确切行为将取决于你的 C++实现所采用的精确缓冲策略，因为标准似乎并未规定某种行为。事实上，敏锐的观察者会注意到我没有在写入结束时加上 <strong><code>std::endl</code></strong> ，这会在行尾添加换行符；在我的机器上，这似乎会导致缓冲区刷新。</p>
+<p>关键点在于，许多非平凡的 RAII 使用依赖于析构函数在正确的时间执行，因此像循环引用这样的缺陷，虽然从技术意义上讲并非精确的内存泄漏（每个对象都由某物指向），但会导致严重的一致性问题。</p>
+<h2 id="ruo-zhi-zhen"><strong>弱指针</strong><a class="zola-anchor" href="#ruo-zhi-zhen" aria-label="ruo-zhi-zhen"></a></h2>
+<p>想要创建具有引用循环的数据结构是完全合理的，如果我们不能直接使用共享指针，该怎么办？一个选项是让其中一个指针直接解引用，但这完全违背了使用智能指针的初衷。我们需要的其实是一种不同类型的智能指针，称为"弱指针"。</p>
+<p>与其他类型的智能指针不同，弱指针不会保持所指向对象的存活状态（在 C++术语中，它不"拥有"该对象）。这意味着在持有弱指针时，该对象可能会被销毁。这意味着只要其中一个方向的引用是弱指针，你就可以拥有循环引用，因为这样会打破循环。</p>
+<p>由于对象可能会在你不知情的情况下被销毁，为了确保弱指针被安全使用，你需要暂时使用 <strong><code>lock()</code></strong> 方法将弱指针转换为共享指针。这个共享指针在你使用它时会保持该对象，当它超出作用域时，你仍然持有弱指针。例如：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Temp</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> temp</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Temp</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span style="color: light-dark(#6F42C1, #B392F0);">weak_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Temp</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> weak</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">temp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  std</span><span>::</span><span>shared_ptr</span><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span>Temp</span><span style="color: light-dark(#D73A49, #F97583);">&gt;</span><span> locked</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> weak</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">lock</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  if</span><span> (</span><span>locked</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    locked</span><span>-&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);">foo</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span><span style="color: light-dark(#D73A49, #F97583);"> else</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    std</span><span>::</span><span>cout</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Object destroyed</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">std</span><span>::</span><span>endl</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>重要的是，如果底层对象已经被销毁（因为共享指针的引用计数降为 0）， <strong><code>lock()</code></strong> 方法可能会失败，此时生成的共享指针将具有 <strong><code>nullptr</code></strong> 值（指向空）。这是弱指针不保持对象存活的内在结果。</p>
+<p>虽然我不会在这里详细说明弱指针的实现方法（有多种技术），但我确实想指出一种实现方式是共享指针 <strong><code>detail</code></strong> 对象维护两个引用计数，一个强引用计数，一个弱引用计数。当强引用计数降为 0 时，你销毁所持有的对象。当强引用计数和弱引用计数都为 0 时，你销毁 <strong><code>detail</code></strong> 对象本身；这允许弱指针继续存在并指向有效内存——即使所有共享指针都已销毁——尽管只是指向 <strong><code>detail</code></strong> 对象。这并不违反上述 RAII 正确性保证，因为对象仍然被销毁，但这意味着即使所有共享指针都已消失，弱指针的存在仍然带来一些开销。</p>
+<h2 id="dang-ni-bi-xu-chai-xiang"><strong>当你必须拆箱</strong><a class="zola-anchor" href="#dang-ni-bi-xu-chai-xiang" aria-label="dang-ni-bi-xu-chai-xiang"></a></h2>
+<p>我们现在有了 <strong><code>unique_ptr</code></strong> 、 <strong><code>shared_ptr</code></strong> 和 <strong><code>weak_ptr</code></strong> ，这意味着我们准备好了，对吧？嗯，也许吧。如果你在编写全新的代码，那么这三个智能指针基本上就是你需要的全部，但如果你必须处理不使用智能指针的老代码，那么你可能会遇到问题。</p>
+<p>考虑以下简单的 C 风格计时器 API。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> set_timer</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">unsigned</span><span style="color: light-dark(#D73A49, #F97583);"> int</span><span style="color: light-dark(#E36209, #FFAB70);"> timeout</span><span>,</span><span style="color: light-dark(#6A737D, #6A737D);">         //</span><span style="color: light-dark(#6A737D, #6A737D);"> How long to wait</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">               void</span><span> (</span><span>*</span><span style="color: light-dark(#E36209, #FFAB70);">callback</span><span>)</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>,</span><span style="color: light-dark(#6A737D, #6A737D);">     //</span><span style="color: light-dark(#6A737D, #6A737D);"> The callback to call</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">               void</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">                      //</span><span style="color: light-dark(#6A737D, #6A737D);"> An argument to pass</span></span></code></pre>
+<p>这有点晦涩难懂，因为 C 的语义有限和古怪的语法相结合，但它说的是你需要传入三个参数：</p>
+<ul>
+<li>一个超时</li>
+<li>一个在超时到期时调用的函数</li>
+<li>一个传递给函数的参数</li>
+</ul>
+<p>在现代语言中，你会传递一个包含回调和上下文的 <strong><code>Callback</code></strong> 对象，或者更好的是，一个包含所有相关状态的闭包，但这两者都不在 C 中可用，所以我们有这个。
+您这样使用这个 API：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> print_string</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#E36209, #FFAB70);">ptr</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  print</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Called with argument &#39;</span><span style="color: light-dark(#005CC5, #79B8FF);">%s</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>ptr</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">set_timer</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">1000</span><span>,</span><span> callback</span><span>,</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Hello!</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span></code></pre>
+<p>当计时器到期时， <strong><code>print_string()</code></strong> 会被调用，并传入作为第三个参数提供的字符串的指针。请注意，这实际上可以是任何类型对象的指针（这就是 <strong><code>void *</code></strong> 的含义），而回调函数的任务是知道它实际是什么类型的指针并正确使用它。 <strong><code>(char *)ptr</code></strong> 的意思是“将其视为包含字符串”，这最好是真的，否则情况可能会迅速变得非常糟糕。</p>
+<p>虽然这有点繁琐，但一切都很好，那么如果我们想将一些动态分配的对象传递给回调函数呢？在 C 语言中，静态字符串存储在数据段中，因此你不需要分配或释放它们，但如果我们有一个动态构建的字符串呢？在这种情况下，我们可能需要在回调函数中释放该对象，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> print_string</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#E36209, #FFAB70);">ptr</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  print</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Called with argument &#39;</span><span style="color: light-dark(#005CC5, #79B8FF);">%s</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>ptr</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  free</span><span>(</span><span>ptr</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>这里我们又回到了 C 风格的内存管理，但如果我们想处理一个由智能指针拥有的对象呢？我们可以像这样拆解指针：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Foo</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> foo</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Foo</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">set_timer</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">1000</span><span>,</span><span> do_something</span><span>,</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>foo</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">get</span><span>(</span><span>)</span><span>)</span><span>;</span></span></code></pre>
+<p>只要 <strong><code>foo</code></strong> 比定时器存活时间长，这就可以正常工作，但在某些情况下，你不知道各自的生命周期。例如，考虑一下如果你正在发起某种网络请求，并且希望在请求耗时过长时设置一个定时器。在这种情况下，可能是请求的错误处理程序或定时器是对象的最后一次使用，这正是智能指针设计用来帮助你管理的问题类型！你真正想要做的是将智能指针传递给回调处理程序，但这个简陋的 API 不允许这样做。</p>
+<h2 id="nei-bu-yin-yong-ji-shu"><strong>内部引用计数</strong><a class="zola-anchor" href="#nei-bu-yin-yong-ji-shu" aria-label="nei-bu-yin-yong-ji-shu"></a></h2>
+<p>管理这种情况的一种方法是将引用计数从对象外部（如共享指针）移至对象内部。例如，我们可以要求任何受管理的对象暴露一个引用计数接口，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">class</span><span style="color: light-dark(#6F42C1, #B392F0);"> ManagedObject</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  static</span><span style="color: light-dark(#D73A49, #F97583);"> void</span><span style="color: light-dark(#6F42C1, #B392F0);"> AddRef</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  static</span><span style="color: light-dark(#D73A49, #F97583);"> void</span><span style="color: light-dark(#6F42C1, #B392F0);"> Release</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
+<p>对象内部必须维护一个引用计数器，每当调用 <strong><code>AddRef()</code></strong> 时该计数器就会增加。当调用 <strong><code>Release()</code></strong> 时，引用计数器会减少。如果引用计数达到 0， <strong><code>Release()</code></strong> 将使用 <strong><code>delete this</code></strong> 销毁对象，只要非常小心，这样做是安全的。智能指针本身的实现看起来有点像 <strong><code>SharedPtr</code></strong> ，但它调用的是 <strong><code>AddRef()</code></strong> 和 <strong><code>Release()</code></strong> 函数，而不是直接增减自己的引用计数。</p>
+<p>如果我们调整程序以使用引用计数指针，它看起来像这样：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> outer_function</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>  {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    Foo</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>f</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> new</span><span style="color: light-dark(#6F42C1, #B392F0);"> Foo</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">                      //</span><span style="color: light-dark(#6A737D, #6A737D);"> Reference count = 1</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    RefCountedPtr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Foo</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> foo</span><span>(</span><span>f</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">               //</span><span style="color: light-dark(#6A737D, #6A737D);"> Reference count = 1</span></span>
+<span class="giallo-l"><span>    foo</span><span>-&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);">AddRef</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">                           //</span><span style="color: light-dark(#6A737D, #6A737D);"> Reference count = 2</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    set_timer</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">1000</span><span>,</span><span> do_something</span><span>,</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>foo</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">get</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> foo is out of scope. Reference count = 1</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#6F42C1, #B392F0);"> do_something</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">void</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#E36209, #FFAB70);">ptr</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Reference count = 1, because |outer_function()| exited.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  RefCountedPtr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Foo</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> foo</span><span>(</span><span>(</span><span>Foo</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>ptr</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  foo</span><span>-&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);">do_something</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> object will be destroyed here.</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>请注意，与共享指针不同，这仍然需要关注引用计数。特别是，在我们解包指针并将其传递给 <strong><code>set_timer()</code></strong> 之前，我们需要手动增加引用计数器。原因在于对象本质上是由计时器基础设施拥有的，如果我们不这样做，那么当 <strong><code>outer_function()</code></strong> 返回时，随着智能指针超出作用域，对象将被销毁。</p>
+<p>或许不那么明显，我们必须管理当 <strong><code>RefCountedPtr</code></strong> 接管对象所有权时会发生什么：它会递增引用计数吗？你需要一个选项让它在保持引用计数不变，这样当它在 <strong><code>do_something()</code></strong> 回调中接管所有权时，我们不会得到引用计数为 2 而不是 1（因为它正从计时器基础设施传递给回调）。在这段代码中，我选择只使用这种变体，并强制对象以引用计数为 1 进行自我初始化，但另一种替代方案是使用某种标志来告诉 <strong><code>RefCountedPtr</code></strong> 构造函数是否递增。</p>
+<h2 id="shi-xian-zhuang-tai"><strong>实现状态</strong><a class="zola-anchor" href="#shi-xian-zhuang-tai" aria-label="shi-xian-zhuang-tai"></a></h2>
+<p>C++ 没有这种引用计数指针的标准实现，但流行的 Boost C++ 库项目提供了一个名为 intrusive_ptr 的版本，尽管它的工作方式与我上面描述的略有不同。</p>
+<p>Firefox 大量使用内部引用计数的指针，采用 <strong><code>RefPtr</code></strong> 模板（上面的草图大致基于 Firefox 的实现）。使用这种设计的决定非常古老（在我加入 Mozilla 之前就已存在），源于 C++还没有好的智能指针的时代。一旦情况改变，好的智能指针变得广泛可用，就出现了一些关于使用哪种类型的争论 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-3/#fn5">[5]</a><a class="cite" href="#ref-2" aria-label="源码 2">[2]</a> （我属于使用 C++标准智能指针的阵营），因此现在 Firefox 中混合了这两种风格。我不知道如果从头开始人们会做出什么决定（尽管 Chrome 似乎大量使用标准智能指针，这也是我习惯它的原因）。</p>
+<h2 id="chai-xiang"><strong>拆箱</strong><a class="zola-anchor" href="#chai-xiang" aria-label="chai-xiang"></a></h2>
+<p>从上面的讨论中应该很清楚，除非你正在编写完全全新的代码，否则很难避免有时需要拆箱指针。根据我的经验，工程师们对此现实似乎有两种态度：</p>
+<ul>
+<li>反对拆箱，如果你需要拆箱的话就让你去处理。</li>
+<li>拥抱拆箱，尽可能让拆箱变得容易</li>
+</ul>
+<p>这场辩论的核心焦点之一在于，你是否应该能够将智能指针隐式转换为原始指针，就像这样。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="cpp"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">shared_ptr</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">T</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> t</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">new</span><span style="color: light-dark(#6F42C1, #B392F0);"> T</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>T</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span> t2</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> t</span><span>;</span></span></code></pre>
+<p>请注意，基本上所有 C++智能指针都实现了一些装箱方法（如 <strong><code>.get()</code></strong> 和 <strong><code>operator-&gt;</code></strong> ），以便你可以访问方法和属性；问题在于是否在其他上下文中自动转换为 <strong><code>T*</code></strong> 。通常这在 C 或 C++中不会起作用，因为 <strong><code>shared_ptr&lt;T&gt;</code></strong> 和 <strong><code>T*</code></strong> 是完全不同的类型，你不能简单地将一个赋值给另一个。然而，你可以通过将其显式地作为 <strong><code>shared_ptr&lt;T&gt;</code></strong> 的一部分来实现。</p>
+<p>实现自动转换的论点是，当你不可避免地需要装箱时，这会变得容易；反对它的论点是，很容易意外地装箱，而且你应该显式地进行。C++的智能指针强制你调用 <strong><code>.get()</code></strong> 。Firefox 的智能指针则不这么做，实际上还鼓励不调用 <strong><code>.get()</code></strong> 。我认为这是错误的答案，但没能说服足够多的人去改变它；添加这样的便利性很容易，但一旦人们开始依赖它们，当你需要修改所有依赖的代码时，移除它们就变得非常困难。</p>
+<h2 id="zhe-du-bao-han-zai-nei-liao"><strong>这都包含在内了</strong><a class="zola-anchor" href="#zhe-du-bao-han-zai-nei-liao" aria-label="zhe-du-bao-han-zai-nei-liao"></a></h2>
+<p>需要认识到的一个重要事情是，智能指针并非 C++的新语法；它们只是现有 C++特性的新组合，具体包括：</p>
+<ul>
+<li>构造函数和析构函数以支持 RAII</li>
+<li>重载拷贝构造函数、拷贝赋值运算符等，提供适当的拷贝和赋值功能。</li>
+<li>重载 <strong><code>-&gt;</code></strong> （有时是自动类型转换）使智能指针表现得像普通指针。</li>
+</ul>
+<p>这就是为什么我们能够实现自己的智能指针，它们与 C++库中提供的智能指针功能相同。这种做法在像 C++这样强大的语言中很常见：人们意识到可以通过将现有功能以新的方式组合起来，来产生语言本身没有内置的新功能。</p>
+<h1 id="jie-xia-lai-rust"><strong>接下来：Rust</strong><a class="zola-anchor" href="#jie-xia-lai-rust" aria-label="jie-xia-lai-rust"></a></h1>
+<p>所有这些混乱的主要原因在于，智能指针是建立在 C++先前存在的非安全内存管理系统之上的。这意味着你可以随时选择放弃智能指针，使用未装箱指针，此时你将放弃所有的安全保证。实际上，有时你必须这样做——尤其是在处理遗留代码时——但缺乏编译器的强制执行会促使你这样做，而不是想办法在不使用未装箱的情况下安全地完成任务。接下来，我们将探讨一种从一开始就设计为安全的语言：Rust。</p>
+<h1 id="can-kao">参考<a class="zola-anchor" href="#can-kao" aria-label="can-kao"></a></h1>
+<p>翻译自<a rel="external" href="https://educatedguesswork.org/posts/memory-management-3/">理解内存管理，第三部分：C++ 智能指针 --- Understanding Memory Management, Part 3: C++ Smart Pointers</a><a class="cite" href="#ref-3" aria-label="源码 3">[3]</a></p>
+</div>
+  
+  <section class="meta-block references">
+    <h2 class="label">参考</h2>
+    <ol>
+      <li id="ref-1"><a href="https://educatedguesswork.org/posts/memory-management-3/#fn1">[1] [1] ↗</a></li>
+      <li id="ref-2"><a href="https://educatedguesswork.org/posts/memory-management-3/#fn5">[2] [5] ↗</a></li>
+      <li id="ref-3"><a href="https://educatedguesswork.org/posts/memory-management-3/">[3] 理解内存管理，第三部分：C++ 智能指针 --- Understanding Memory Management, Part 3: C++ Smart Pointers ↗</a></li>
+    </ol>
+  </section>
+
+  
+<section class="meta-block">
+  <h2 class="label">另见</h2>
+  <ol class="nearby">
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/">【翻译】理解内存管理，第六部分：基础垃圾回收</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/">【翻译】理解内存管理，第四部分：Rust 所有权和借用</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/">【翻译】理解内存管理，第五部分：与 Rust 战斗</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/">【翻译】理解内存管理，第二部分：C++和 RAII</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/">【翻译】理解内存管理，第一部分：C 语言</a></li>
+  </ol>
+</section>
+
+</article>
+
+  </main>
+  <footer>
+    <a href="https://example.com/atom.xml">订阅</a>
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

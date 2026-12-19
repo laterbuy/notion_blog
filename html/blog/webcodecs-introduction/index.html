@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>【webcodecs】概览及介绍 · hou 的博客</title>
+  <meta name="description" content="【webcodecs】介绍">
+  <meta name="author" content="hou">
+  <link rel="canonical" href="https://example.com/blog/webcodecs-introduction/">
+  <meta property="og:site_name" content="hou 的博客">
+  <meta property="og:title" content="【webcodecs】概览及介绍">
+  <meta property="og:description" content="【webcodecs】介绍">
+  <meta property="og:url" content="https://example.com/blog/webcodecs-introduction/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh">
+  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
+  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+<meta property="article:published_time" content="2025-03-24">
+<meta property="article:tag" content="学习">
+<meta property="article:tag" content="总结">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "【webcodecs】概览及介绍",
+  "description": "【webcodecs】介绍",
+  "url": "https://example.com/blog/webcodecs-introduction/",
+  "mainEntityOfPage": "https://example.com/blog/webcodecs-introduction/",
+  "inLanguage": "zh",
+  "datePublished": "2025-03-24",
+  "dateModified": "2025-03-24",
+  "wordCount": 4949,
+  "keywords": ["学习","总结"]
+,
+  "image": "https://example.com/void-card.png",
+  "author": [{"@type": "Person", "name": "hou"}],
+  "citation": [
+    {"@type": "CreativeWork", "name": "WebCodecs Explainer", "url": "https://github.com/w3c/webcodecs/blob/main/explainer.md#webcodecs-explainer"}
+    ,{"@type": "CreativeWork", "name": "AudioWorklet (opens new window)", "url": "https://webaudio.github.io/web-audio-api/#audioworklet"}
+    ,{"@type": "CreativeWork", "name": "AudioBuffer (opens new window)", "url": "https://webaudio.github.io/web-audio-api/#audiobuffer"}
+    ,{"@type": "CreativeWork", "name": "ImageBitmap (opens new window)", "url": "https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#imagebitmap"}
+    ,{"@type": "CreativeWork", "name": "访问 YUV 数据 (opens new window)", "url": "https://github.com/w3c/webcodecs/issues/30"}
+    ,{"@type": "CreativeWork", "name": "MediaStreamTrackProcessor (opens new window)", "url": "https://w3c.github.io/mediacapture-transform/#track-processor"}
+    ,{"@type": "CreativeWork", "name": "https://w3c.github.io/webcodecs/samples/(opens new window)", "url": "https://w3c.github.io/webcodecs/samples/"}
+    ,{"@type": "CreativeWork", "name": "https://web.dev/webcodecs/(opens new window)", "url": "https://web.dev/webcodecs/"}
+    ,{"@type": "CreativeWork", "name": "WebAV 系列 (opens new window)", "url": "https://fenghen.me/tag/WebAV/"}
+    ,{"@type": "CreativeWork", "name": "https://www.w3.org/TR/webcodecs-codec-registry/ (opens new window)", "url": "https://www.w3.org/TR/webcodecs-codec-registry/"}
+    ,{"@type": "CreativeWork", "name": "此处 (opens new window)", "url": "https://docs.google.com/document/d/10S-p3Ob5snRMjBqpBf5oWn6eYij1vos7cujHoOCCCAw/edit?usp=sharing"}
+    ,{"@type": "CreativeWork", "name": "WebRTC Insertable Stream 初探与 WebRTC\"管道化\"(opens new window)", "url": "https://cloud.tencent.com/developer/article/1968374"}
+    ,{"@type": "CreativeWork", "name": "WebAV (opens new window)", "url": "https://github.com/WebAV-Tech/WebAV"}
+  ],
+  "isPartOf": [
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+  ]
+}
+</script><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "【webcodecs】概览及介绍", "item": "https://example.com/blog/webcodecs-introduction/"}
+  ]
+}
+</script>
+
+
+</head>
+<body>
+  <header>
+    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <nav aria-label="Main">
+      <a href="https://example.com/blog/">归档</a>
+      <a href="https://example.com/tags/">标签</a>
+      <a href="https://example.com/search/">搜索</a>
+      <a href="https://example.com/about/">关于</a>
+      <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
+    </nav>
+  </header>
+  <main>
+<article>
+  <h1>【webcodecs】概览及介绍</h1>
+  <p class="lede">【webcodecs】介绍</p>
+  <time datetime="2025-03-24">2025.03.24</time>
+  <small>· 12 分钟</small>
+  <div class="tags">
+    <a href="https://example.com/tags/xue-xi/">#学习</a>
+    <a href="https://example.com/tags/zong-jie/">#总结</a>
+  </div>
+  <div class="prose"><p><em>本文大部分翻译至</em> <a rel="external" href="https://github.com/w3c/webcodecs/blob/main/explainer.md#webcodecs-explainer"><em><strong>WebCodecs Explainer</strong></em></a><a class="cite" href="#ref-1" aria-label="源码 1">[1]</a></p>
+<h1 id="web-yin-shi-pin-li-shi-jie-duan"><strong>Web 音视频历史阶段</strong><a class="zola-anchor" href="#web-yin-shi-pin-li-shi-jie-duan" aria-label="web-yin-shi-pin-li-shi-jie-duan"></a></h1>
+<ol>
+<li>荒芜 时代Web 不支持流媒体，PC 硬件标配光驱，软件标配本地播放器用户：下载电影然后离线观看</li>
+<li>Flash 时代Flash 插件是浏览器的标配，可以播放 FLV 视频，以及 RTMP 推流，Flash 死了，这两个协议现在还活着，可谓影响深远用户：在线观看视频逐渐流行</li>
+<li>HTML5 时代Video 标签可直接播放 MP4 视频，对与大量已存在的 FLV 视频文件，可在浏览器使用 JS 转封装为 fMP4，使用 MSE API 播放；FLV.js 成为明星项目用户：在线观看视频是首选方式，本地播放器被冷落</li>
+<li>WebCodecs 时代补全 Web 缺失的音视频<strong>生产、编辑</strong>能力，能力已具备，生态还未成熟用户：预计在线剪辑、配合 AI 生成视频，视频会议、直播推流等工具将逐渐网页化</li>
+</ol>
+<h1 id="web-yin-shi-pin-xian-zhuang"><strong>Web 音视频现状</strong><a class="zola-anchor" href="#web-yin-shi-pin-xian-zhuang" aria-label="web-yin-shi-pin-xian-zhuang"></a></h1>
+<p><strong>音视频工作流程</strong></p>
+<p><img src="https://example.com/blog/webcodecs-introduction/asset-01.png" alt="image.png" /></p>
+<p>编解码是整个链路中最消耗计算资源的，在 WebCodecs 之前 Web 技术栈缺失可控编解码的能力。</p>
+<p>其中解封装、解码、播放能力被统一封装进了 HTMLMediaElement、MSE 等 API 中，所以在网页中播放音视频基本没问题；</p>
+<p>但因为没有开放底层数据控制或操作能力，像视频帧处理、播放缓冲区控制等功能是难以或无法实现。</p>
+<p>而编码能力的缺失，导致 Web 端少有视频生产工具；现有的在线剪辑工具都强依赖服务端能力支持。</p>
+<p>原生编解码能力缺失，于是大家寻求各种编解码器的 WASM 版或 ffmpeg.wasm 来满足最基本的诉求；</p>
+<p>但仍然受到性能和功能性的制约，极大地限制了应用场景。</p>
+<p><strong>WebCodecs 就是来改变这个现状的；WebCodecs 是 Web 平台音视频处理的基础。</strong></p>
+<h1 id="wen-ti-yu-dong-ji"><strong>问题与动机</strong><a class="zola-anchor" href="#wen-ti-yu-dong-ji" aria-label="wen-ti-yu-dong-ji"></a></h1>
+<p>已有许多 Web API 在内部使用媒体编解码器来支持特定用途，比如:</p>
+<ul>
+<li>HTMLMediaElement and Media Source Extensions</li>
+<li>WebAudio (decodeAudioData)</li>
+<li>MediaRecorder</li>
+<li>WebRTC</li>
+</ul>
+<p>但是还没有一种通用的方式来灵活地配置和使用这些媒体编解码器。因此，许多 Web 应用程序仍然选择 JavaScript 或 WebAssembly 来实现媒体编解码器，尽管存在劣势：</p>
+<ul>
+<li>增加了网络消耗去下载浏览器中已有的编解码器</li>
+<li>降低了性能</li>
+<li>增加了功耗</li>
+</ul>
+<p>它们这样做可能是因为当前开放的 Web API 在特定场景都存在难以克服的障碍:</p>
+<ul>
+<li>WebAudio 允许将媒体文件(以二进制缓冲区的形式)解码为 PCM，但它需要是一个有效且完整的媒体文件。它不支持数据流，不提供解码的进度信息。当然，也不支持解码视频，更不支持编码。</li>
+<li>MediaRecorder 允许对具有音频和视频轨道的 MediaStream 进行编码。可以粗略地控制一些参数(比特率、带编解码器字符串的 mimetype)，但它是非常高层次的。它不支持超过现实速度来快速编码；由于输出可能被缓冲，因此不适合低延迟编码。编码比特流被封装在一个容器中，这为需要自定义容器格式的使用场景增加了开销。许多事情不透明：数据不足时会发生什么，编码速度太慢而无法实时时会发生什么。它对于基础应用非常友好，但缺少许多功能。（译注：总结来说，这是一个高层次的 API，无法做到偏底层的精细控制）</li>
+<li>WebRTC PeerConnection 允许对网络 RTP 流进行编码和解码，并且与其他 WebRTC 和 MediaStream API 高度耦合，实际上无法用于其他用途。它也非常不透明，JavaScript 无法访问编码后的数据。（译注：WebRTC Insertable Stream 已支持访问编码后的数据）</li>
+<li>HTMLMediaElement 和 Media Source Extensions 允许在流式传输压缩数据的同时实时解码媒体。视频和音频输出几乎没有灵活性(可以通过 canvas 调整视频，但不是很高效)。对解码速度的控制方法很少，唯一的可能性是通过 playbackRate，但这会增加音频的频率。无法得到已解码新图像的通知，也无法决定提前解码多少。不能以设备极限的最快速度解码图像数据并对数据运行计算。编码比特流必须以特定的容器格式提供，这限制了非浏览器原生支持的视频容器格式的应用。</li>
+</ul>
+<h1 id="mu-biao"><strong>目标</strong><a class="zola-anchor" href="#mu-biao" aria-label="mu-biao"></a></h1>
+<p>为 Web 应用程序提供高效访问内置(软件和硬件)媒体编码器和解码器的途径，以编码和解码具有以下属性的媒体：</p>
+<ul>
+<li><strong>流式传输</strong>：能够对不是全部在内存中的数据流进行操作的能力(可能从网络、磁盘上读取)。</li>
+<li><strong>效率</strong>：能够利用用户代理、系统或主机上的可用硬件，使编解码过程更高效。限制垃圾量(在“垃圾回收”意义上)，将 GC 压力降到最低，避免 GC 带来的固有非确定性，允许编码和解码脱离主线程运行（译注：可在 WebWorker 中运行）。</li>
+<li><strong>组合性</strong>：与其他 Web API(如 Streams、WebTransport 和 WebAssembly)配合良好。</li>
+<li><strong>可恢复性</strong>：在出现问题时能够恢复的能力(网络不足、资源缺乏导致的帧下降等)。</li>
+<li><strong>灵活性</strong>：能够用于各种用例的能力(硬实时、软实时、非实时)，能在此之上实现类似 MSE 或 WebRTC 的功能，且能达到同等级别的功耗和延迟。</li>
+<li><strong>对称性</strong>：编码和解码具有相似的模式。</li>
+</ul>
+<h1 id="fei-mu-biao"><strong>非目标</strong><a class="zola-anchor" href="#fei-mu-biao" aria-label="fei-mu-biao"></a></h1>
+<ul>
+<li>直接操作媒体容器的 API (封装/解封装)</li>
+<li>在 JavaScript 或 WebAssembly 中实现编解码器</li>
+</ul>
+<h1 id="guan-jian-yong-li"><strong>关键用例</strong><a class="zola-anchor" href="#guan-jian-yong-li" aria-label="guan-jian-yong-li"></a></h1>
+<ul>
+<li>极低延迟直播(&lt; 3 秒延迟)</li>
+<li>云游戏</li>
+<li>直播推流</li>
+<li>非实时编码/解码/转码，例如本地音视频文件编辑</li>
+<li>高级实时通信：
+<ul>
+<li>端到端加密</li>
+<li>对缓冲行为的控制</li>
+<li>空间和时间可扩展性（译注：指能够控制或改变视频的分辨率、帧率等）</li>
+</ul>
+</li>
+<li>解码和编码图片</li>
+<li>对多个输入媒体流重新编码，以便将许多编码媒体流合并为一个编码媒体流（译注：音视频常见的“合流”）。</li>
+</ul>
+<h1 id="ti-an-de-jie-jue-fang-an"><strong>提案的解决方案</strong><a class="zola-anchor" href="#ti-an-de-jie-jue-fang-an" aria-label="ti-an-de-jie-jue-fang-an"></a></h1>
+<p>WebCodecs 接口模仿了流行平台和软件编解码器的 API。这种 API 形态经过时间的验证，对于具有音视频开发者来说也很直观。</p>
+<p>核心接口包括：</p>
+<ul>
+<li><strong>EncodedAudioChunks</strong> and <strong>EncodedVideoChunks</strong> 包含指定格式的已编码字节数据.</li>
+<li><strong>AudioFrame</strong> 包含解码后的音频数据。它可以通过 <a rel="external" href="https://webaudio.github.io/web-audio-api/#audioworklet"><strong>AudioWorklet (opens new window)</strong></a><a class="cite" href="#ref-2" aria-label="源码 2">[2]</a>渲染为 <a rel="external" href="https://webaudio.github.io/web-audio-api/#audiobuffer"><strong>AudioBuffer (opens new window)</strong></a><a class="cite" href="#ref-3" aria-label="源码 3">[3]</a>。(译注：音频帧 <code>AudioFrame</code> 对应的 API 实现为 <strong><code>AudioData</code></strong>)</li>
+<li><strong>VideoFrame</strong> 包含解码后的视频数据。 它将提供一个 <a rel="external" href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#imagebitmap"><strong>ImageBitmap (opens new window)</strong></a><a class="cite" href="#ref-4" aria-label="源码 4">[4]</a>用于在 WebGL、Canvas 进行操作和渲染。它还能 <a rel="external" href="https://github.com/w3c/webcodecs/issues/30"><strong>访问 YUV 数据 (opens new window)</strong></a><a class="cite" href="#ref-5" aria-label="源码 5">[5]</a>, 但是其设计目前尚未确定。</li>
+<li><strong>AudioEncoder</strong> 编码 AudioFrames （音频帧）生成 EncodedAudioChunks.</li>
+<li><strong>VideoEncoder</strong> 编码 VideoFrames（视频帧）生成 EncodedVideoChunks.</li>
+<li><strong>AudioDecoder</strong> 解码 EncodedAudioChunks 生成 AudioFrames.</li>
+<li><strong>VideoDecoder</strong> 解码 EncodedVideoChunks 生成 VideoFrames.</li>
+</ul>
+<p>WebCodecs 还将定义了从 getUserMedia() 导入内容的机制。</p>
+<ul>
+<li><a rel="external" href="https://w3c.github.io/mediacapture-transform/#track-processor"><strong>MediaStreamTrackProcessor (opens new window)</strong></a><a class="cite" href="#ref-6" aria-label="源码 6">[6]</a>将音视频 MediaStreamTrack 转换为 <code>ReadableStream&lt;AudioFrame | VideoFrame&gt;</code>。</li>
+</ul>
+<h1 id="shi-li"><strong>示例</strong><a class="zola-anchor" href="#shi-li" aria-label="shi-li"></a></h1>
+<h2 id="ke-yun-xing-de-demo"><strong>可运行的 DEMO</strong><a class="zola-anchor" href="#ke-yun-xing-de-demo" aria-label="ke-yun-xing-de-demo"></a></h2>
+<p>请注意，下面概述的示例仅为了简洁起见而留下了几个未实现的方法。要获取完整的工作示例，请参阅：</p>
+<ul>
+<li><a rel="external" href="https://w3c.github.io/webcodecs/samples/"><strong>https://w3c.github.io/webcodecs/samples/(opens new window)</strong></a><a class="cite" href="#ref-7" aria-label="源码 7">[7]</a></li>
+<li><a rel="external" href="https://web.dev/webcodecs/"><strong>https://web.dev/webcodecs/(opens new window)</strong></a><a class="cite" href="#ref-8" aria-label="源码 8">[8]</a></li>
+</ul>
+<p>(译注：省略了代码示例没有翻译，因为 WebCodecs API 已经在浏览器中实现，跟原先设计有一点点差异；如果你想了解真实可运行的示例代码，可参前面官方示例源码，或参考 <a rel="external" href="https://fenghen.me/tag/WebAV/"><strong>WebAV 系列 (opens new window)</strong></a><a class="cite" href="#ref-9" aria-label="源码 9">[9]</a>文章)</p>
+<h1 id="xiang-xi-de-she-ji-tao-lun"><strong>详细的设计讨论</strong><a class="zola-anchor" href="#xiang-xi-de-she-ji-tao-lun" aria-label="xiang-xi-de-she-ji-tao-lun"></a></h1>
+<h2 id="zhi-xing-huan-jing"><strong>执行环境</strong><a class="zola-anchor" href="#zhi-xing-huan-jing" aria-label="zhi-xing-huan-jing"></a></h2>
+<p>编码器和解码器对象可在主线程和专用 Worker 上实例化。编解码器的输入和输出可以使用 postMessage() 在上下文之间传输。传输序列化将使用移动语义实现，并避免复制。</p>
+<p>编码和解码操作的计算成本非常高。因此，用户代理必须与启动操作的 JavaScript 异步执行这些操作。编解码器的执行环境由用户代理定义。一些可能性包括：在内部线程池上顺序执行或并行执行，或在硬件加速单元（如 GPU）上执行。</p>
+<p>用户代理应谨慎高效地处理昂贵的资源（如视频帧内容、GPU 资源句柄）。</p>
+<h2 id="bian-jie-ma-qi-pei-zhi"><strong>编解码器配置</strong><a class="zola-anchor" href="#bian-jie-ma-qi-pei-zhi" aria-label="bian-jie-ma-qi-pei-zhi"></a></h2>
+<p>许多编解码器实现都是高度可配置的。WebCodecs 打算支持当今编解码器中可用的大多数配置选项，以有效地支持高级用例。</p>
+<p>当编解码器状态不是“closed”时，编解码器可以随时重新配置。传递给 decode() 或 encode() 的块/帧 (Chunks/Frames) 将根据最近对 configure() 的调用进行解码/编码。</p>
+<p>WebCodecs 定义了一组可与任何编解码器一起使用的配置参数。特定于编解码器的参数由编解码器在 <a rel="external" href="https://www.w3.org/TR/webcodecs-codec-registry/"><strong>https://www.w3.org/TR/webcodecs-codec-registry/ (opens new window)</strong></a><a class="cite" href="#ref-10" aria-label="源码 10">[10]</a>中注册时定义。对特定设置的支持可能与具体实现有关。支持的配置可使用静态方法 isConfigSupported() 进行支持性检测。</p>
+<h1 id="kao-lu-guo-de-ti-dai-she-ji"><strong>考虑过的替代设计</strong><a class="zola-anchor" href="#kao-lu-guo-de-ti-dai-she-ji" aria-label="kao-lu-guo-de-ti-dai-she-ji"></a></h1>
+<h2 id="media-source-extensions-mse"><strong>Media Source Extensions (MSE)</strong><a class="zola-anchor" href="#media-source-extensions-mse" aria-label="media-source-extensions-mse"></a></h2>
+<p>MSE 已被广泛用于低延迟流媒体。 但也存在一些问题：</p>
+<ul>
+<li>触发 "低延迟模式 "的方式是隐式的，没有标准化，也不是所有主要浏览器都支持。</li>
+<li>应用程序必须绕过 MSE 默认的 "欠载（数据不足）时停止"行为</li>
+<li>应用程序必须在将输入添加到缓冲区之前将其容器化</li>
+<li>不需要历史记录的应用程序（云游戏）必须设法删除/禁用历史记录</li>
+<li>应用程序无法轻松访问解码输出（用于渲染以外的用途，如转码）</li>
+</ul>
+<p>所有这些问题都可以通过扩展 MSE API 来解决，以明确支持低延迟控制。但这只能解决解码方面的问题，而不能解决编码方面的问题。</p>
+<h2 id="yu-whatwg-streams-ji-cheng"><strong>与 WhatWG Streams 集成</strong><a class="zola-anchor" href="#yu-whatwg-streams-ji-cheng" aria-label="yu-whatwg-streams-ji-cheng"></a></h2>
+<p>早期的设计将编码器和解码器定义为 WhatWG 流规范中的 TrasformStreams。这是一个很有吸引力的模型；从概念上讲，编解码器是具有输入和输出流的转换器。但在 Streams 的基础上实现基本的编解码器控制（配置、刷新、重置）会导致设计复杂，我们无法向用户隐藏这种复杂性（更多详情<a rel="external" href="https://docs.google.com/document/d/10S-p3Ob5snRMjBqpBf5oWn6eYij1vos7cujHoOCCCAw/edit?usp=sharing"><strong>此处 (opens new window)</strong></a><a class="cite" href="#ref-11" aria-label="源码 11">[11]</a>）。我们选择如上所述定义编解码器接口。用户可以根据需要将这些接口封装到 Streams 中。</p>
+<h1 id="wei-lai-de-kao-lu"><strong>未来的考虑</strong><a class="zola-anchor" href="#wei-lai-de-kao-lu" aria-label="wei-lai-de-kao-lu"></a></h1>
+<p>早期的提案将 AudioTrackWriter 和 VideoTrackWriter 定义为向 <code>&lt;video&gt;</code> 传输解码媒体以进行演示的一种方式。大多数潜在用户都表示他们更喜欢通过 Canvas 来管理演示，因此 <code>&lt;video&gt;</code> 演示 "目前已不再优先考虑。</p>
+<p>未来的另一个想法是公开一个编解码器 "worklet"，用户可以在其中实现自己的编解码器，以便在现有的媒体管道中使用。例如，WASM 解码器可与现有的 MSE 和 <code>&lt;video&gt;</code> API 结合使用。</p>
+<p><strong>译注附录</strong></p>
+<ul>
+<li><a rel="external" href="https://github.com/w3c/webcodecs/blob/main/explainer.md#webcodecs-explainer"><strong>WebCodecs Explainer(opens new window)</strong></a><a class="cite" href="#ref-1" aria-label="源码 1">[1]</a></li>
+<li><a rel="external" href="https://cloud.tencent.com/developer/article/1968374"><strong>WebRTC Insertable Stream 初探与 WebRTC"管道化"(opens new window)</strong></a><a class="cite" href="#ref-12" aria-label="源码 12">[12]</a></li>
+<li><a rel="external" href="https://fenghen.me/tag/WebAV/"><strong>WebAV 系列文章(opens new window)</strong></a><a class="cite" href="#ref-9" aria-label="源码 9">[9]</a></li>
+<li><a rel="external" href="https://github.com/WebAV-Tech/WebAV"><strong>WebAV (opens new window)</strong></a><a class="cite" href="#ref-13" aria-label="源码 13">[13]</a>基于 WebCodecs 构建的音视频处理 SDK</li>
+</ul>
+</div>
+  
+  <section class="meta-block references">
+    <h2 class="label">参考</h2>
+    <ol>
+      <li id="ref-1"><a href="https://github.com/w3c/webcodecs/blob/main/explainer.md#webcodecs-explainer">[1] WebCodecs Explainer ↗</a></li>
+      <li id="ref-2"><a href="https://webaudio.github.io/web-audio-api/#audioworklet">[2] AudioWorklet (opens new window) ↗</a></li>
+      <li id="ref-3"><a href="https://webaudio.github.io/web-audio-api/#audiobuffer">[3] AudioBuffer (opens new window) ↗</a></li>
+      <li id="ref-4"><a href="https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#imagebitmap">[4] ImageBitmap (opens new window) ↗</a></li>
+      <li id="ref-5"><a href="https://github.com/w3c/webcodecs/issues/30">[5] 访问 YUV 数据 (opens new window) ↗</a></li>
+      <li id="ref-6"><a href="https://w3c.github.io/mediacapture-transform/#track-processor">[6] MediaStreamTrackProcessor (opens new window) ↗</a></li>
+      <li id="ref-7"><a href="https://w3c.github.io/webcodecs/samples/">[7] https://w3c.github.io/webcodecs/samples/(opens new window) ↗</a></li>
+      <li id="ref-8"><a href="https://web.dev/webcodecs/">[8] https://web.dev/webcodecs/(opens new window) ↗</a></li>
+      <li id="ref-9"><a href="https://fenghen.me/tag/WebAV/">[9] WebAV 系列 (opens new window) ↗</a></li>
+      <li id="ref-10"><a href="https://www.w3.org/TR/webcodecs-codec-registry/">[10] https://www.w3.org/TR/webcodecs-codec-registry/ (opens new window) ↗</a></li>
+      <li id="ref-11"><a href="https://docs.google.com/document/d/10S-p3Ob5snRMjBqpBf5oWn6eYij1vos7cujHoOCCCAw/edit?usp=sharing">[11] 此处 (opens new window) ↗</a></li>
+      <li id="ref-12"><a href="https://cloud.tencent.com/developer/article/1968374">[12] WebRTC Insertable Stream 初探与 WebRTC"管道化"(opens new window) ↗</a></li>
+      <li id="ref-13"><a href="https://github.com/WebAV-Tech/WebAV">[13] WebAV (opens new window) ↗</a></li>
+    </ol>
+  </section>
+
+  
+<section class="meta-block">
+  <h2 class="label">另见</h2>
+  <ol class="nearby">
+    <li><a href="https://example.com/blog/tauriru-men-ji-shi-yong-zong-jie/">Tauri入门及使用总结</a></li>
+    <li><a href="https://example.com/blog/windowsshang-gou-jian-rustcheng-xu-dong-tai-lian-jie-ku-que-shi-wen-ti-jie-jue-fang-an/">windows上构建rust程序，动态链接库缺失问题解决方案</a></li>
+    <li><a href="https://example.com/blog/audiodata-processing-in-webcodecs-api/">WebCodecs API 中的 AudioData 处理</a></li>
+    <li><a href="https://example.com/blog/the-principle-and-implementation-of-wasapi-collection-and-playback-under-windows/">Windows 下 WASAPI 采集与播放的原理及实现</a></li>
+    <li><a href="https://example.com/blog/mac-settings-start-the-automatic-startup-process/">Mac设置开机自启动进程</a></li>
+  </ol>
+</section>
+
+</article>
+
+  </main>
+  <footer>
+    <a href="https://example.com/atom.xml">订阅</a>
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

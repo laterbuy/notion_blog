@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>归档 · hou 的博客 · 页 3</title>
+  <meta name="description" content="归档：26 篇笔记 · hou 的博客 · 页 3">
+  <meta name="author" content="hou">
+  <link rel="canonical" href="https://example.com/blog/page/3/">
+  <meta property="og:site_name" content="hou 的博客">
+  <meta property="og:title" content="归档">
+  <meta property="og:description" content="归档：26 篇笔记 · hou 的博客 · 页 3">
+  <meta property="og:url" content="https://example.com/blog/page/3/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh">
+  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
+  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+</head>
+<body>
+  <header>
+    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <nav aria-label="Main">
+      <a href="https://example.com/blog/">归档</a>
+      <a href="https://example.com/tags/">标签</a>
+      <a href="https://example.com/search/">搜索</a>
+      <a href="https://example.com/about/">关于</a>
+      <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
+    </nav>
+  </header>
+  <main>
+<p class="eyebrow">26 篇笔记</p>
+<h1>归档</h1>
+<ul class="entries">
+  <li>
+    <div class="row">
+      <a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/">【翻译】理解内存管理，第五部分：与 Rust 战斗</a>
+      <time datetime="2025-08-26">2025.08.26</time>
+    </div>
+  </li>
+
+  <li>
+    <div class="row">
+      <a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/">【翻译】理解内存管理，第六部分：基础垃圾回收</a>
+      <time datetime="2025-08-27">2025.08.27</time>
+    </div>
+  </li>
+
+  <li>
+    <div class="row">
+      <a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/">【翻译】理解内存管理，第四部分：Rust 所有权和借用</a>
+      <time datetime="2025-08-26">2025.08.26</time>
+    </div>
+  </li>
+
+  <li>
+    <div class="row">
+      <a href="https://example.com/blog/ban-xiao-shi-xue-hui-rust/">半小时学会 Rust</a>
+      <time datetime="2025-10-13">2025.10.13</time>
+    </div>
+  </li>
+
+  <li>
+    <div class="row">
+      <a href="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/">【webcodecs】视频编码相关概念及接口</a>
+      <time datetime="2025-04-21">2025.04.21</time>
+    </div>
+  </li>
+
+  <li>
+    <div class="row">
+      <a href="https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/">运行时动态加载延迟解析符号技术文档</a>
+      <time datetime="2025-10-27">2025.10.27</time>
+    </div>
+  </li>
+
+</ul>
+
+<nav class="pager" aria-label="页">
+  <a href="https://example.com/blog/page/2/" rel="prev">← 更新的</a>
+  <small>3 / 3</small>
+  <span></span>
+</nav>
+
+
+  </main>
+  <footer>
+    <a href="https://example.com/atom.xml">订阅</a>
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

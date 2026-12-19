@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>【翻译】理解内存管理，第一部分：C 语言 · hou 的博客</title>
+  <meta name="description" content="【翻译】理解内存管理，第一部分：C 语言">
+  <meta name="author" content="hou">
+  <link rel="canonical" href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/">
+  <meta property="og:site_name" content="hou 的博客">
+  <meta property="og:title" content="【翻译】理解内存管理，第一部分：C 语言">
+  <meta property="og:description" content="【翻译】理解内存管理，第一部分：C 语言">
+  <meta property="og:url" content="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh">
+  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
+  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+<meta property="article:published_time" content="2025-07-04">
+<meta property="article:tag" content="学习">
+<meta property="article:tag" content="内存管理">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "【翻译】理解内存管理，第一部分：C 语言",
+  "description": "【翻译】理解内存管理，第一部分：C 语言",
+  "url": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/",
+  "mainEntityOfPage": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/",
+  "inLanguage": "zh",
+  "datePublished": "2025-07-04",
+  "dateModified": "2025-07-04",
+  "wordCount": 9362,
+  "keywords": ["学习","内存管理"]
+,
+  "image": "https://example.com/void-card.png",
+  "author": [{"@type": "Person", "name": "hou"}],
+  "citation": [
+    {"@type": "CreativeWork", "name": "[2]", "url": "https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn2"}
+    ,{"@type": "CreativeWork", "name": "[3]", "url": "https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn3"}
+    ,{"@type": "CreativeWork", "name": "[4]", "url": "https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn4"}
+    ,{"@type": "CreativeWork", "name": "[5]", "url": "https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn5"}
+    ,{"@type": "CreativeWork", "name": "[6]", "url": "https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn6"}
+    ,{"@type": "CreativeWork", "name": "[7]", "url": "https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn7"}
+    ,{"@type": "CreativeWork", "name": "[8]", "url": "https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn8"}
+    ,{"@type": "CreativeWork", "name": "理解内存管理，第一部分：C --- Understanding Memory Management, Part 1: C", "url": "https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa"}
+  ],
+  "isPartOf": [
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+  ]
+}
+</script><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "【翻译】理解内存管理，第一部分：C 语言", "item": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/"}
+  ]
+}
+</script>
+
+
+</head>
+<body>
+  <header>
+    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <nav aria-label="Main">
+      <a href="https://example.com/blog/">归档</a>
+      <a href="https://example.com/tags/">标签</a>
+      <a href="https://example.com/search/">搜索</a>
+      <a href="https://example.com/about/">关于</a>
+      <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
+    </nav>
+  </header>
+  <main>
+<article>
+  <h1>【翻译】理解内存管理，第一部分：C 语言</h1>
+  <p class="lede">【翻译】理解内存管理，第一部分：C 语言</p>
+  <time datetime="2025-07-04">2025.07.04</time>
+  <small>· 22 分钟</small>
+  <div class="tags">
+    <a href="https://example.com/tags/xue-xi/">#学习</a>
+    <a href="https://example.com/tags/nei-cun-guan-li/">#内存管理</a>
+  </div>
+  <div class="prose"><p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-12.png" alt="image.png" /></p>
+<p>最近我一直在写 Rust 代码，正如任何学习 Rust 的人都能告诉你的一样，学习 Rust 的一大过程是学会在其严格的内存模型内工作，这种模型禁止了许多在系统编程语言（如 C/C++）或动态语言（如 Python 或 JavaScript）中完全合法的操作。这让我开始思考实际发生了什么，以及 Rust 尝试维护哪些不变量。</p>
+<p>在这系列文章中，我将逐步介绍软件系统中的内存管理逻辑，从简单的 C 语言内存管理开始，逐步过渡到更复杂的系统。本系列并不是要教授如何编写 C 代码、Rust 代码或其他任何语言的教程；而是要从底层的角度来探讨事物实际是如何工作的，而当我们只是试图编写代码时，通常会忽略这些底层细节。</p>
+<h2 id="cheng-xu-ru-he-shi-yong-nei-cun"><strong>程序如何使用内存</strong><a class="zola-anchor" href="#cheng-xu-ru-he-shi-yong-nei-cun" aria-label="cheng-xu-ru-he-shi-yong-nei-cun"></a></h2>
+<p>考虑以下用 Python 编写的程序</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="python"><span class="giallo-l"><span>all_lines</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> [</span><span>]</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>f</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> open</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">input.txt</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">for</span><span> l</span><span style="color: light-dark(#D73A49, #F97583);"> in</span><span> f</span><span>:</span></span>
+<span class="giallo-l"><span>    all_lines</span><span>.</span><span>append</span><span>(</span><span>l</span><span>.</span><span>strip</span><span>(</span><span>)</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>all_lines</span><span>.</span><span>sort</span><span>(</span><span>)</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">for</span><span> l</span><span style="color: light-dark(#D73A49, #F97583);"> in</span><span> all_lines</span><span>:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">    print</span><span>(</span><span>l</span><span>)</span></span></code></pre>
+<p>该程序做的事情非常简单，即逐行读取文件内容，然后对这些行进行排序，并按排序后的顺序打印出来。如果文件 <strong><code>input.txt</code></strong> 包含以下内容：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="python"><span class="giallo-l"><span>jim</span></span>
+<span class="giallo-l"><span>bob</span></span>
+<span class="giallo-l"><span>deb</span></span>
+<span class="giallo-l"><span>carol</span></span></code></pre>
+<p>输出将是：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="python"><span class="giallo-l"><span>bob</span></span>
+<span class="giallo-l"><span>carol</span></span>
+<span class="giallo-l"><span>deb</span></span>
+<span class="giallo-l"><span>jim</span></span></code></pre>
+<p>然而，幕后隐藏着一些复杂的事情：因为我们不知道行的排序顺序，所以在知道已经读取了所有行之前，我们必须存储所有已读取的行，然后才能按排序顺序写入这些行。如果我们要存储所有行，它们必须存放在某个地方，那就是计算机的内存中。</p>
+<h3 id="cun-chu-yi-ge-lie-biao"><strong>存储一个列表</strong><a class="zola-anchor" href="#cun-chu-yi-ge-lie-biao" aria-label="cun-chu-yi-ge-lie-biao"></a></h3>
+<p>从概念上讲，计算机的内存就是一个巨大的值表，每个值都有一个地址。为了方便，假设条目从 0 开始编号，每个条目可以存储一个字符。因此，如果我们想存储字符串 "computation"，最终会得到类似这样的内容</p>
+<table><thead><tr><th> 内存地址</th><th>值</th></tr></thead><tbody>
+<tr><td>0</td><td>c</td></tr>
+<tr><td>1</td><td>o</td></tr>
+<tr><td>2</td><td>m</td></tr>
+<tr><td>3</td><td>p</td></tr>
+<tr><td>4</td><td>u</td></tr>
+<tr><td>5</td><td>t</td></tr>
+<tr><td>6</td><td>a</td></tr>
+<tr><td>7</td><td>t</td></tr>
+<tr><td>8</td><td>i</td></tr>
+<tr><td>9</td><td>o</td></tr>
+<tr><td>10</td><td>n</td></tr>
+</tbody></table>
+<p>或者，用更紧凑的表示法：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="python"><span class="giallo-l"><span>Starting</span><span> Address</span></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#D73A49, #F97583);">           |</span><span> c</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> o</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> m</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> p</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> u</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> t</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> a</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> t</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> o</span><span style="color: light-dark(#D73A49, #F97583);"> |</span></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">10</span><span style="color: light-dark(#D73A49, #F97583);">          |</span><span> n</span><span style="color: light-dark(#D73A49, #F97583);"> |</span></span></code></pre>
+<p>读取这个表示法的方式是，每个单元格是一个内存位置，在左边我们有每一行的起始地址，因此 <strong><code>p</code></strong> 位于地址 3（第一行第四列）。</p>
+<p>有了这一点，我们如何将文件中的数据存储到内存中。最明显的方法是这样的，但这立刻暴露出我们遇到了一个问题：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="python"><span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#D73A49, #F97583);">           |</span><span> j</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> m</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> b</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> o</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> b</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> d</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> e</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> b</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> c</span><span style="color: light-dark(#D73A49, #F97583);"> |</span></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">10</span><span style="color: light-dark(#D73A49, #F97583);">          |</span><span> a</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> r</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> o</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span> l</span><span style="color: light-dark(#D73A49, #F97583);"> |</span></span></code></pre>
+<p>如果我们只是将内存中的值连接起来，我们如何知道一行的结束位置和下一行的开始位置呢？例如，前两个名字可能是"jim"和"bob"，或者是一个名为"jimbob"的人，甚至可能是两个名为"jimbo"和"b"的人。显然，我们需要某种方式来跟踪与各个值相关的内存区域。</p>
+<p>这里有很多选择，但让我们做一件显而易见的事情，即在每个值前面加上其长度，比如这样：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>0           | 3 | j | i | m | 3 | b | o | b | 3 | d |</span></span>
+<span class="giallo-l"><span>10          | e | b | 5 | c | a | r | o | l |</span></span></code></pre>
+<p>如果知道某个条目从地址 X 开始，那么你可以以明显的方式打印出该条目：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>address = X</span></span>
+<span class="giallo-l"><span>length = *X</span></span>
+<span class="giallo-l"><span>address = address + 1</span></span>
+<span class="giallo-l"><span>while length &gt; 0 {</span></span>
+<span class="giallo-l"><span>    address = address + 1</span></span>
+<span class="giallo-l"><span>    print *address</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>对于非 C 语言程序员， <strong><code>*X</code></strong> 的表示方法是“取内存地址 X 中的值”（技术术语：解引用 <strong><code>X</code></strong> ），因此第二行将 <strong><code>length</code></strong> 设为 X 中的值，第五行打印 <strong><code>address</code></strong> 中当前存储的内容。所以这里发生的情况是，我们首先从 <strong><code>address</code></strong> 中读取当前行的长度，然后逐个字符向下计数。</p>
+<p>到目前为止一切顺利，但如果我们要打印出整个列表呢？最明显的方法就是重复上述过程，但现在我们面临一个新的问题，即如何知道何时停止。请记住，内存是一个巨大的表格，我们只是展示了其中的相关部分。实际上，我们有：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>0           | 3 | j | i | m | 3 | b | o | b | 3 | d |</span></span>
+<span class="giallo-l"><span>10          | e | b | 5 | c | a | r | o | l | O | T |</span></span>
+<span class="giallo-l"><span>20          | H | E | R |   |   | S | T | U | F | F |</span></span>
+<span class="giallo-l"><span>30          | . | . | . |</span></span></code></pre>
+<p>这只是同一个问题的新版本，即我们不想读取列表的末尾。这需要知道列表的结束位置以及内存中其他内容的起始位置。一个显而易见的做法是，在列表前面加上它所占用的内存大小，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>0           | 19| 3 | j | i | m | 3 | b | o | b | 3 |</span></span>
+<span class="giallo-l"><span>10          | d | e | b | 5 | c | a | r | o | l |</span></span></code></pre>
+<p>现在我们可以编写一个程序来遍历整个列表，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span>total_length </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>X</span></span>
+<span class="giallo-l"><span>address </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> address </span><span style="color: light-dark(#D73A49, #F97583);">+</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">while</span><span> total_length </span><span style="color: light-dark(#D73A49, #F97583);">&gt;</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span> {</span></span>
+<span class="giallo-l"><span>    length </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>X</span></span>
+<span class="giallo-l"><span>    address </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> address </span><span style="color: light-dark(#D73A49, #F97583);">+</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span></span>
+<span class="giallo-l"><span>    total_length </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> total_length </span><span style="color: light-dark(#D73A49, #F97583);">-</span><span> (</span><span>length </span><span style="color: light-dark(#D73A49, #F97583);">+</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span><span>)</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    while</span><span> length </span><span style="color: light-dark(#D73A49, #F97583);">&gt;</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span> {</span></span>
+<span class="giallo-l"><span>        address </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> address </span><span style="color: light-dark(#D73A49, #F97583);">+</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span></span>
+<span class="giallo-l"><span>        length </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> length </span><span style="color: light-dark(#D73A49, #F97583);">-</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span></span>
+<span class="giallo-l"><span>        print </span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>address</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>请注意，这是一个独立的对象。只要你知道它的起始位置以及它的类型（例如，一个字符串列表），就可以通过起始地址 <strong><code>X</code></strong> 来读取它。也就是说，我们可以有一个子程序/函数，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span>function </span><span style="color: light-dark(#6F42C1, #B392F0);">print_list</span><span>(</span><span>X</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    total_length </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>X</span></span>
+<span class="giallo-l"><span>    address </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> address </span><span style="color: light-dark(#D73A49, #F97583);">+</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    while</span><span> total_length </span><span style="color: light-dark(#D73A49, #F97583);">&gt;</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span> {</span></span>
+<span class="giallo-l"><span>        length </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>X</span></span>
+<span class="giallo-l"><span>        address </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> address </span><span style="color: light-dark(#D73A49, #F97583);">+</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span></span>
+<span class="giallo-l"><span>        total_length </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> total_length </span><span style="color: light-dark(#D73A49, #F97583);">-</span><span> (</span><span>length </span><span style="color: light-dark(#D73A49, #F97583);">+</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span><span>)</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        while</span><span> length </span><span style="color: light-dark(#D73A49, #F97583);">&gt;</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span> {</span></span>
+<span class="giallo-l"><span>            address </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> address </span><span style="color: light-dark(#D73A49, #F97583);">+</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span></span>
+<span class="giallo-l"><span>            length </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> length </span><span style="color: light-dark(#D73A49, #F97583);">-</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span></span>
+<span class="giallo-l"><span>            print </span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>address</span></span>
+<span class="giallo-l"><span>        }</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>然而，我们确实需要记住对象的起始位置，因为它们并不总是从 <strong><code>0</code></strong> 开始（如果我们有两个列表，或者一个列表和别的东西呢？）。那么我们该怎么做呢？</p>
+<h3 id="zhan"><strong>栈</strong> <a class="zola-anchor" href="#zhan" aria-label="zhan"></a></h3>
+<p>到目前为止，我一直将内存视为一个未加区分的表格，但实际上要复杂得多。虽然从硬件角度来看，内存基本上是未加区分的，但有一种传统的布局方式，如下图所示，该图来自 Geeksforgeeks：</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-01.png" alt="image.png" /></p>
+<p>为了定位，请注意，地址零位于图的底部，更高的地址位于顶部。程序实际上被分成两部分：程序本身（称为“代码段”）。程序的数据还存储在两个不同的内存部分中，分别称为“堆栈”和“堆”。大致来说，它们的使用方式如下：</p>
+<ul>
+<li>栈用于存储函数局部上下文中的固定大小数据。</li>
+<li>堆用于存储任意大小的数据或在函数生命周期之外仍然存在的数据。</li>
+</ul>
+<p>例如，在我们上面的 <strong><code>print_list()</code></strong> 函数中， <strong><code>total_length</code></strong> 、 <strong><code>address</code></strong> 和 <strong><code>length</code></strong> 是固定大小的值（实际上是足够容纳内存地址的整数），因此它们可以分配在栈上。相比之下，字符串列表的大小是任意的，并且实际上取决于我们正在读取的文件，因此它被分配在堆上。</p>
+<p>当我们调用编译语言（如 C 或 Rust）中的函数时，编译器会确保你在栈上留有足够的空间来存储所有需要的变量，并在内存中为其腾出空间。这被称为“栈帧”。因此， <strong><code>print_list()</code></strong> 会有一个足够大的栈帧来存储这三个值，就像这样：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+</span></span>
+<span class="giallo-l"><span>| total_length  |   address     |   length      |</span></span>
+<span class="giallo-l"><span>+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+</span></span></code></pre>
+<p>重要的是，这里的布局是固定的（由编译器决定的），所以我们不需要任何元数据来告诉我们这些东西的长度；编译器本身就知晓。</p>
+<p>栈在内存中连续排列，每次函数调用都会扩展栈，增加一个与该函数相关的栈帧所需的足够空间，这取决于是哪个函数。由于技术原因，栈在内存中“向下”增长，即朝向较小的地址，因此被调用函数的地址低于调用函数的地址。以下图示显示了一个简单的示例。</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-04.png" alt="image.png" /></p>
+<p>简单函数调用前后及过程中栈的变化</p>
+<p>在图的左侧，我们看到我们处于函数 <strong><code>f()</code></strong> 的情况。栈仅由来自 <strong><code>f()</code></strong> 的栈组成。如果 <strong><code>f()</code></strong> 调用 <strong><code>g()</code></strong> ，则会为 <strong><code>g()</code></strong> 添加一个新的栈帧（技术术语：压栈），如图中间所示。然后当 <strong><code>g()</code></strong> 返回时，栈会缩小（技术术语：弹栈），使我们回到之前的状态。请注意，如果 <strong><code>f()</code></strong> 调用了一个不同的函数 <strong><code>h()</code></strong> ，它最终会停留在 <strong><code>g()</code></strong> 帧之前的位置，但大小可能不同，具体取决于它有多少局部变量。</p>
+<p>你现在应该能够理解为什么栈不适合用于可变大小的对象：我们需要在函数被调用时分配栈帧，如果我们不知道栈中变量的大小，就无法做到这一点。虽然可以扩展栈帧，但这样做并不方便，因此我们需要在其他地方分配栈帧，这就是堆的作用。</p>
+<h3 id="dui"><strong>堆</strong><a class="zola-anchor" href="#dui" aria-label="dui"></a></h3>
+<p>概念上，堆就是一块我们可以从中分配内存的空间。在许多语言（例如 Python 或 JavaScript）中，当你创建一个对象时，内存分配会自动进行，但在 C 语言中，你需要手动进行内存管理。这通过 <strong><code>malloc()</code></strong> API 实现，使用方法如下：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span>space </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> malloc</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">100</span><span>)</span><span>;</span></span></code></pre>
+<p>这完全像你所期望的那样工作，即在堆上预留一块 100 字节的内存区域，调用者可以随意使用这块内存。 <strong><code>malloc()</code></strong> 的返回值是分配区域的内存地址。当然， <strong><code>malloc()</code></strong> 内部必须做一些记录工作，以知道哪些内存正在使用，哪些内存未被使用。这里可以使用多种不同的数据结构，但基本上任何技术都会涉及使用一部分堆来进行这些记录工作，而将剩余部分留给分配使用。</p>
+<h2 id="c-zhong-de-nei-cun-guan-li"><strong>C 中的内存管理</strong><a class="zola-anchor" href="#c-zhong-de-nei-cun-guan-li" aria-label="c-zhong-de-nei-cun-guan-li"></a></h2>
+<p>有了这些背景知识，我们来试着用 C 语言重写程序，这样我们就需要手动管理内存。这会变得复杂得多，所以我们分步骤来。</p>
+<h3 id="du-qu-wen-jian"><strong>读取文件</strong><a class="zola-anchor" href="#du-qu-wen-jian" aria-label="du-qu-wen-jian"></a></h3>
+<p>首先，我们必须读取文件。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span>FILE </span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>fp </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> fopen</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">input.txt</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">r</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  char</span><span style="color: light-dark(#E36209, #FFAB70);"> line</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">1024</span><span>]</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>lines </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);"> NULL</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  size_t</span><span> num_lines </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>fp</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    abort</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 1. Read in the file.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  while</span><span> (</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>l </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> fgets</span><span>(</span><span>line</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span>line</span><span>)</span><span>,</span><span> fp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>l</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      break</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> End of file (hopefully).</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> Make room in the list of lines.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>num_lines</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>      lines </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> malloc</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">sizeof</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span><span style="color: light-dark(#D73A49, #F97583);"> else</span><span> {</span></span>
+<span class="giallo-l"><span>      lines </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> realloc</span><span>(</span><span>lines</span><span>,</span><span> (</span><span>num_lines </span><span style="color: light-dark(#D73A49, #F97583);">+</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>lines</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">      abort</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> We are out of memory so panic.</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>copy </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> strdup</span><span>(</span><span>l</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>copy</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">      abort</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> We are out of memory so panic.</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    lines</span><span>[</span><span>num_lines</span><span>]</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> copy</span><span>;</span></span>
+<span class="giallo-l"><span>    num_lines</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>我们首先打开输入文件，在这个例子中是 <strong><code>input.txt</code></strong> 。然后，和之前一样，我们将遍历文件中的行并将它们添加到我们存储行的列表中。这是通过我们的 <strong><code>while</code></strong> 循环实现的。</p>
+<p>我们可以使用 <strong><code>fgets()</code></strong> 函数读取这行内容，该函数从文件 <strong><code>fp</code></strong> 中读取一行（以 <strong><code>\n</code></strong> 换行符结尾）到与 <strong><code>line</code></strong> 关联的缓冲区（内存区域）中。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  char</span><span style="color: light-dark(#E36209, #FFAB70);"> line</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">1024</span><span>]</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>  ...</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 1. Read in the file.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  while</span><span> (</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>l </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> fgets</span><span>(</span><span>line</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span>line</span><span>)</span><span>,</span><span> fp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>l</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      break</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> End of file (hopefully).</span></span>
+<span class="giallo-l"><span>    }</span></span></code></pre>
+<p><strong>什么是缓冲区？</strong></p>
+<p>对于那些之前没听说过这个词的人来说，buffer 只是程序员术语，指的是用于临时存储数据的一块存储空间，就像在这个例子中我们读取一行数据然后迅速对其进行处理的情况。它也是指那个负责阻止在轨道末端自行停下的列车的装置的名字。</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-05.png" alt="image.png" /></p>
+<p>这里已经有些可疑了，你注意到 <strong><code>char line[1024]</code></strong> 这一行吗？这是 C 语言表示"创建一个名为 line 的缓冲区，其长度足以容纳 1024 个字符"的语法。如前所述， <strong><code>line</code></strong> 必须是固定大小，而 1024 只是一个任意选择的数字，希望它足够大，能够容纳文件中的任何一行。 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn2">[2]</a><a class="cite" href="#ref-1" aria-label="源码 1">[1]</a> 但如果某一行更长怎么办？在这种情况下， <strong><code>fgets()</code></strong> 会将一行拆分成两部分，导致程序出错。正确的方法应该是继续读取，直到获得完整的行，但这会使程序更加复杂，所以我们就只能忍受这个缺陷，毕竟这是一个示例程序。</p>
+<p><strong><code>fgets()</code></strong> 成功时返回输入缓冲区的指针，在文件末尾（或任何错误）时返回零值（ <strong><code>NULL</code></strong> ），所以当我们测试 <strong><code>l</code></strong> 时，实际上是在测试文件末尾，此时循环退出。</p>
+<p>此时，我们在 <strong><code>line</code></strong> 中有了文件的下一条行，但每次我们从文件中读取新行时都会覆盖这个缓冲区，所以我们需要将其存储在某个地方。我们使用 <strong><code>lines</code></strong> 变量来实现这一点，它被定义为：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);"> char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>lines </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);"> NULL</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  size_t</span><span> num_lines </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span>;</span></span></code></pre>
+<p>这种表示法对于非 C 程序员来说可能有点难读，但简而言之， <strong><code>*</code></strong> 表示某物是指针，也就是说它是一个存储内存地址的东西。 <strong><code>**</code></strong> 表示它是指向指针的指针，也就是说 <strong><code>lines</code></strong> 存储的是一个内存块的地址，而这个内存块本身又充满了值，这些值本身又是内存地址，在这个例子中是指存储的每一行。 <strong><code>num_lines</code></strong> 存储了我们内存中行的数量。</p>
+<p>我们可以通过查看下一块代码来看到这一点：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Make room in the list of lines.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>num_lines</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>      lines </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> malloc</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">sizeof</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span><span style="color: light-dark(#D73A49, #F97583);"> else</span><span> {</span></span>
+<span class="giallo-l"><span>      lines </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> realloc</span><span>(</span><span>lines</span><span>,</span><span> (</span><span>num_lines </span><span style="color: light-dark(#D73A49, #F97583);">+</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>lines</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">      abort</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> We are out of memory so panic.</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>copy </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> strdup</span><span>(</span><span>l</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>copy</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">      abort</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> We are out of memory so panic.</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    lines</span><span>[</span><span>num_lines</span><span>]</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> copy</span><span>;</span></span>
+<span class="giallo-l"><span>    num_lines</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>;</span></span></code></pre>
+<p>存储 <strong><code>line</code></strong> 的副本是一个两步过程：</p>
+<ol>
+<li>复制这一行本身。</li>
+<li>将这一行的指针存储在 <strong><code>lines</code></strong> 中。</li>
+</ol>
+<p>然而，为了存储这个指针，我们首先需要在 <strong><code>lines</code></strong> 中腾出空间，这意味着需要分配一些内存。这发生在本段代码开头的两行中。这里实际上有两种情况：</p>
+<ol>
+<li>Lines 为空（没有存储内容），这发生在开始时。</li>
+<li>Lines 非空，但没有足够的空间。</li>
+</ol>
+<p>我们通过查看以 <strong><code>0</code></strong> 开头的 <strong><code>num_lines</code></strong> 来区分它们。在前一种情况下，我们为单行分配足够的内存，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span>      lines </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> malloc</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">sizeof</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>)</span><span>;</span></span></code></pre>
+<p>这表示“为存储单个字符串的地址预留足够的空间”，这并不是我们之前未见过的内容。</p>
+<p>后一种情况更复杂，因为我们已经在 <strong><code>lines</code></strong> 中有了一些内容，只是内存中（不一定）没有足够的空间来添加另一个值。这意味着我们（可能）需要</p>
+<ol>
+<li>分配足够的内存来存储新的数值数量。</li>
+<li>将 <strong><code>lines</code></strong> 的当前内容复制到新的内存区域。</li>
+<li>释放原始内存。</li>
+</ol>
+<p>这里的括号有什么作用？答案是，由 <strong><code>lines</code></strong> 指向的内存块可能已经足够大。当你调用 <strong><code>malloc(size)</code></strong> 时，系统保证返回的指针至少足够大，可以容纳一个大小为 <strong><code>size</code></strong> 的对象——假设分配成功——但它可以更大。这可能是由于多种原因（见下文“如何工作”部分以获取更多背景信息），其中之一是为了方便这种情况：如果人们需要频繁地调整对象大小，就像我们这里所做的那样，那么反复复制对象的内容效率不高。相反，你可以分配比程序员请求的更多的空间，然后当他们请求更多空间时，只需说“好的”，而不采取任何其他行动。 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn3">[3]</a><a class="cite" href="#ref-2" aria-label="源码 2">[2]</a> 所有这些都是由 <strong><code>realloc()</code></strong> 函数调用自动处理的。 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn4">[4]</a><a class="cite" href="#ref-3" aria-label="源码 3">[3]</a> 在此过程结束时， <strong><code>lines</code></strong> 的值可能与你传递给 <strong><code>realloc</code></strong> 的值相同，也可能不同。重要的是， <strong><code>lines</code></strong> 指向的内存内容与之前相同，这就是 <strong><code>realloc()</code></strong> 保证的。</p>
+<p>也可能内存分配会失败，例如当计算机内存不足时。在这种情况下， <strong><code>lines</code></strong> 将被设置为 <strong><code>NULL</code></strong> ，我们需要中止：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>    if (!lines) {</span></span>
+<span class="giallo-l"><span>      abort(); // We are out of memory so panic.</span></span>
+<span class="giallo-l"><span>    }</span></span></code></pre>
+<p>我只是调用了 <strong><code>abort()</code></strong> 导致程序崩溃，但你这里可以做得更复杂一些，比如让函数失败并让更高层级的代码来处理它，无论是通过程序有序关闭，还是尝试恢复足够的内存让程序继续运行。在这个问题上，我在这篇帖子的 Hacker News 讨论中看到过激烈的争论，但根据我的经验，大多数程序都会崩溃。</p>
+<p>现在我们在 <strong><code>lines</code></strong> 中有空间了，可以存储我们读取的实际行的副本，但首先我们必须创建一个新的缓冲区来存储它（记住 <strong><code>line</code></strong> 将被覆盖）。我们可以使用 <strong><code>strdup()</code></strong> 函数调用来实现，该函数会复制一个字符串，并根据需要分配新的内存：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>copy </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> strdup</span><span>(</span><span>l</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>copy</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">      abort</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> We are out of memory so panic.</span></span>
+<span class="giallo-l"><span>    }</span></span></code></pre>
+<p>在这里，我们也可能耗尽内存，因此需要检查 <strong><code>copy</code></strong> 是否为 <strong><code>NULL</code></strong> 。</p>
+<p>最后，我们可以将复制的行追加到 <strong><code>lines</code></strong> 的末尾，并增加存储的行数：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>copy </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> strdup</span><span>(</span><span>l</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>copy</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">      abort</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> We are out of memory so panic.</span></span>
+<span class="giallo-l"><span>    }</span></span></code></pre>
+<p>下面的图表应该有助于理解这里的数据结构：</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-06.png" alt="image.png" /></p>
+<p>在左侧，我们有变量 <strong><code>lines</code></strong> 本身，它存储在栈的某个位置。它包含我们用于存储行列表的内存地址，即地址 <strong><code>1024</code></strong> 。该内存区域显示在图的中间。最后，在右侧，我们有每个存储行的独立区域。地址 <strong><code>lines</code></strong> 的内存区域存储它们的地址，每个地址依次排列。请注意，栈上没有指向这些区域的变量，它们只是由地址 <strong><code>lines</code></strong> 所指向区域中的地址所指向。</p>
+<h3 id="pai-xu-xing"><strong>排序行</strong> <a class="zola-anchor" href="#pai-xu-xing" aria-label="pai-xu-xing"></a></h3>
+<p>接下来我们要对行进行排序。这是由 <strong><code>qsort()</code></strong> 库函数完成的。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  qsort</span><span>(</span><span>lines</span><span>,</span><span> num_lines</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>,</span><span> compare_string</span><span>)</span><span>;</span></span></code></pre>
+<p><strong><code>qsort()</code></strong> 这个函数使用起来有点困难，因为它设计用来排序任意类型和大小的对象列表。这意味着你必须传递：</p>
+<ul>
+<li>指向列表中第一个对象（在这种情况下是 <strong><code>lines</code></strong> ）的指针（地址）</li>
+<li>列表中的对象数量（ <strong><code>num_lines</code></strong> ）。</li>
+<li>对象 <strong><code>sizeof(char *)</code></strong> 的大小。在这种情况下，这是指向字符串的指针的大小。 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn5">[5]</a><a class="cite" href="#ref-4" aria-label="源码 4">[4]</a></li>
+<li>一个比较函数，它告诉 <strong><code>qsort()</code></strong> 两个对象的排序顺序。我在这里将跳过详细说明。</li>
+</ul>
+<p><strong><code>qsort()</code></strong> 在原地对其参数进行排序，这意味着完成之后 <strong><code>lines</code></strong> 将被排序，如下所示：</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-07.png" alt="image.png" /></p>
+<p>重要的是，这里唯一变化的是中间内存区域中由 <strong><code>lines</code></strong> 引用的值。实际字符串并未改变，仍然位于相同的内存区域；我们只是重新排列了 <strong><code>lines</code></strong> 中的指针，使其指向字符串的正确顺序。请注意，这个顺序不是由数值顺序决定的，而是由字符串的词法顺序决定的。这很方便，实际上也是必需的，因为 <strong><code>qsort()</code></strong> 对它正在排序的对象一无所知；它只知道如何将它们传递给比较函数，所以它所能做的只是像处理数字一样操作自己的数据，无论这些对象的实际语义是什么。</p>
+<h3 id="da-yin-jie-guo"><strong>打印结果</strong><a class="zola-anchor" href="#da-yin-jie-guo" aria-label="da-yin-jie-guo"></a></h3>
+<p>经过这一切，我们准备好打印结果了。这相对简单，只需遍历 <strong><code>lines</code></strong> 中的条目并打印相应的字符串：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 3. Print the lines.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  for</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">size_t</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span>num_lines</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    fputs</span><span>(</span><span style="color: light-dark(#E36209, #FFAB70);">lines</span><span>[</span><span>i</span><span>]</span><span>,</span><span> stdout</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span></code></pre>
+<p>这里你可能想问的是我们如何知道每行有多长，因为我们没有存储任何长度信息。C 语言中的惯例实际上是让每个字符串以值为 <strong><code>0</code></strong> 的字节结尾，通常写作 <strong><code>\0</code></strong> 。这被普遍认为是坏主意，但我们在这里利用它，因为它意味着字符串是自包含的。</p>
+<h3 id="qing-li"><strong>清理</strong><a class="zola-anchor" href="#qing-li" aria-label="qing-li"></a></h3>
+<p>最后，我们想要清理。在这个简单的程序中，这并不是真的需要，因为当程序终止时，操作系统会自动回收其资源，包括内存，但这个函数可能会被某个更大的程序使用，在这种情况下，我们想要回收字符串列表使用的内存，以及关闭打开的文件（还记得 <strong><code>input.txt</code></strong> 吗？）。</p>
+<p>如果这个函数在清理之前返回，就会产生所谓的"内存泄漏"。请记住，我们程序中唯一知道任何内存信息的变量是 <strong><code>lines</code></strong> ，它指向存储行的指针列表。 <strong><code>lines</code></strong> 位于栈上，当函数返回时会丢失，所以如果函数在清理前返回，那么就没有程序变量指向任何内存，这些内存就会丢失。 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn6">[6]</a><a class="cite" href="#ref-5" aria-label="源码 5">[5]</a> 内存泄漏的结果是，泄漏的内存无法用于新的分配，也无法使用，因为没有任何东西指向它。如果程序运行足够长的时间，并且内存泄漏足够大，最终会积累足够的泄漏内存，从而影响程序功能甚至导致程序内存耗尽，所以需要清理。这也是为什么重启看似停滞的程序往往能起作用的一个原因。</p>
+<p>在 C 语言中，使用 <strong><code>free()</code></strong> 函数释放内存，该函数接受要释放的指针。清理的示例如下：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Clean up.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  fclose</span><span>(</span><span>fp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  for</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">size_t</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span>num_lines</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    free</span><span>(</span><span style="color: light-dark(#E36209, #FFAB70);">lines</span><span>[</span><span>i</span><span>]</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  free</span><span>(</span><span>lines</span><span>)</span><span>;</span></span></code></pre>
+<p>注意，我们需要在释放 <strong><code>lines</code></strong> 之前先释放存储的行，因为一旦我们释放了 <strong><code>lines</code></strong> ，就没有任何东西指向存储的行，所以没有办法释放它们（记住，我们需要它们的地址）。这意味着我们需要遍历 <strong><code>lines</code></strong> ，释放每个单独的分配，然后只有在完成释放 <strong><code>lines</code></strong> 本身之后才能进行。回想一下，所有局部变量将在函数返回时被自动释放。然而，这并不意味着它们指向的内容会被释放，只是变量本身的存储空间会被回收。</p>
+<h3 id="cuo-wu-chu-li"><strong>错误处理</strong><a class="zola-anchor" href="#cuo-wu-chu-li" aria-label="cuo-wu-chu-li"></a></h3>
+<p>由于这是示例代码，我选择忽略行长度超过 1024 个字符的情况，但如果我们想处理这种情况呢？你可以通过检查缓冲区 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn7">[7]</a><a class="cite" href="#ref-6" aria-label="源码 6">[6]</a> 的末尾是否有换行符来检测这种情况。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>l </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> fgets</span><span>(</span><span>line</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span>line</span><span>)</span><span>,</span><span> fp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>l</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      break</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> End of file (hopefully).</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">l</span><span>[</span><span style="color: light-dark(#6F42C1, #B392F0);">strlen</span><span>(</span><span>l</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">-</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>]</span><span style="color: light-dark(#D73A49, #F97583);"> !=</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      return</span><span> BAD_LINE_ERROR</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span></code></pre>
+<p>这段代码的问题在于它存在内存泄漏：如果我们已经读取了一些行，那么我们会泄漏 <strong><code>lines</code></strong> 和读取的行。为了避免泄漏，我们需要运行清理例程。一种常见的方法是使用一个 <strong><code>error</code></strong> 块来执行。例如：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">int</span><span> status </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> OK</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>  ...</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>l </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> fgets</span><span>(</span><span>line</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span>line</span><span>)</span><span>,</span><span> fp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>l</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      break</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> End of file (hopefully).</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    if</span><span> (</span><span style="color: light-dark(#E36209, #FFAB70);">l</span><span>[</span><span style="color: light-dark(#6F42C1, #B392F0);">strlen</span><span>(</span><span>l</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">-</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>]</span><span style="color: light-dark(#D73A49, #F97583);"> !=</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>      status </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span> BAD_LINE_ERROR</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      goto</span><span> error</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>    ...</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>error:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Clean up.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  fclose</span><span>(</span><span>fp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  for</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">size_t</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span>num_lines</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    free</span><span>(</span><span style="color: light-dark(#E36209, #FFAB70);">lines</span><span>[</span><span>i</span><span>]</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  free</span><span>(</span><span>lines</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> status</span><span>;</span></span></code></pre>
+<p>这里的 <strong><code>goto</code></strong> 指令只是说跳转到标记为 <strong><code>error</code></strong> 的那一行。</p>
+<p>这种方式虽然可行，但容易出错：你需要注意函数可能返回的每一种情况，并跳转到正确的错误处理块。此外，错误处理块需要能够处理任何类型的错误，例如，它需要能够处理 <strong><code>lines = NULL</code></strong> 的情况（幸运的是， <strong><code>free()</code></strong> 会自动处理这种情况）。最后，如果你忘记设置 <strong><code>status</code></strong> 的值，即使发生了错误，你也会错误地返回一个 <strong><code>OK</code></strong> 状态。</p>
+<h3 id="ju-bu-zuo-yong-yu-fen-pei"><strong>局部作用域分配</strong><a class="zola-anchor" href="#ju-bu-zuo-yong-yu-fen-pei" aria-label="ju-bu-zuo-yong-yu-fen-pei"></a></h3>
+<p>你可能会问，为什么不能在函数返回时释放函数分配的所有内存，而不仅仅是栈上的内存呢？那样我们就不必做所有这些显式释放内存的工作了。</p>
+<p>对于这个问题有一个明显的答案：有些函数有意分配内存并且不清理它。这里一个明显的例子就是我们上面使用的 <strong><code>strdup()</code></strong> 函数。在内部，strdup 做类似这样的事情：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#6F42C1, #B392F0);">strdup</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#D73A49, #F97583);"> char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#E36209, #FFAB70);">str</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  size_t</span><span> len </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> strlen</span><span>(</span><span>str</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>retval </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> malloc</span><span>(</span><span>len</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  if</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span>retval</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    return</span><span style="color: light-dark(#005CC5, #79B8FF);"> NULL</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  strcpy</span><span>(</span><span>retval</span><span>,</span><span> str</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> retval</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>如果我们自动释放函数分配的所有内存，那么在返回之前我们会释放 <strong><code>retval</code></strong> ，此时调用者将保留一个指向已释放内存的指针，这显然是个问题。实际上，这是导致一种常见安全漏洞（称为使用后释放）的根源。显然，我们需要比在函数退出时释放所有分配的内存更复杂的方法。</p>
+<p>你真正想要的是编译器知道对象何时被期望在函数外部继续存在，何时不被期望继续存在，但实际上在 C 语言中区分这些情况非常困难，至少没有程序员的帮助是如此，我们将在本系列的后续部分中看到这一点。事实上，使这种分析成为可能，是 Rust 内存模型许多主要设计动机之一。</p>
+<h3 id="malloc-shi-ru-he-gong-zuo-de"><strong><code>malloc()</code></strong> <strong>是如何工作的</strong><a class="zola-anchor" href="#malloc-shi-ru-he-gong-zuo-de" aria-label="malloc-shi-ru-he-gong-zuo-de"></a></h3>
+<p>到目前为止，我们一直把 <strong><code>malloc()</code></strong> 当作一个黑盒来处理，这对大多数编程任务来说通常是足够的，但了解其内部运作机制会更有帮助。首先要明白的是 <strong><code>malloc()</code></strong> 并非魔法。事实上，你可以在 C 语言中编写自己的内存分配器（例如，Firefox 就使用自定义的分配器）。</p>
+<p>在非常高的层面上，你应该将 <strong><code>malloc()</code></strong> 视为能够访问一个或多个大型的连续内存块，然后按需分配这些内存。在一个非常简单的计算机上， <strong><code>malloc()</code></strong> 将只能访问整个机器的内存，但在现代的多处理器操作系统上，它从操作系统获取内存块。为了我们的目的，最简单的方式是将其视为有一个大的连续内存块来使用。正如我所说，我们通常不会从内存位置 0 开始，所以我们就假设这个块从 1000 开始。
+下图显示了单次分配 200 字节后的情况，分配的部分用红色表示，未分配的空间用蓝色表示。这里发生的情况只是 <strong><code>malloc(200)</code></strong> 选择了第一个可用的内存区域，因为还没有内存被分配，所以这个区域位于块的起始位置。</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-08.png" alt="image.png" /></p>
+<p>分配从地址 1000 开始，到地址 1199 结束，所以 <strong><code>malloc()</code></strong> 返回地址 <strong><code>1000</code></strong> ，该地址指向分配区域的起始位置。
+下一个图显示了两个额外的分配情况，一个大小为 400，一个大小为 200。再次，这是你所期望的：分配器只是选择最低可用的区域。如上所述，一个真实的分配器可能会留出一些额外空间来促进分配的增长，但为了示例的目的，我们尽量保持简单。设计快速内存分配器本身就是一个（复杂）的主题。</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-09.png" alt="image.png" /></p>
+<p>到目前为止一切顺利，但当我们释放分配#2 时会发生什么？结果如下所示。</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-10.png" alt="image.png" /></p>
+<p>我们有一个 400 字节的空闲内存空间。如果我们尝试再分配 200 字节，将会顺利执行，如下所示：</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-11.png" alt="image.png" /></p>
+<p>但如果我们现在尝试再分配 400 字节，显然是装不下的，因此我们需要进入更高内存。</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-02.png" alt="image.png" /></p>
+<p>随着程序运行时间增长，内存分配和释放，你往往会得到许多无法用大分配填满的小空隙，因此不得不分配更高层的内存区域。这被称为碎片化。在极端情况下，即使实际上有大量空闲空间，你也可能无法分配新的内存；只是这些空间并不以方便的形式存在。也有避免这种碎片化以及更高效地分配内存的技术，但它们超出了这里的讨论范围。</p>
+<blockquote>
+<p><strong><code>malloc()</code></strong> <strong>如何获得它的内存？</strong>
+正如我上面所说， <strong><code>malloc()</code></strong> 从操作系统获取内存块。请记住，你的程序必须与其他程序共享计算机，包括其内存，而操作系统负责仲裁哪个程序拥有哪个内存块。从概念上讲，这实际上有点像 <strong><code>malloc()</code></strong> ，只是 <strong><code>malloc()</code></strong> 调用了一些系统 API（例如， <strong><code>mmap()</code></strong> 来请求操作系统分配内存。<br />
+请注意，现代系统都具备虚拟内存功能，即系统会自动将数据在物理内存和磁盘之间移动（"交换"），以便程序可以分配比系统硬件容量更大的空间。为了实现这一点，操作系统可能需要在物理内存中移动数据，因此它需要维护一个从程序使用的地址到内存实际物理位置的映射。在未来的某篇文章中，我可能会更详细地介绍虚拟内存，但并不保证。</p>
+</blockquote>
+<p>一个自然的问题是，为什么我们不能简单地移动一些内容来填补这些空隙？原因在于程序中存储的指针实际上只是指向存储分配的内存地址。所以如果（例如）我们将分配#3 向右移动以腾出空间给分配#4，那么最初从 <strong><code>malloc()</code></strong> 返回给#3 的指针现在会指向分配#4 的中间某个位置，这显然是个问题。编译器不会跟踪持有指针的变量，因此它没有办法回去重新调整它们。这里的关键是要明白 <strong><code>malloc()</code></strong> 和 <strong><code>free()</code></strong> 所做的只是记账：分配器记住哪些内存当前正在使用，然后根据需要将指针分发给当前未使用的内存区域。这自然地引出了一个问题：分配器是如何进行记账的？它是如何记住哪些区域正在使用而哪些没有使用？显然的答案是正确的：分配器预留了它所处理内存的一部分用于这种记账元数据，至少包括：</p>
+<ul>
+<li>每个分配的大小（以便可以释放）</li>
+<li>当前空闲的区域，例如最高分配的顶部和已释放的空洞的地址。</li>
+</ul>
+<p>当你调用 <strong><code>malloc()</code></strong> 时，分配器会找到一个合适的区域并将其分配。当你调用 <strong><code>free()</code></strong> 时，它会将其添加到空闲列表中（或者如果它是最高分配，则调整最高分配值）。</p>
+<p>有趣的是，并不总是需要存储每个分配内存块的列表。你可以这样做，但这意味着你需要某种数据结构，能够通过地址查找分配情况。人们通常的做法是，将每个分配的元数据作为头部直接存储在分配区域的之前。头部包含分配的大小，可能还有一些其他信息。例如，上面第一个分配可能看起来像这样：</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-03.png" alt="image.png" /></p>
+<p>在这种情况下，返回 <strong><code>malloc()</code></strong> 会返回 <strong><code>1100</code></strong> 。（我将它画成 100 以使图形更易读，但希望你们不会在每次分配时浪费 100 字节的额外开销。）然后当你调用 <strong><code>free(1100)</code></strong> 时，分配器会从 <strong><code>1000-1299</code></strong> 中减去头部的大小并释放整个区域。这种方式之所以可行是因为 <strong><code>free()</code></strong> 无论如何都需要知道内存地址，所以没有必要存储它。如果你在某个未从 <strong><code>malloc()</code></strong> 返回的内存区域上调用 <strong><code>free()</code></strong> ，结果很可能是灾难性的，因为 <strong><code>free()</code></strong> 没有办法知道这是一个错误，它只会将你传递的指针之前的任何内容视为头部。如果这些数据是攻击者控制的，就很容易导致漏洞。</p>
+<h2 id="duo-ge-yin-yong-he-uaf"><strong>多个引用和 UAF</strong><a class="zola-anchor" href="#duo-ge-yin-yong-he-uaf" aria-label="duo-ge-yin-yong-he-uaf"></a></h2>
+<p>让我们考虑一下我们一直在看的函数的一个微小修改，其中除了打印出所有行之外，我们改为按排序顺序返回最后一行。 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn8">[8]</a><a class="cite" href="#ref-7" aria-label="源码 7">[7]</a> 经过大量简化，函数可能看起来像这样：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#6F42C1, #B392F0);">find_smallest</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">const</span><span style="color: light-dark(#D73A49, #F97583);"> char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span style="color: light-dark(#E36209, #FFAB70);">filename</span><span>)</span></span>
+<span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span>  ...</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> 2. Sort the lines.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  qsort</span><span>(</span><span>lines</span><span>,</span><span> num_lines</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> sizeof</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>)</span><span>,</span><span> compare_string</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  largest </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#E36209, #FFAB70);"> lines</span><span>[</span><span>num_lines </span><span style="color: light-dark(#D73A49, #F97583);">-</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span><span>]</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>  ...</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> Clean up.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  fclose</span><span>(</span><span>fp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  for</span><span> (</span><span style="color: light-dark(#D73A49, #F97583);">size_t</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span>num_lines</span><span>;</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);">++</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    free</span><span>(</span><span style="color: light-dark(#E36209, #FFAB70);">lines</span><span>[</span><span>i</span><span>]</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  free</span><span>(</span><span>lines</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  return</span><span> largest</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>这个函数这样被调用：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="c"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">char</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>largest </span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#6F42C1, #B392F0);"> find_largest</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">input.txt</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">printf</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#005CC5, #79B8FF);">%s</span><span style="color: light-dark(#005CC5, #79B8FF);">\n</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> largest</span><span>)</span><span>;</span></span></code></pre>
+<p>有经验的 C 程序员会立刻注意到这段代码存在严重错误，因为我们尝试在释放了内存后继续使用它。当调用函数尝试使用该内存时，完全无法保证会发生什么。这被称为使用后释放（UAF）错误。例如，分配器可能已经根据对 <strong><code>malloc()</code></strong> 的其他调用重新分配了内存，在这种情况下，内存中现在充满了其他数据。当然，也有很大的可能性是内存区域仍然未被使用，并且内容与之前相同；只是分配器将其添加到了空闲列表中。在这种情况下，程序在测试时可能运行正常，但在后期由于代码的某些更改导致分配行为发生变化，突然 <strong><code>largest</code></strong> 指向了被用于其他用途的内存，从而无法预测地失败。</p>
+<p>之所以这一切都是可能的，是因为在 C 语言中，指针仅仅是存储内存地址的值；实际上它们就是数字，并且表现得像数字一样。所以如果你将一个指针值赋给另一个变量，现在你就有两个指向同一事物的变量（即它们具有相同的值）。当我们对第一个变量的副本调用 free 时，这对另一个副本（或者对第一个副本，实际上）没有任何影响。它只是改变了该变量所指向的内存区域的状态。一旦你调用了 <strong><code>free(x)</code></strong> ，你仍然会保留 <strong><code>x</code></strong> 中的内容，而 C 语言中没有任何东西阻止你使用它；只是这样做是非法的，而且这是你的责任不去这样做，否则。</p>
+<h2 id="jie-xia-lai-c"><strong>接下来：C++</strong><a class="zola-anchor" href="#jie-xia-lai-c" aria-label="jie-xia-lai-c"></a></h2>
+<p>如你所知，自己管理内存是一项巨大的工作，这也是为什么 C 程序有这么多内存问题之一。在本文系列的下一篇文章中，我们将来看看 C++，它有一些特性在一定程度上让事情变得更好。</p>
+<h2 id="can-kao">参考 ：<a class="zola-anchor" href="#can-kao" aria-label="can-kao"></a></h2>
+<p>翻译自<a rel="external" href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa">理解内存管理，第一部分：C --- Understanding Memory Management, Part 1: C</a><a class="cite" href="#ref-8" aria-label="源码 8">[8]</a></p>
+</div>
+  
+  <section class="meta-block references">
+    <h2 class="label">参考</h2>
+    <ol>
+      <li id="ref-1"><a href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn2">[1] [2] ↗</a></li>
+      <li id="ref-2"><a href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn3">[2] [3] ↗</a></li>
+      <li id="ref-3"><a href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn4">[3] [4] ↗</a></li>
+      <li id="ref-4"><a href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn5">[4] [5] ↗</a></li>
+      <li id="ref-5"><a href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn6">[5] [6] ↗</a></li>
+      <li id="ref-6"><a href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn7">[6] [7] ↗</a></li>
+      <li id="ref-7"><a href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn8">[7] [8] ↗</a></li>
+      <li id="ref-8"><a href="https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa">[8] 理解内存管理，第一部分：C --- Understanding Memory Management, Part 1: C ↗</a></li>
+    </ol>
+  </section>
+
+  
+<section class="meta-block">
+  <h2 class="label">另见</h2>
+  <ol class="nearby">
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/">【翻译】理解内存管理，第六部分：基础垃圾回收</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/">【翻译】理解内存管理，第四部分：Rust 所有权和借用</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/">【翻译】理解内存管理，第五部分：与 Rust 战斗</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/">【翻译】理解内存管理，第三部分：C++智能指针</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/">【翻译】理解内存管理，第二部分：C++和 RAII</a></li>
+  </ol>
+</section>
+
+</article>
+
+  </main>
+  <footer>
+    <a href="https://example.com/atom.xml">订阅</a>
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

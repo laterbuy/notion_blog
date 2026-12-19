@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>Mac设置开机自启动进程 · hou 的博客</title>
+  <meta name="description" content="Mac设置开机自启动进程">
+  <meta name="author" content="hou">
+  <link rel="canonical" href="https://example.com/blog/mac-settings-start-the-automatic-startup-process/">
+  <meta property="og:site_name" content="hou 的博客">
+  <meta property="og:title" content="Mac设置开机自启动进程">
+  <meta property="og:description" content="Mac设置开机自启动进程">
+  <meta property="og:url" content="https://example.com/blog/mac-settings-start-the-automatic-startup-process/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh">
+  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
+  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+<meta property="article:published_time" content="2025-01-16">
+<meta property="article:tag" content="总结">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Mac设置开机自启动进程",
+  "description": "Mac设置开机自启动进程",
+  "url": "https://example.com/blog/mac-settings-start-the-automatic-startup-process/",
+  "mainEntityOfPage": "https://example.com/blog/mac-settings-start-the-automatic-startup-process/",
+  "inLanguage": "zh",
+  "datePublished": "2025-01-16",
+  "dateModified": "2025-01-16",
+  "wordCount": 831,
+  "keywords": ["总结"]
+,
+  "image": "https://example.com/void-card.png",
+  "author": [{"@type": "Person", "name": "hou"}],
+  "citation": [
+    {"@type": "CreativeWork", "name": "macOS launchd 不完全指南 launchd 是 macOS 下一个服务管理工具，我们可以将 launchd - 掘金", "url": "https://juejin.cn/post/7234433850456719397?searchId=20250116084929B2F05EEFF145ADF1423F#heading-23"}
+  ],
+  "isPartOf": [
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+  ]
+}
+</script><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "Mac设置开机自启动进程", "item": "https://example.com/blog/mac-settings-start-the-automatic-startup-process/"}
+  ]
+}
+</script>
+
+
+</head>
+<body>
+  <header>
+    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <nav aria-label="Main">
+      <a href="https://example.com/blog/">归档</a>
+      <a href="https://example.com/tags/">标签</a>
+      <a href="https://example.com/search/">搜索</a>
+      <a href="https://example.com/about/">关于</a>
+      <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
+    </nav>
+  </header>
+  <main>
+<article>
+  <h1>Mac设置开机自启动进程</h1>
+  <p class="lede">Mac设置开机自启动进程</p>
+  <time datetime="2025-01-16">2025.01.16</time>
+  <small>· 2 分钟</small>
+  <div class="tags">
+    <a href="https://example.com/tags/zong-jie/">#总结</a>
+  </div>
+  <div class="prose"><h1 id="bei-jing">背景<a class="zola-anchor" href="#bei-jing" aria-label="bei-jing"></a></h1>
+<p>开发一款Electron应用，需要在Mac上做一个开机自启动的进程，用来监听USB的事件，特定的USB插入则启动该Electron应用，否则不启动。</p>
+<p>理论上利用Electron的开机自启动和关闭程序时做到窗口隐藏可以实现该需求（windows上就是这样处理的），但是Electron打的是DMG格式的包，如果做到程序隐藏在后台，再次安装时则会提醒需要先关闭程序再安装，这就比较棘手，此时程序在后台隐藏，无法快速关闭，只能杀死进程。</p>
+<h1 id="macshang-kai-ji-zi-qi-fang-an">Mac上开机自启方案<a class="zola-anchor" href="#macshang-kai-ji-zi-qi-fang-an" aria-label="macshang-kai-ji-zi-qi-fang-an"></a></h1>
+<h2 id="deng-lu-xiang">登录项<a class="zola-anchor" href="#deng-lu-xiang" aria-label="deng-lu-xiang"></a></h2>
+<p>可以将编译好的程序添加为可以将程序添加为 macOS 的登录项。</p>
+<ol>
+<li>添加登录项：</li>
+</ol>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">osascript</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">e</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">tell application &quot;System Events&quot; to make login item at end with properties {name: &quot;DetectUSB&quot;, path: &quot;/path/to/detect_usb&quot;, hidden: false}</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span></span></code></pre>
+<ol>
+<li>移除登录项</li>
+</ol>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">osascript</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">e</span><span style="color: light-dark(#032F62, #9ECBFF);"> &#39;</span><span style="color: light-dark(#032F62, #9ECBFF);">tell application &quot;System Events&quot; to delete login item &quot;DetectUSB&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">&#39;</span></span></code></pre>
+<ol>
+<li>验证登录项</li>
+</ol>
+<p>查看登录项：系统设置 → 用户与群组 → 登录项。</p>
+<h3 id="wen-ti">问题：<a class="zola-anchor" href="#wen-ti" aria-label="wen-ti"></a></h3>
+<p>在 Mac 上，使用 <code>osascript</code> 添加登录项时，<strong>授权弹框</strong>通常是因为脚本试图与 <strong>System Events</strong> 交互，而这需要用户的明确许可。即使不需要管理员权限，macOS 的安全机制（如 TCC，Transparency, Consent, and Control）会要求用户授权。</p>
+<h2 id="launch-agent">Launch Agent<a class="zola-anchor" href="#launch-agent" aria-label="launch-agent"></a></h2>
+<p>MacOS 的 Launch Agents 是一种常见方式，用于设置用户登录后自启动的程序；可以避免与 <strong>System Events</strong> 交互，不会触发授权弹框。</p>
+<ol>
+<li>创建 Launch Agent 配置文件</li>
+</ol>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span>xml</span><span> version</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">1.0</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span> encoding</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">UTF-8</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">?</span><span style="color: light-dark(#D73A49, #F97583);">&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span style="color: light-dark(#D73A49, #F97583);">!</span><span style="color: light-dark(#6F42C1, #B392F0);">DOCTYPE</span><span style="color: light-dark(#032F62, #9ECBFF);"> plist</span><span style="color: light-dark(#032F62, #9ECBFF);"> PUBLIC</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">-//Apple//DTD PLIST 1.0//EN</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">http://www.apple.com/DTDs/PropertyList-1.0.dtd</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);">&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span>plist</span><span> version</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">1.0</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);">&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span>dict</span><span style="color: light-dark(#D73A49, #F97583);">&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    &lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">key</span><span>&gt;</span><span style="color: light-dark(#032F62, #9ECBFF);">L</span><span style="color: light-dark(#032F62, #9ECBFF);">a</span><span style="color: light-dark(#032F62, #9ECBFF);">b</span><span style="color: light-dark(#032F62, #9ECBFF);">e</span><span style="color: light-dark(#032F62, #9ECBFF);">l</span><span>&lt;/key&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    &lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span>&gt;</span><span style="color: light-dark(#032F62, #9ECBFF);">c</span><span style="color: light-dark(#032F62, #9ECBFF);">o</span><span style="color: light-dark(#032F62, #9ECBFF);">m</span><span style="color: light-dark(#032F62, #9ECBFF);">.</span><span style="color: light-dark(#032F62, #9ECBFF);">e</span><span style="color: light-dark(#032F62, #9ECBFF);">x</span><span style="color: light-dark(#032F62, #9ECBFF);">a</span><span style="color: light-dark(#032F62, #9ECBFF);">m</span><span style="color: light-dark(#032F62, #9ECBFF);">p</span><span style="color: light-dark(#032F62, #9ECBFF);">l</span><span style="color: light-dark(#032F62, #9ECBFF);">e</span><span style="color: light-dark(#032F62, #9ECBFF);">.</span><span style="color: light-dark(#032F62, #9ECBFF);">d</span><span style="color: light-dark(#032F62, #9ECBFF);">e</span><span style="color: light-dark(#032F62, #9ECBFF);">t</span><span style="color: light-dark(#032F62, #9ECBFF);">e</span><span style="color: light-dark(#032F62, #9ECBFF);">c</span><span style="color: light-dark(#032F62, #9ECBFF);">t</span><span style="color: light-dark(#032F62, #9ECBFF);">_</span><span style="color: light-dark(#032F62, #9ECBFF);">u</span><span style="color: light-dark(#032F62, #9ECBFF);">s</span><span style="color: light-dark(#032F62, #9ECBFF);">b</span><span>&lt;/string&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    &lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">key</span><span>&gt;</span><span style="color: light-dark(#032F62, #9ECBFF);">P</span><span style="color: light-dark(#032F62, #9ECBFF);">r</span><span style="color: light-dark(#032F62, #9ECBFF);">o</span><span style="color: light-dark(#032F62, #9ECBFF);">g</span><span style="color: light-dark(#032F62, #9ECBFF);">r</span><span style="color: light-dark(#032F62, #9ECBFF);">a</span><span style="color: light-dark(#032F62, #9ECBFF);">m</span><span style="color: light-dark(#032F62, #9ECBFF);">A</span><span style="color: light-dark(#032F62, #9ECBFF);">r</span><span style="color: light-dark(#032F62, #9ECBFF);">g</span><span style="color: light-dark(#032F62, #9ECBFF);">u</span><span style="color: light-dark(#032F62, #9ECBFF);">m</span><span style="color: light-dark(#032F62, #9ECBFF);">e</span><span style="color: light-dark(#032F62, #9ECBFF);">n</span><span style="color: light-dark(#032F62, #9ECBFF);">t</span><span style="color: light-dark(#032F62, #9ECBFF);">s</span><span>&lt;/key&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    &lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">array</span><span>&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        &lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">string</span><span>&gt;</span><span style="color: light-dark(#032F62, #9ECBFF);">/</span><span style="color: light-dark(#032F62, #9ECBFF);">p</span><span style="color: light-dark(#032F62, #9ECBFF);">a</span><span style="color: light-dark(#032F62, #9ECBFF);">t</span><span style="color: light-dark(#032F62, #9ECBFF);">h</span><span style="color: light-dark(#032F62, #9ECBFF);">/</span><span style="color: light-dark(#032F62, #9ECBFF);">t</span><span style="color: light-dark(#032F62, #9ECBFF);">o</span><span style="color: light-dark(#032F62, #9ECBFF);">/</span><span style="color: light-dark(#032F62, #9ECBFF);">d</span><span style="color: light-dark(#032F62, #9ECBFF);">e</span><span style="color: light-dark(#032F62, #9ECBFF);">t</span><span style="color: light-dark(#032F62, #9ECBFF);">e</span><span style="color: light-dark(#032F62, #9ECBFF);">c</span><span style="color: light-dark(#032F62, #9ECBFF);">t</span><span style="color: light-dark(#032F62, #9ECBFF);">_</span><span style="color: light-dark(#032F62, #9ECBFF);">u</span><span style="color: light-dark(#032F62, #9ECBFF);">s</span><span style="color: light-dark(#032F62, #9ECBFF);">b</span><span>&lt;/string&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    &lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">/array</span><span>&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    &lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">key</span><span>&gt;</span><span style="color: light-dark(#032F62, #9ECBFF);">R</span><span style="color: light-dark(#032F62, #9ECBFF);">u</span><span style="color: light-dark(#032F62, #9ECBFF);">n</span><span style="color: light-dark(#032F62, #9ECBFF);">A</span><span style="color: light-dark(#032F62, #9ECBFF);">t</span><span style="color: light-dark(#032F62, #9ECBFF);">L</span><span style="color: light-dark(#032F62, #9ECBFF);">o</span><span style="color: light-dark(#032F62, #9ECBFF);">a</span><span style="color: light-dark(#032F62, #9ECBFF);">d</span><span>&lt;/key&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    &lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">true/</span><span>&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    &lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">key</span><span>&gt;</span><span style="color: light-dark(#032F62, #9ECBFF);">K</span><span style="color: light-dark(#032F62, #9ECBFF);">e</span><span style="color: light-dark(#032F62, #9ECBFF);">e</span><span style="color: light-dark(#032F62, #9ECBFF);">p</span><span style="color: light-dark(#032F62, #9ECBFF);">A</span><span style="color: light-dark(#032F62, #9ECBFF);">l</span><span style="color: light-dark(#032F62, #9ECBFF);">i</span><span style="color: light-dark(#032F62, #9ECBFF);">v</span><span style="color: light-dark(#032F62, #9ECBFF);">e</span><span>&lt;/key&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    &lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">true/</span><span>&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span>/dict</span><span style="color: light-dark(#D73A49, #F97583);">&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">&lt;</span><span>/plist</span><span style="color: light-dark(#D73A49, #F97583);">&gt;</span></span></code></pre>
+<p>将 <code>/path/to/detect_usb</code> 替换为实际可执行文件的路径。</p>
+<ol>
+<li>保存文件到 <code>~/Library/LaunchAgents/</code> ；这个目录没有的话手动创建一个，放在其他目录不行</li>
+</ol>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">cp</span><span style="color: light-dark(#032F62, #9ECBFF);"> com.example.detectusb.plist</span><span style="color: light-dark(#032F62, #9ECBFF);"> ~/Library/LaunchAgents/</span></span></code></pre>
+<ol>
+<li>加载服务：</li>
+</ol>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">launchctl</span><span style="color: light-dark(#032F62, #9ECBFF);"> load</span><span style="color: light-dark(#032F62, #9ECBFF);"> ~/Library/LaunchAgents/com.example.detectusb.plist</span></span></code></pre>
+<ol>
+<li>查看服务：</li>
+</ol>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">launchctl</span><span style="color: light-dark(#032F62, #9ECBFF);"> list</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#6F42C1, #B392F0);"> grep</span><span style="color: light-dark(#032F62, #9ECBFF);"> com.example.detectusb</span></span></code></pre>
+<p>输出示例：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">PID</span><span style="color: light-dark(#032F62, #9ECBFF);">     Status</span><span style="color: light-dark(#032F62, #9ECBFF);">  Label</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">12345</span><span style="color: light-dark(#005CC5, #79B8FF);">   0</span><span style="color: light-dark(#032F62, #9ECBFF);">       com.example.detectusb</span></span></code></pre>
+<ul>
+<li><code>PID</code>：服务的进程 ID。如果为空，表示服务未运行。</li>
+<li><code>Status</code>：状态码，<code>0</code> 表示正常运行。</li>
+<li><code>Label</code>：服务的标识符。</li>
+</ul>
+<ol>
+<li>卸载服务</li>
+</ol>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">launchctl</span><span style="color: light-dark(#032F62, #9ECBFF);"> unload</span><span style="color: light-dark(#032F62, #9ECBFF);"> ~/Library/LaunchAgents/com.example.detectusb.plist</span></span></code></pre><h1 id="zong-jie">总结<a class="zola-anchor" href="#zong-jie" aria-label="zong-jie"></a></h1>
+<p>Mac上设置开机自启动整体来看比较方便，就是Mac上的各种权限管理的比较严格。</p>
+<h1 id="can-kao">参考<a class="zola-anchor" href="#can-kao" aria-label="can-kao"></a></h1>
+<p><a rel="external" href="https://juejin.cn/post/7234433850456719397?searchId=20250116084929B2F05EEFF145ADF1423F#heading-23">macOS launchd 不完全指南 launchd 是 macOS 下一个服务管理工具，我们可以将 launchd - 掘金</a><a class="cite" href="#ref-1" aria-label="源码 1">[1]</a></p>
+<p><a href="https://example.com/blog/mac-settings-start-the-automatic-startup-process/asset-01.html">macOS launchd 不完全指南 launchd 是 macOS 下一个服务管理工具，我们可以将 launchd.html</a></p>
+</div>
+  
+  <section class="meta-block references">
+    <h2 class="label">参考</h2>
+    <ol>
+      <li id="ref-1"><a href="https://juejin.cn/post/7234433850456719397?searchId=20250116084929B2F05EEFF145ADF1423F#heading-23">[1] macOS launchd 不完全指南 launchd 是 macOS 下一个服务管理工具，我们可以将 launchd - 掘金 ↗</a></li>
+    </ol>
+  </section>
+
+  
+<section class="meta-block">
+  <h2 class="label">另见</h2>
+  <ol class="nearby">
+    <li><a href="https://example.com/blog/tauriru-men-ji-shi-yong-zong-jie/">Tauri入门及使用总结</a></li>
+    <li><a href="https://example.com/blog/windowsshang-gou-jian-rustcheng-xu-dong-tai-lian-jie-ku-que-shi-wen-ti-jie-jue-fang-an/">windows上构建rust程序，动态链接库缺失问题解决方案</a></li>
+    <li><a href="https://example.com/blog/webcodecs-introduction/">【webcodecs】概览及介绍</a></li>
+    <li><a href="https://example.com/blog/audiodata-processing-in-webcodecs-api/">WebCodecs API 中的 AudioData 处理</a></li>
+    <li><a href="https://example.com/blog/the-principle-and-implementation-of-wasapi-collection-and-playback-under-windows/">Windows 下 WASAPI 采集与播放的原理及实现</a></li>
+  </ol>
+</section>
+
+</article>
+
+  </main>
+  <footer>
+    <a href="https://example.com/atom.xml">订阅</a>
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>运行时动态加载延迟解析符号技术文档 · hou 的博客</title>
+  <meta name="description" content="运行时动态加载延迟解析符号技术文档">
+  <meta name="author" content="hou">
+  <link rel="canonical" href="https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/">
+  <meta property="og:site_name" content="hou 的博客">
+  <meta property="og:title" content="运行时动态加载延迟解析符号技术文档">
+  <meta property="og:description" content="运行时动态加载延迟解析符号技术文档">
+  <meta property="og:url" content="https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh">
+  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
+  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+<meta property="article:published_time" content="2025-10-27">
+<meta property="article:tag" content="学习">
+<meta property="article:tag" content="rust">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "运行时动态加载延迟解析符号技术文档",
+  "description": "运行时动态加载延迟解析符号技术文档",
+  "url": "https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/",
+  "mainEntityOfPage": "https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/",
+  "inLanguage": "zh",
+  "datePublished": "2025-10-27",
+  "dateModified": "2025-10-27",
+  "wordCount": 1068,
+  "keywords": ["学习","rust"]
+,
+  "image": "https://example.com/void-card.png",
+  "author": [{"@type": "Person", "name": "hou"}],
+  "isPartOf": [
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+  ]
+}
+</script><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "运行时动态加载延迟解析符号技术文档", "item": "https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/"}
+  ]
+}
+</script>
+
+
+</head>
+<body>
+  <header>
+    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <nav aria-label="Main">
+      <a href="https://example.com/blog/">归档</a>
+      <a href="https://example.com/tags/">标签</a>
+      <a href="https://example.com/search/">搜索</a>
+      <a href="https://example.com/about/">关于</a>
+      <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
+    </nav>
+  </header>
+  <main>
+<article>
+  <h1>运行时动态加载延迟解析符号技术文档</h1>
+  <p class="lede">运行时动态加载延迟解析符号技术文档</p>
+  <time datetime="2025-10-27">2025.10.27</time>
+  <small>· 3 分钟</small>
+  <div class="tags">
+    <a href="https://example.com/tags/xue-xi/">#学习</a>
+    <a href="https://example.com/tags/rust/">#rust</a>
+  </div>
+  <div class="prose"><h2 id="gai-shu">概述<a class="zola-anchor" href="#gai-shu" aria-label="gai-shu"></a></h2>
+<p>运行时动态加载延迟解析符号（Runtime Dynamic Loading with Lazy Symbol Resolution）是一种在程序运行时动态加载和调用函数的技术。它通过 <code>GetProcAddress</code> 等 API 在运行时查找函数地址，而不是在编译时静态链接，从而实现跨版本兼容和优雅降级。</p>
+<h2 id="he-xin-gai-nian">核心概念<a class="zola-anchor" href="#he-xin-gai-nian" aria-label="he-xin-gai-nian"></a></h2>
+<h3 id="1-yan-chi-jie-xi-lazy-resolution">1. 延迟解析（Lazy Resolution）<a class="zola-anchor" href="#1-yan-chi-jie-xi-lazy-resolution" aria-label="1-yan-chi-jie-xi-lazy-resolution"></a></h3>
+<ul>
+<li><strong>编译时</strong>：不解析函数符号，不进行静态链接</li>
+<li><strong>运行时</strong>：通过 <code>GetProcAddress</code> 动态查找函数地址</li>
+<li><strong>调用时</strong>：将函数指针转换为正确的函数类型并调用</li>
+</ul>
+<h3 id="2-dong-tai-jia-zai-dynamic-loading">2. 动态加载（Dynamic Loading）<a class="zola-anchor" href="#2-dong-tai-jia-zai-dynamic-loading" aria-label="2-dong-tai-jia-zai-dynamic-loading"></a></h3>
+<ul>
+<li>使用 <code>LoadLibrary</code> 加载 DLL</li>
+<li>使用 <code>GetProcAddress</code> 获取函数地址</li>
+<li>使用 <code>FreeLibrary</code> 释放 DL</li>
+</ul>
+<h2 id="ji-shu-shi-xian">技术实现<a class="zola-anchor" href="#ji-shu-shi-xian" aria-label="ji-shu-shi-xian"></a></h2>
+<h3 id="ji-ben-liu-cheng">基本流程<a class="zola-anchor" href="#ji-ben-liu-cheng" aria-label="ji-ben-liu-cheng"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 1. 定义函数指针类型</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">type</span><span style="color: light-dark(#6F42C1, #B392F0);"> TargetFunctionFn</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> unsafe</span><span style="color: light-dark(#D73A49, #F97583);"> extern</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">system</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#6F42C1, #B392F0);"> fn</span><span>(</span><span>param</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> i32</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#005CC5, #79B8FF);"> BOOL</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 2. 加载 DLL</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">let</span><span> h_module</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> LoadLibraryA</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">PCSTR</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">b</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">target.dll</span><span style="color: light-dark(#005CC5, #79B8FF);">\</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">as_ptr</span><span>(</span><span>)</span><span>)</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 3. 查找函数地址</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">let</span><span> func_name</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> PCSTR</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">b</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">TargetFunction</span><span style="color: light-dark(#005CC5, #79B8FF);">\</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">as_ptr</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">let</span><span> func_ptr</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> GetProcAddress</span><span>(</span><span>h_module</span><span>,</span><span> func_name</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 4. 安全调用</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">if</span><span style="color: light-dark(#D73A49, #F97583);"> let</span><span style="color: light-dark(#6F42C1, #B392F0);"> Some</span><span>(</span><span>f</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> func_ptr</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> func</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> TargetFunctionFn</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">mem</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">transmute</span><span>(</span><span>f</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> result</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> func</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">42</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> 处理结果</span></span>
+<span class="giallo-l"><span>}</span><span style="color: light-dark(#D73A49, #F97583);"> else</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> 函数不存在，执行降级逻辑</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Function not available</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 5. 释放资源</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">FreeLibrary</span><span>(</span><span>h_module</span><span>)</span><span>;</span></span></code></pre><h3 id="guan-jian-api">关键 API<a class="zola-anchor" href="#guan-jian-api" aria-label="guan-jian-api"></a></h3>
+<table><thead><tr><th>API</th><th>作用</th><th>返回值</th></tr></thead><tbody>
+<tr><td><code>LoadLibraryA</code></td><td>加载 DLL</td><td><code>HMODULE</code> 或 <code>None</code></td></tr>
+<tr><td><code>GetProcAddress</code></td><td>获取函数地址</td><td><code>Option&lt;*const c_void&gt;</code></td></tr>
+<tr><td><code>FreeLibrary</code></td><td>释放 DLL</td><td><code>BOOL</code></td></tr>
+</tbody></table>
+<h2 id="shi-yong-chang-jing">使用场景<a class="zola-anchor" href="#shi-yong-chang-jing" aria-label="shi-yong-chang-jing"></a></h2>
+<h3 id="1-kua-ban-ben-jian-rong">1. 跨版本兼容<a class="zola-anchor" href="#1-kua-ban-ben-jian-rong" aria-label="1-kua-ban-ben-jian-rong"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 不同 Windows 版本支持不同的 API</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">if</span><span style="color: light-dark(#D73A49, #F97583);"> let</span><span style="color: light-dark(#6F42C1, #B392F0);"> Some</span><span>(</span><span>func</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> get_modern_api</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    func</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 使用现代 API</span></span>
+<span class="giallo-l"><span>}</span><span style="color: light-dark(#D73A49, #F97583);"> else</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    fallback_logic</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> 使用兼容逻辑</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h3 id="2-ke-xuan-gong-neng">2. 可选功能<a class="zola-anchor" href="#2-ke-xuan-gong-neng" aria-label="2-ke-xuan-gong-neng"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 某些功能可能不可用</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">if</span><span style="color: light-dark(#D73A49, #F97583);"> let</span><span style="color: light-dark(#6F42C1, #B392F0);"> Some</span><span>(</span><span>advanced_feature</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> load_advanced_feature</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    advanced_feature</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span style="color: light-dark(#D73A49, #F97583);"> else</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    basic_feature</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h3 id="3-cha-jian-xi-tong">3. 插件系统<a class="zola-anchor" href="#3-cha-jian-xi-tong" aria-label="3-cha-jian-xi-tong"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 动态加载插件</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">let</span><span> plugin</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> load_plugin</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">plugin.dll</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">let</span><span> init_func</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> plugin</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">get_function</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">init</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">init_func</span><span>(</span><span>)</span><span>;</span></span></code></pre><h2 id="you-shi-yu-lie-shi">优势与劣势<a class="zola-anchor" href="#you-shi-yu-lie-shi" aria-label="you-shi-yu-lie-shi"></a></h2>
+<h3 id="you-shi">优势<a class="zola-anchor" href="#you-shi" aria-label="you-shi"></a></h3>
+<ol>
+<li><strong>跨版本兼容</strong>
+<ul>
+<li>同一份代码在不同系统版本上运行</li>
+<li>自动检测功能可用性</li>
+</ul>
+</li>
+<li><strong>优雅降级</strong>
+<ul>
+<li>功能不可用时不会崩溃</li>
+<li>可以执行备用逻辑</li>
+</ul>
+</li>
+<li><strong>减少依赖</strong>
+<ul>
+<li>不需要在编译时链接所有库</li>
+<li>减少二进制文件大小</li>
+</ul>
+</li>
+<li><strong>运行时灵活性</strong>
+<ul>
+<li>可以根据环境动态选择实现</li>
+<li>支持插件和扩展</li>
+</ul>
+</li>
+</ol>
+<h3 id="lie-shi">劣势<a class="zola-anchor" href="#lie-shi" aria-label="lie-shi"></a></h3>
+<ol>
+<li><strong>性能开销</strong>
+<ul>
+<li>运行时查找函数地址</li>
+<li>额外的 DLL 加载/卸载开销</li>
+</ul>
+</li>
+<li><strong>类型安全</strong>
+<ul>
+<li>需要手动转换函数指针类型</li>
+<li>容易出现类型错误</li>
+</ul>
+</li>
+<li><strong>调试困难</strong>
+<ul>
+<li>运行时错误难以调试</li>
+<li>函数不存在时的问题排查</li>
+</ul>
+</li>
+<li><strong>代码复杂度</strong>
+<ul>
+<li>需要额外的错误处理</li>
+<li>代码结构更复杂</li>
+</ul>
+</li>
+</ol>
+<h2 id="yu-dong-tai-lian-jie-ku-dui-bi">与动态链接库对比<a class="zola-anchor" href="#yu-dong-tai-lian-jie-ku-dui-bi" aria-label="yu-dong-tai-lian-jie-ku-dui-bi"></a></h2>
+<table><thead><tr><th>特性</th><th>运行时动态加载</th><th>动态链接库</th></tr></thead><tbody>
+<tr><td><strong>加载时机</strong></td><td>运行时按需加载</td><td>程序启动时加载</td></tr>
+<tr><td><strong>符号解析</strong></td><td>运行时解析</td><td>加载时解析</td></tr>
+<tr><td><strong>错误处理</strong></td><td>函数不存在返回 <code>None</code></td><td>加载失败程序崩溃</td></tr>
+<tr><td><strong>性能</strong></td><td>运行时开销</td><td>启动时开销</td></tr>
+<tr><td><strong>兼容性</strong></td><td>跨版本兼容</td><td>版本依赖</td></tr>
+<tr><td><strong>部署</strong></td><td>单文件部署</td><td>需要 DLL 文件</td></tr>
+<tr><td><strong>调试</strong></td><td>运行时错误</td><td>加载时错误</td></tr>
+<tr><td><strong>使用场景</strong></td><td>可选功能、跨版本</td><td>核心功能、模块化</td></tr>
+</tbody></table>
+<h2 id="zui-jia-shi-jian">最佳实践<a class="zola-anchor" href="#zui-jia-shi-jian" aria-label="zui-jia-shi-jian"></a></h2>
+<h3 id="1-cuo-wu-chu-li">1. 错误处理<a class="zola-anchor" href="#1-cuo-wu-chu-li" aria-label="1-cuo-wu-chu-li"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 始终检查函数是否存在</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">if</span><span style="color: light-dark(#D73A49, #F97583);"> let</span><span style="color: light-dark(#6F42C1, #B392F0);"> Some</span><span>(</span><span>func</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> get_function</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> 安全调用</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    func</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span style="color: light-dark(#D73A49, #F97583);"> else</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> 降级处理</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    fallback</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h3 id="2-zi-yuan-guan-li">2. 资源管理<a class="zola-anchor" href="#2-zi-yuan-guan-li" aria-label="2-zi-yuan-guan-li"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 使用 RAII 或确保释放资源</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">let</span><span> _guard</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> DllGuard</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">new</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">target.dll</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 自动释放</span></span></code></pre><h3 id="3-lei-xing-an-quan">3. 类型安全<a class="zola-anchor" href="#3-lei-xing-an-quan" aria-label="3-lei-xing-an-quan"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 定义明确的函数签名</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">type</span><span style="color: light-dark(#6F42C1, #B392F0);"> SafeFunctionFn</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> unsafe</span><span style="color: light-dark(#D73A49, #F97583);"> extern</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">system</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#6F42C1, #B392F0);"> fn</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">i32</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#005CC5, #79B8FF);"> BOOL</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">let</span><span> func</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> SafeFunctionFn</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">mem</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">transmute</span><span>(</span><span>ptr</span><span>)</span><span>;</span></span></code></pre><h3 id="4-ri-zhi-ji-lu">4. 日志记录<a class="zola-anchor" href="#4-ri-zhi-ji-lu" aria-label="4-ri-zhi-ji-lu"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 记录函数加载状态</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">if</span><span> func_ptr</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">is_some</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Function loaded successfully</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span><span style="color: light-dark(#D73A49, #F97583);"> else</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Function not available, using fallback</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h2 id="zhu-yi-shi-xiang">注意事项<a class="zola-anchor" href="#zhu-yi-shi-xiang" aria-label="zhu-yi-shi-xiang"></a></h2>
+<h3 id="1-nei-cun-an-quan">1. 内存安全<a class="zola-anchor" href="#1-nei-cun-an-quan" aria-label="1-nei-cun-an-quan"></a></h3>
+<ul>
+<li>确保函数指针类型转换正确</li>
+<li>避免悬空指针和内存泄漏</li>
+</ul>
+<h3 id="2-xian-cheng-an-quan">2. 线程安全<a class="zola-anchor" href="#2-xian-cheng-an-quan" aria-label="2-xian-cheng-an-quan"></a></h3>
+<ul>
+<li>多线程环境下注意 DLL 加载的线程安全</li>
+<li>考虑使用互斥锁保护共享资源</li>
+</ul>
+<h3 id="3-yi-chang-chu-li">3. 异常处理<a class="zola-anchor" href="#3-yi-chang-chu-li" aria-label="3-yi-chang-chu-li"></a></h3>
+<ul>
+<li>使用 <code>catch_unwind</code> 捕获可能的崩溃</li>
+<li>提供详细的错误信息</li>
+</ul>
+<h3 id="4-ban-ben-jian-rong">4. 版本兼容<a class="zola-anchor" href="#4-ban-ben-jian-rong" aria-label="4-ban-ben-jian-rong"></a></h3>
+<ul>
+<li>测试不同系统版本的行为</li>
+<li>提供清晰的降级策略</li>
+</ul>
+<h2 id="zong-jie">总结<a class="zola-anchor" href="#zong-jie" aria-label="zong-jie"></a></h2>
+<p>运行时动态加载延迟解析符号是一种强大的技术，特别适合需要跨版本兼容和优雅降级的场景。虽然会增加代码复杂度，但提供了更好的灵活性和兼容性。在选择使用此技术时，需要权衡性能、复杂度和功能需求。</p>
+<p><strong>适用场景：</strong></p>
+<ul>
+<li>跨 Windows 版本兼容</li>
+<li>可选功能实现</li>
+<li>插件系统</li>
+<li>渐进式功能升级</li>
+</ul>
+<p><strong>不适用场景：</strong></p>
+<ul>
+<li>性能敏感的核心功能</li>
+<li>简单的单版本应用</li>
+<li>对启动时间有严格要求</li>
+</ul>
+</div>
+  
+
+  
+<section class="meta-block">
+  <h2 class="label">另见</h2>
+  <ol class="nearby">
+    <li><a href="https://example.com/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/">Rust动态链接库创建及加载调用</a></li>
+    <li><a href="https://example.com/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/">Rust 调用 C 函数（带字符串与数字参数）</a></li>
+    <li><a href="https://example.com/blog/cmake-gou-jian-ru-men/">CMake 构建入门</a></li>
+    <li><a href="https://example.com/blog/ban-xiao-shi-xue-hui-rust/">半小时学会 Rust</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/">【翻译】理解内存管理，第六部分：基础垃圾回收</a></li>
+  </ol>
+</section>
+
+</article>
+
+  </main>
+  <footer>
+    <a href="https://example.com/atom.xml">订阅</a>
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

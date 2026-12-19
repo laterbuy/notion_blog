@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>【webcodecs】视频编码相关概念及接口 · hou 的博客</title>
+  <meta name="description" content="视频编码相关概念及接口">
+  <meta name="author" content="hou">
+  <link rel="canonical" href="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/">
+  <meta property="og:site_name" content="hou 的博客">
+  <meta property="og:title" content="【webcodecs】视频编码相关概念及接口">
+  <meta property="og:description" content="视频编码相关概念及接口">
+  <meta property="og:url" content="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh">
+  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
+  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+<meta property="article:published_time" content="2025-04-21">
+<meta property="article:tag" content="学习">
+<meta property="article:tag" content="web">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "【webcodecs】视频编码相关概念及接口",
+  "description": "视频编码相关概念及接口",
+  "url": "https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/",
+  "mainEntityOfPage": "https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/",
+  "inLanguage": "zh",
+  "datePublished": "2025-04-21",
+  "dateModified": "2025-04-21",
+  "wordCount": 1981,
+  "keywords": ["学习","web"]
+,
+  "image": "https://example.com/void-card.png",
+  "author": [{"@type": "Person", "name": "hou"}],
+  "citation": [
+    {"@type": "CreativeWork", "name": "VideoFrame(opens new window)", "url": "https://developer.mozilla.org/en-US/docs/Web/API/VideoFrame"}
+    ,{"@type": "CreativeWork", "name": "VideoEncoder(opens new window)", "url": "https://developer.mozilla.org/en-US/docs/Web/API/VideoEncoder"}
+    ,{"@type": "CreativeWork", "name": "EncodedVideoChunk(opens new window)", "url": "https://developer.mozilla.org/en-US/docs/Web/API/EncodedVideoChunk"}
+    ,{"@type": "CreativeWork", "name": "VideoDecoder(opens new window)", "url": "https://developer.mozilla.org/en-US/docs/Web/API/VideoDecoder"}
+  ],
+  "isPartOf": [
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+  ]
+}
+</script><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "【webcodecs】视频编码相关概念及接口", "item": "https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/"}
+  ]
+}
+</script>
+
+
+</head>
+<body>
+  <header>
+    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <nav aria-label="Main">
+      <a href="https://example.com/blog/">归档</a>
+      <a href="https://example.com/tags/">标签</a>
+      <a href="https://example.com/search/">搜索</a>
+      <a href="https://example.com/about/">关于</a>
+      <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
+    </nav>
+  </header>
+  <main>
+<article>
+  <h1>【webcodecs】视频编码相关概念及接口</h1>
+  <p class="lede">视频编码相关概念及接口</p>
+  <time datetime="2025-04-21">2025.04.21</time>
+  <small>· 5 分钟</small>
+  <div class="tags">
+    <a href="https://example.com/tags/xue-xi/">#学习</a>
+    <a href="https://example.com/tags/web/">#web</a>
+  </div>
+  <div class="prose"><h1 id="yan-se-kong-jian">颜色空间<a class="zola-anchor" href="#yan-se-kong-jian" aria-label="yan-se-kong-jian"></a></h1>
+<h2 id="rgb"><strong>RGB</strong><a class="zola-anchor" href="#rgb" aria-label="rgb"></a></h2>
+<p>RGB相对比较简单。顾名思义，它就是指图像的每一个像素都有R、G、B三个值。RGB是我们平常遇到最多的一种图像颜色空间，比如摄像头采集的原始图像就是RGB图像，且显示器显示的图像也是RGB图像。</p>
+<p>一般来说，<strong>我们的RGB图像，每一个像素都是分别存储R、G、B三个值，且三个值依次排列存储</strong>。比如对于一张8bit位深的RGB图，每个值占用一个字节。但是，需要注意的是RGB图像像素中R、G、B三个值并不一定是按R、G、B顺序排列的，也有可能是B、G、R顺序排列。</p>
+<p>比如OpenCV就经常使用BGR的排列方式来存储图像，一般桌面采集的原始数据是BGR。</p>
+<p><img src="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-08.png" alt="image.png" /></p>
+<p>虽然RGB比较简单，同时在图像处理的时候也经常会用到。但是在视频领域，我们更多地是使用YUV颜色空间来表示图像的。这是因为R、G、B三个颜色是有相关性的，所以不太方便做图像压缩编码。</p>
+<h2 id="yuv"><strong>YUV</strong><a class="zola-anchor" href="#yuv" aria-label="yuv"></a></h2>
+<p>YUV跟RGB类似，也是一种颜色空间，最早主要是用于电视系统与模拟视频领域。现在视频领域基本都是使用YUV颜色空间。</p>
+<p>跟RGB图像中R、G、B三个通道都跟色彩信息相关这种特点不同，<strong>YUV图像将亮度信息Y与色彩信息U、V分离开来。Y表示亮度，是图像的总体轮廓，称之为Y分量。U、V表示色度，主要描绘图像的色彩等信息，分别称为U分量和V分量</strong>。这样一张图像如果没有了色度信息U、V，只剩下亮度Y，则依旧是一张图像，只不过是一张黑白图像。</p>
+<p>在以前，世界上只有黑白电视机，每一帧电视画面都是黑白的，没有色彩信息。当然黑白电视机也不支持显示彩色图像。后来随着技术的发展，出现了彩色电视机，每一帧画面都是有颜色信息的，那当然我们可以使用RGB、YUV等颜色空间来表示一帧图像。</p>
+<p>但是考虑到兼容老的黑白电视机，如果使用RGB表示图像，那么黑白电视机就没办法播放。这是因为R、G、B三个通道都是彩色的，而Y、U、V就可以。因为黑白电视机可以使用Y分量，Y分量就是黑白图像，而且包含了图像的总体轮廓信息，只是没有色彩信息而已。</p>
+<p><strong>YUV主要分为YUV 4:4:4、YUV 4:2:2、YUV 4:2:0这几种常用的类型</strong>。其中最常用的又是YUV 4:2:0。这三种类型的YUV主要的区别就是U、V分量像素点的个数和采集方式。</p>
+<p>YUV 4:4:4就是每一个Y就对应一个U和一个V；而YUV 4:2:2则是每两个Y共用一个U、一个V；YUV 4:2:0则是每四个Y共用一个U、V。可以通过图片来清晰地看一下三种YUV类型的区别。具体如下图所示：</p>
+<p><img src="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-02.png" alt="image.png" /></p>
+<p><img src="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-03.png" alt="image.png" /></p>
+<p><img src="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-04.png" alt="image.png" /></p>
+<p>总的来说：</p>
+<ol>
+<li>YUV 4:4:4，每一个Y对应一组UV。</li>
+<li>YUV 4:2:2，每两个Y共用一组UV。</li>
+<li>YUV 4:2:0，每四个Y共用一组UV。</li>
+</ol>
+<p>4 x 4像素的YUV 4:2:0只需要24个字节相比RGB图像需要48个字节，存储的大小少了一半。也就是说，如果是8bit图像，RGB每一个像素需要3个字节。而YUV 4:2:0只需要1.5个字节。</p>
+<h1 id="webcodecs-he-xin-api"><strong>WebCodecs 核心 API</strong><a class="zola-anchor" href="#webcodecs-he-xin-api" aria-label="webcodecs-he-xin-api"></a></h1>
+<p><img src="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-05.png" alt="image.png" /></p>
+<p><strong>视频</strong></p>
+<ul>
+<li>原始图像数据： <a rel="external" href="https://developer.mozilla.org/en-US/docs/Web/API/VideoFrame"><strong>VideoFrame(opens new window)</strong></a><a class="cite" href="#ref-1" aria-label="源码 1">[1]</a></li>
+<li>图像编码器： <a rel="external" href="https://developer.mozilla.org/en-US/docs/Web/API/VideoEncoder"><strong>VideoEncoder(opens new window)</strong></a><a class="cite" href="#ref-2" aria-label="源码 2">[2]</a></li>
+<li>压缩图像数据： <a rel="external" href="https://developer.mozilla.org/en-US/docs/Web/API/EncodedVideoChunk"><strong>EncodedVideoChunk(opens new window)</strong></a><a class="cite" href="#ref-3" aria-label="源码 3">[3]</a></li>
+<li>图像解码器： <a rel="external" href="https://developer.mozilla.org/en-US/docs/Web/API/VideoDecoder"><strong>VideoDecoder(opens new window)</strong></a><a class="cite" href="#ref-4" aria-label="源码 4">[4]</a></li>
+</ul>
+<p>数据转换关系：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>VideoFrame -&gt; VideoEncoder =&gt; EncodedVideoChunk -&gt; VideoDecoder =&gt; VideoFrame</span></span></code></pre>
+<p><img src="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-06.png" alt="image.png" /></p>
+<p><img src="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-07.png" alt="image.png" /></p>
+<h1 id="webshi-pin-bian-ma">web视频编码<a class="zola-anchor" href="#webshi-pin-bian-ma" aria-label="webshi-pin-bian-ma"></a></h1>
+<p><code>WebCodecs</code> 的首次发布在 <strong>2020年</strong>。这个版本的目标是通过浏览器直接访问硬件加速的编码和解码功能，尤其是在低延迟视频应用（如 WebRTC）和媒体编辑应用中使用。</p>
+<h3 id="zhu-yao-te-xing">主要特性：<a class="zola-anchor" href="#zhu-yao-te-xing" aria-label="zhu-yao-te-xing"></a></h3>
+<ul>
+<li>提供了 <code>VideoDecoder</code> 和 <code>VideoEncoder</code>，用于低延迟的视频解码和编码，支持视频帧大小、编码质量、比特率、关键帧间隔等配置。</li>
+<li>提供了 <code>AudioDecoder</code> 和 <code>AudioEncoder</code>，用于音频流的解码和编码。</li>
+<li>支持对常见的视频格式（如H.264、VP8、VP9、AV1）的编解码，对多个平台（Windows、macOS、Linux）硬件加速的全面支持。</li>
+</ul>
+<p><strong>对于视频的编码的配置项：</strong></p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="javascript"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">interface</span><span style="color: light-dark(#6F42C1, #B392F0);"> VideoEncoderConfig</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    alpha</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> AlphaOption</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#005CC5, #79B8FF);"> undefined</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> &quot;discard&quot; | &quot;keep&quot;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    avc</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> AvcEncoderConfig</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#005CC5, #79B8FF);"> undefined</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> &quot;annexb&quot; | &quot;avc&quot;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    bitrate</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> number</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#005CC5, #79B8FF);"> undefined</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    bitrateMode</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> VideoEncoderBitrateMode</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#005CC5, #79B8FF);"> undefined</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);">  &quot;constant&quot; | &quot;quantizer&quot; | &quot;variable&quot;  // 建议用 &quot;variable&quot;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    codec</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> string</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> &#39;h264&#39; | &#39;vp8&#39; | &#39;vp9&#39;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    displayHeight</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> number</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#005CC5, #79B8FF);"> undefined</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    displayWidth</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> number</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#005CC5, #79B8FF);"> undefined</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    framerate</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> number</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#005CC5, #79B8FF);"> undefined</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    hardwareAcceleration</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> HardwarePreference</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#005CC5, #79B8FF);"> undefined</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> &quot;no-preference&quot; | &quot;prefer-hardware&quot; | &quot;prefer-software&quot;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    height</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> number</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    latencyMode</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> LatencyMode</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#005CC5, #79B8FF);"> undefined</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);">  &quot;quality&quot; | &quot;realtime&quot;   建议用 &quot;realtime&quot; </span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    scalabilityMode</span><span style="color: light-dark(#D73A49, #F97583);">?</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> string</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#005CC5, #79B8FF);"> undefined</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#E36209, #FFAB70);">    width</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> number</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">//</span><span style="color: light-dark(#6A737D, #6A737D);"> 实际测试 10 -50, 小于10会报错, 且quantizer设置大小产生的帧数据大小差异很大（有效）</span></span>
+<span class="giallo-l"><span>encoder</span><span>.</span><span style="color: light-dark(#6F42C1, #B392F0);">encode</span><span>(</span><span>frame</span><span>,</span><span> {</span><span> keyFrame</span><span>:</span><span> insert_keyframe</span><span>,</span><span> avc</span><span>:</span><span> {</span><span>quantizer</span><span>:</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span style="color: light-dark(#D73A49, #F97583);">-</span><span style="color: light-dark(#005CC5, #79B8FF);">50</span><span>}</span><span> }</span><span>)</span><span>;</span></span></code></pre><h1 id="shi-pin-zheng-chu-li"><strong>视频帧处理</strong><a class="zola-anchor" href="#shi-pin-zheng-chu-li" aria-label="shi-pin-zheng-chu-li"></a></h1>
+<p>在浏览器中一般配合使用 <code>canvas</code> 对 <code>VideoFrame</code> 进行处理，如：</p>
+<ul>
+<li>降低视频分辨率
+<ol>
+<li>绘制 <code>VideoFrame</code> 到一个低分辨率 <code>canvas</code>， <code>ctx.draw(videoFrame, 0, 0)</code></li>
+<li>再创建新的 <code>VideoFrame</code>， <code>new VideoFrame(canvas, {...})</code></li>
+</ol>
+</li>
+<li>裁剪视频画面；使用 <code>ctx.draw</code> 后面的定位参数，绘制 <code>VideoFrame</code> 指定区域</li>
+<li>叠加视频、图片、文字等；先绘制 <code>VideoFrame</code> 再绘制其他元素</li>
+<li>降低帧率，平均抽取丢掉多余帧；如 60FPS -&gt; 30FPS，大概每两帧丢掉一帧不绘制</li>
+<li>滤镜、抠图、特效等复杂图形处理；使用 WebGL 或 WebGPU</li>
+</ul>
+<p><a href="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-01.html">getH264.html</a></p>
+</div>
+  
+  <section class="meta-block references">
+    <h2 class="label">参考</h2>
+    <ol>
+      <li id="ref-1"><a href="https://developer.mozilla.org/en-US/docs/Web/API/VideoFrame">[1] VideoFrame(opens new window) ↗</a></li>
+      <li id="ref-2"><a href="https://developer.mozilla.org/en-US/docs/Web/API/VideoEncoder">[2] VideoEncoder(opens new window) ↗</a></li>
+      <li id="ref-3"><a href="https://developer.mozilla.org/en-US/docs/Web/API/EncodedVideoChunk">[3] EncodedVideoChunk(opens new window) ↗</a></li>
+      <li id="ref-4"><a href="https://developer.mozilla.org/en-US/docs/Web/API/VideoDecoder">[4] VideoDecoder(opens new window) ↗</a></li>
+    </ol>
+  </section>
+
+  
+<section class="meta-block">
+  <h2 class="label">另见</h2>
+  <ol class="nearby">
+    <li><a href="https://example.com/blog/audiodata-processing-in-webcodecs-api/">WebCodecs API 中的 AudioData 处理</a></li>
+    <li><a href="https://example.com/blog/cmake-gou-jian-ru-men/">CMake 构建入门</a></li>
+    <li><a href="https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/">运行时动态加载延迟解析符号技术文档</a></li>
+    <li><a href="https://example.com/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/">Rust动态链接库创建及加载调用</a></li>
+    <li><a href="https://example.com/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/">Rust 调用 C 函数（带字符串与数字参数）</a></li>
+  </ol>
+</section>
+
+</article>
+
+  </main>
+  <footer>
+    <a href="https://example.com/atom.xml">订阅</a>
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

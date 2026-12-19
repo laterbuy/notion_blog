@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>Rust 中为 macOS 打包双架构（Universal）二进制文件 · hou 的博客</title>
+  <meta name="description" content="Rust 中为 macOS 打包双架构（Universal）二进制文件">
+  <meta name="author" content="hou">
+  <link rel="canonical" href="https://example.com/blog/rust-zhong-wei-macos-da-bao-shuang-jia-gou-universal-er-jin-zhi-wen-jian/">
+  <meta property="og:site_name" content="hou 的博客">
+  <meta property="og:title" content="Rust 中为 macOS 打包双架构（Universal）二进制文件">
+  <meta property="og:description" content="Rust 中为 macOS 打包双架构（Universal）二进制文件">
+  <meta property="og:url" content="https://example.com/blog/rust-zhong-wei-macos-da-bao-shuang-jia-gou-universal-er-jin-zhi-wen-jian/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh">
+  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
+  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+<meta property="article:published_time" content="2025-07-11">
+<meta property="article:tag" content="学习">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Rust 中为 macOS 打包双架构（Universal）二进制文件",
+  "description": "Rust 中为 macOS 打包双架构（Universal）二进制文件",
+  "url": "https://example.com/blog/rust-zhong-wei-macos-da-bao-shuang-jia-gou-universal-er-jin-zhi-wen-jian/",
+  "mainEntityOfPage": "https://example.com/blog/rust-zhong-wei-macos-da-bao-shuang-jia-gou-universal-er-jin-zhi-wen-jian/",
+  "inLanguage": "zh",
+  "datePublished": "2025-07-11",
+  "dateModified": "2025-07-11",
+  "wordCount": 512,
+  "keywords": ["学习"]
+,
+  "image": "https://example.com/void-card.png",
+  "author": [{"@type": "Person", "name": "hou"}],
+  "citation": [
+    {"@type": "CreativeWork", "name": "讨论", "url": "https://github.com/rust-lang/cargo/issues/8875"}
+  ],
+  "isPartOf": [
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+  ]
+}
+</script><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "Rust 中为 macOS 打包双架构（Universal）二进制文件", "item": "https://example.com/blog/rust-zhong-wei-macos-da-bao-shuang-jia-gou-universal-er-jin-zhi-wen-jian/"}
+  ]
+}
+</script>
+
+
+</head>
+<body>
+  <header>
+    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <nav aria-label="Main">
+      <a href="https://example.com/blog/">归档</a>
+      <a href="https://example.com/tags/">标签</a>
+      <a href="https://example.com/search/">搜索</a>
+      <a href="https://example.com/about/">关于</a>
+      <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
+    </nav>
+  </header>
+  <main>
+<article>
+  <h1>Rust 中为 macOS 打包双架构（Universal）二进制文件</h1>
+  <p class="lede">Rust 中为 macOS 打包双架构（Universal）二进制文件</p>
+  <time datetime="2025-07-11">2025.07.11</time>
+  <small>· 2 分钟</small>
+  <div class="tags">
+    <a href="https://example.com/tags/xue-xi/">#学习</a>
+  </div>
+  <div class="prose"><p>macOS 的通用二进制文件（Universal Binaries）包含针对多种 CPU 架构的代码，使其能够在 Apple Silicon 和 Intel-based Mac 电脑上原生运行。</p>
+<h2 id="tian-jia-mu-biao-jia-gou"><strong>添加目标架构</strong><a class="zola-anchor" href="#tian-jia-mu-biao-jia-gou" aria-label="tian-jia-mu-biao-jia-gou"></a></h2>
+<p>首先，您需要使用 <code>rustup</code> 添加 <code>aarch64-apple-darwin</code> 目标，以便能够为 Apple Silicon 构建：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">rustup</span><span style="color: light-dark(#032F62, #9ECBFF);"> target</span><span style="color: light-dark(#032F62, #9ECBFF);"> add</span><span style="color: light-dark(#032F62, #9ECBFF);"> aarch64-apple-darwin</span></span></code></pre><h2 id="gou-jian-bu-tong-jia-gou-de-er-jin-zhi-wen-jian"><strong>构建不同架构的二进制文件</strong><a class="zola-anchor" href="#gou-jian-bu-tong-jia-gou-de-er-jin-zhi-wen-jian" aria-label="gou-jian-bu-tong-jia-gou-de-er-jin-zhi-wen-jian"></a></h2>
+<p>接下来，分别构建 x86_64 和 arm64 架构的二进制文件：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">cargo</span><span style="color: light-dark(#032F62, #9ECBFF);"> build</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-target</span><span style="color: light-dark(#032F62, #9ECBFF);"> x86_64-apple-darwin</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-release</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">cargo</span><span style="color: light-dark(#032F62, #9ECBFF);"> build</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-target</span><span style="color: light-dark(#032F62, #9ECBFF);"> aarch64-apple-darwin</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-release</span></span></code></pre><h2 id="he-bing-er-jin-zhi-wen-jian"><strong>合并二进制文件</strong><a class="zola-anchor" href="#he-bing-er-jin-zhi-wen-jian" aria-label="he-bing-er-jin-zhi-wen-jian"></a></h2>
+<p>使用 <code>lipo</code> 工具将两个二进制文件合并成一个通用二进制文件：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">lipo</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">create</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">output</span><span style="color: light-dark(#032F62, #9ECBFF);"> universalbinary</span><span style="color: light-dark(#032F62, #9ECBFF);"> target/x86_64-apple-darwin/release/your_project</span><span style="color: light-dark(#032F62, #9ECBFF);"> target/aarch64-apple-darwin/release/your_project</span></span></code></pre>
+<p>请将 <code>universalbinary</code> 替换为您希望生成的通用二进制文件的名称，并将 <code>your_project</code> 替换为您的项目名称。</p>
+<h2 id="yan-zheng-tong-yong-er-jin-zhi-wen-jian"><strong>验证通用二进制文件</strong><a class="zola-anchor" href="#yan-zheng-tong-yong-er-jin-zhi-wen-jian" aria-label="yan-zheng-tong-yong-er-jin-zhi-wen-jian"></a></h2>
+<p>您可以使用 <code>file</code> 命令验证生成的二进制文件是否为通用二进制文件：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">file</span><span style="color: light-dark(#032F62, #9ECBFF);"> universalbinary</span></span></code></pre>
+<p>如果一切顺利，您应该会看到类似以下的输出：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">universalbinary:</span><span style="color: light-dark(#032F62, #9ECBFF);"> Mach-O</span><span style="color: light-dark(#032F62, #9ECBFF);"> universal</span><span style="color: light-dark(#032F62, #9ECBFF);"> binary</span><span style="color: light-dark(#032F62, #9ECBFF);"> with</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span style="color: light-dark(#032F62, #9ECBFF);"> architectures:</span><span> [x86_64:Mach-O</span><span style="color: light-dark(#032F62, #9ECBFF);"> 64-bit</span><span style="color: light-dark(#032F62, #9ECBFF);"> executable</span><span style="color: light-dark(#032F62, #9ECBFF);"> x86_64]</span><span> [arm64:Mach-O</span><span style="color: light-dark(#032F62, #9ECBFF);"> 64-bit</span><span style="color: light-dark(#032F62, #9ECBFF);"> executable</span><span style="color: light-dark(#032F62, #9ECBFF);"> arm64]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">universalbinary</span><span> (for</span><span style="color: light-dark(#032F62, #9ECBFF);"> architecture</span><span style="color: light-dark(#032F62, #9ECBFF);"> x86_64</span><span>): Mach-O 64-bit executable x86_64</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">universalbinary</span><span> (for</span><span style="color: light-dark(#032F62, #9ECBFF);"> architecture</span><span style="color: light-dark(#032F62, #9ECBFF);"> arm64</span><span>): Mach-O 64-bit executable arm64</span></span></code></pre><h2 id="zi-dong-hua-gou-jian-guo-cheng"><strong>自动化构建过程</strong><a class="zola-anchor" href="#zi-dong-hua-gou-jian-guo-cheng" aria-label="zi-dong-hua-gou-jian-guo-cheng"></a></h2>
+<p>为了简化构建过程，您可以创建一个脚本来自动执行这些步骤。以下是一个示例 <code>build.sh</code> 脚本：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#!</span><span style="color: light-dark(#6A737D, #6A737D);">/bin/bash</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 设置项目名称</span></span>
+<span class="giallo-l"><span>PROJECT_NAME</span><span style="color: light-dark(#D73A49, #F97583);">=</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">your_project</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 清理之前构建的二进制文件</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">rm</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">rf</span><span style="color: light-dark(#032F62, #9ECBFF);"> target/x86_64-apple-darwin/release/</span><span>$</span><span>PROJECT_NAME</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">rm</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">rf</span><span style="color: light-dark(#032F62, #9ECBFF);"> target/aarch64-apple-darwin/release/</span><span>$</span><span>PROJECT_NAME</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 构建 x86_64 架构的二进制文件</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">cargo</span><span style="color: light-dark(#032F62, #9ECBFF);"> build</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-target</span><span style="color: light-dark(#032F62, #9ECBFF);"> x86_64-apple-darwin</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-release</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 构建 aarch64 架构的二进制文件</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">cargo</span><span style="color: light-dark(#032F62, #9ECBFF);"> build</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-target</span><span style="color: light-dark(#032F62, #9ECBFF);"> aarch64-apple-darwin</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-release</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 创建通用二进制文件</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">lipo</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">create</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">output</span><span style="color: light-dark(#032F62, #9ECBFF);"> target/release/</span><span>$</span><span>PROJECT_NAME</span><span style="color: light-dark(#032F62, #9ECBFF);"> target/x86_64-apple-darwin/release/</span><span>$</span><span>PROJECT_NAME</span><span style="color: light-dark(#032F62, #9ECBFF);"> target/aarch64-apple-darwin/release/</span><span>$</span><span>PROJECT_NAME</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">echo</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Universal binary created at target/release/</span><span>$</span><span>PROJECT_NAME</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span></span></code></pre>
+<p>请确保将 <code>your_project</code> 替换为您的项目名称，并授予脚本执行权限：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">chmod</span><span style="color: light-dark(#032F62, #9ECBFF);"> +x</span><span style="color: light-dark(#032F62, #9ECBFF);"> build.sh</span></span></code></pre>
+<p>然后，您可以运行该脚本来构建通用二进制文件：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">./build.sh</span></span></code></pre>
+<p><strong>Cargo 支持</strong></p>
+<p>目前，Cargo 还没有内置的通用二进制文件构建支持 。但是，有一些关于在 Cargo 中实现此功能的<a rel="external" href="https://github.com/rust-lang/cargo/issues/8875">讨论</a><a class="cite" href="#ref-1" aria-label="源码 1">[1]</a> 。</p>
+</div>
+  
+  <section class="meta-block references">
+    <h2 class="label">参考</h2>
+    <ol>
+      <li id="ref-1"><a href="https://github.com/rust-lang/cargo/issues/8875">[1] 讨论 ↗</a></li>
+    </ol>
+  </section>
+
+  
+<section class="meta-block">
+  <h2 class="label">另见</h2>
+  <ol class="nearby">
+    <li><a href="https://example.com/blog/cmake-gou-jian-ru-men/">CMake 构建入门</a></li>
+    <li><a href="https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/">运行时动态加载延迟解析符号技术文档</a></li>
+    <li><a href="https://example.com/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/">Rust动态链接库创建及加载调用</a></li>
+    <li><a href="https://example.com/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/">Rust 调用 C 函数（带字符串与数字参数）</a></li>
+    <li><a href="https://example.com/blog/ban-xiao-shi-xue-hui-rust/">半小时学会 Rust</a></li>
+  </ol>
+</section>
+
+</article>
+
+  </main>
+  <footer>
+    <a href="https://example.com/atom.xml">订阅</a>
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

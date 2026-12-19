@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <script>
+console.time('getH264');
+navigator.mediaDevices
+      ?.getDisplayMedia({
+        audio: true,
+        video: {
+          // width: { ideal: 1920 }, // 期望宽度
+          // height: { ideal: 1080 }, // 期望高度
+          minWidth: 1920,
+          minHeight: 1080,
+          maxWidth: 1920,
+          maxHeight: 1080,
+        },
+      }).then(async (mediaStream) => {
+        // console.log('mediaStream', mediaStream.getTracks());
+        const videoTrack = mediaStream.getVideoTracks()[0];
+        // const audioTrack = mediaStream.getAudioTracks()[0];
+         
+        const videoTrackSettings = videoTrack.getSettings();
+        // const audioTrackSettings = audioTrack.getSettings();
+
+        // console.log('videoTrackSettings', videoTrackSettings);
+
+        const videoTrackProcessor = new MediaStreamTrackProcessor({ track: videoTrack });
+        const frameStream = videoTrackProcessor.readable;
+
+        // const audioTrackProcessor = new MediaStreamTrackProcessor({ track: audioTrack });
+        // const audioStream = audioTrackProcessor.readable;
+
+        const frameReader = frameStream.getReader();
+
+        // const audioReader = audioStream.getReader();
+
+        // console.log('videoTrackSettings', videoTrackSettings);
+
+        // 转换长度前缀格式到 Annex B 格式的函数
+        const videoInit = {
+          output: (chunk) => {
+            const data = new Uint8Array(chunk.byteLength);
+            chunk.copyTo(data);
+            // ScreencastService.sendAudioData({ data: data.buffer, type: 'video' });
+          },
+          error: (e) => {
+            console.log(e.message);
+          },
+        };
+        const audioInit = {
+          output: (chunk) => {
+            // console.log('audio chunk', chunk);
+            const data = new Uint8Array(chunk.byteLength);
+            chunk.copyTo(data);
+            // ScreencastService.sendAudioData({ data: data.buffer, type: 'audio' });
+          },
+          error: (e) => {
+            console.log(e.message);
+          },
+        };
+        // win10 支持 动态设置QP electron版本需要升级到 最新版本
+        // win7 不支持 动态设置QP electron版本保持在 22.x
+        const vidoeConfig = {
+          codec: 'avc1.640028', // win10  avc1.640028 win7 avc1.42002A
+          avc: { format: 'annexb' },  // 0 0 0 1    0 0 0 5
+          width: videoTrackSettings.width,
+          height: videoTrackSettings.height,
+          framerate: 30,
+          bitrate: 4 * 1000 * 1000,
+          bitrateMode: 'variable',  // 
+        };
+
+        const videoEncoder = new VideoEncoder(videoInit);
+        const support = await VideoEncoder.isConfigSupported(vidoeConfig);
+        // console.assert(support);
+        videoEncoder.configure(vidoeConfig);
+
+        let frameCounter = 0;
+        const canvas = document.getElementById('canvas');
+        canvas.width = 1920;
+        canvas.height = 1080;
+        const ctx = canvas.getContext('2d');
+        frameReader.read().then(function processFrame({ done, value }) {
+          if (!value) {
+            return;
+          }
+          createImageBitmap(value).then((imageBitmap) => {
+            ctx?.clearRect(0, 0, 1920, 1080);
+            ctx.drawImage(imageBitmap, 0, 0);
+            // value.close(); // 释放内存
+            imageBitmap.close();
+          });
+          value.close(); 
+          // ctx?.clearRect(0, 0, 1920, 1080);
+          // ctx?.drawImage(value, 0, 0, value.displayWidth, value.displayHeight, 0, 0, 1920, 1080);
+        ;
+          frameReader.read().then(processFrame);
+        });
+      })
+
+  </script>
+</body>
+</html>

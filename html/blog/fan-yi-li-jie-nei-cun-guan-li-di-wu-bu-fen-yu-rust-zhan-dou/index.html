@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>【翻译】理解内存管理，第五部分：与 Rust 战斗 · hou 的博客</title>
+  <meta name="description" content="【翻译】理解内存管理，第五部分：与 Rust 战斗">
+  <meta name="author" content="hou">
+  <link rel="canonical" href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/">
+  <meta property="og:site_name" content="hou 的博客">
+  <meta property="og:title" content="【翻译】理解内存管理，第五部分：与 Rust 战斗">
+  <meta property="og:description" content="【翻译】理解内存管理，第五部分：与 Rust 战斗">
+  <meta property="og:url" content="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh">
+  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
+  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+<meta property="article:published_time" content="2025-08-26">
+<meta property="article:tag" content="学习">
+<meta property="article:tag" content="内存管理">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "【翻译】理解内存管理，第五部分：与 Rust 战斗",
+  "description": "【翻译】理解内存管理，第五部分：与 Rust 战斗",
+  "url": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/",
+  "mainEntityOfPage": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/",
+  "inLanguage": "zh",
+  "datePublished": "2025-08-26",
+  "dateModified": "2025-08-26",
+  "wordCount": 12392,
+  "keywords": ["学习","内存管理"]
+,
+  "image": "https://example.com/void-card.png",
+  "author": [{"@type": "Person", "name": "hou"}],
+  "citation": [
+    {"@type": "CreativeWork", "name": "[3]", "url": "https://educatedguesswork.org/posts/memory-management-5/#fn3"}
+    ,{"@type": "CreativeWork", "name": "[4]", "url": "https://educatedguesswork.org/posts/memory-management-5/#fn4"}
+    ,{"@type": "CreativeWork", "name": "[8]", "url": "https://educatedguesswork.org/posts/memory-management-5/#fn8"}
+    ,{"@type": "CreativeWork", "name": "[11]", "url": "https://educatedguesswork.org/posts/memory-management-5/#fn11"}
+    ,{"@type": "CreativeWork", "name": "[12]", "url": "https://educatedguesswork.org/posts/memory-management-5/#fn12"}
+    ,{"@type": "CreativeWork", "name": "[13]", "url": "https://educatedguesswork.org/posts/memory-management-5/#fn13"}
+    ,{"@type": "CreativeWork", "name": "[15]", "url": "https://educatedguesswork.org/posts/memory-management-5/#fn15"}
+  ],
+  "isPartOf": [
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+  ]
+}
+</script><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "【翻译】理解内存管理，第五部分：与 Rust 战斗", "item": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/"}
+  ]
+}
+</script>
+
+
+</head>
+<body>
+  <header>
+    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <nav aria-label="Main">
+      <a href="https://example.com/blog/">归档</a>
+      <a href="https://example.com/tags/">标签</a>
+      <a href="https://example.com/search/">搜索</a>
+      <a href="https://example.com/about/">关于</a>
+      <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
+    </nav>
+  </header>
+  <main>
+<article>
+  <h1>【翻译】理解内存管理，第五部分：与 Rust 战斗</h1>
+  <p class="lede">【翻译】理解内存管理，第五部分：与 Rust 战斗</p>
+  <time datetime="2025-08-26">2025.08.26</time>
+  <small>· 29 分钟</small>
+  <div class="tags">
+    <a href="https://example.com/tags/xue-xi/">#学习</a>
+    <a href="https://example.com/tags/nei-cun-guan-li/">#内存管理</a>
+  </div>
+  <div class="prose"><p>这是关于内存管理的系列文章的第五篇。你可能需要回过头去读第一部分，它涵盖了 C 语言，第二和第三部分涵盖了 C++，第四部分介绍了 Rust 的内存管理。在第四部分中，我们学习了 Rust 内存管理的基础，直到智能指针。在本篇中，我想探讨一些在 Rust 中进行严肃工作时需要进行的技巧。</p>
+<h1 id="yi-wai-de-cao-zuo"><strong>意外的操作</strong><a class="zola-anchor" href="#yi-wai-de-cao-zuo" aria-label="yi-wai-de-cao-zuo"></a></h1>
+<p>考虑以下简单的 Rust 代码：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> x</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> vec!</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>]</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    for</span><span> y</span><span style="color: light-dark(#D73A49, #F97583);"> in</span><span> x</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> y</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> x</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">len</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>这很简单：我们创建一个包含值 <strong><code>[1, 2]</code></strong> 的向量，然后遍历它并打印每个元素，最后打印出向量的长度。这就是人们每天编写的代码类型。让我们看看编译它时会发生什么。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Error[E0382]: borrow of moved value: `x`</span></span>
+<span class="giallo-l"><span>   --&gt; iter_into.rs:7:20</span></span>
+<span class="giallo-l"><span>    |</span></span>
+<span class="giallo-l"><span>2   |     let x = vec![1, 2];</span></span>
+<span class="giallo-l"><span>    |         - move occurs because `x` has type `Vec`, which does not implement the `Copy` trait</span></span>
+<span class="giallo-l"><span>3   |</span></span>
+<span class="giallo-l"><span>4   |     for y in x {</span></span>
+<span class="giallo-l"><span>    |              - `x` moved due to this implicit call to `.into_iter()`</span></span>
+<span class="giallo-l"><span>...</span></span>
+<span class="giallo-l"><span>7   |     println!(&quot;{}&quot;, x.len());</span></span>
+<span class="giallo-l"><span>    |                    ^ value borrowed here after move</span></span>
+<span class="giallo-l"><span>    |</span></span>
+<span class="giallo-l"><span>note: `into_iter` takes ownership of the receiver `self`, which moves `x`</span></span>
+<span class="giallo-l"><span>   --&gt; /Users/ekr/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/iter/traits/collect.rs:346:18</span></span>
+<span class="giallo-l"><span>    |</span></span>
+<span class="giallo-l"><span>346 |     fn into_iter(self) -&gt; Self::IntoIter;</span></span>
+<span class="giallo-l"><span>    |                  ^^^^</span></span>
+<span class="giallo-l"><span>help: consider iterating over a slice of the `Vec`&#39;s content to avoid moving into the `for` loop</span></span>
+<span class="giallo-l"><span>    |</span></span>
+<span class="giallo-l"><span>4   |     for y in &amp;x {</span></span>
+<span class="giallo-l"><span>    |              +</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>error: aborting due to 1 previous error</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>For more information about this error, try `rustc --explain E0382`.</span></span>
+<span class="giallo-l"><span>make: *** [iter_into.out] Error 1</span></span></code></pre>
+<p>没戏！不过错误信息还算有帮助：
+<code>note: `into_iter` takes ownership of the receiver `self`, which moves `x`</code></p>
+<p>从高层次来看，发生了以下情况。</p>
+<ul>
+<li><strong><code>for y in x</code></strong> 语法告诉 Rust 你想要一个迭代器</li>
+<li>为了生成这个迭代器，Rust 调用 <strong><code>x.into_iter()</code></strong> ，该函数由 IntoIterator 特性定义，结果是一个 <strong><code>i32</code></strong> 的迭代器。</li>
+<li>迭代器获取输入向量 <strong><code>x</code></strong> 的所有权。</li>
+</ul>
+<p>不过，本着本系列的宗旨，让我们再深入一层。如果你对 Rust 的细节并不真正关心，可以忽略本节其余部分，但这花了我一些时间才弄明白，所以把它放到互联网上。
+ust 中的 <strong><code>for y in x</code></strong> 表达式是创建迭代器的语法糖。 <strong><code>x</code></strong> 值必须实现 <strong><code>IntoIterator</code></strong> 特性，该特性包含方法 <strong><code>into_iter()</code></strong> ：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> trait</span><span style="color: light-dark(#6F42C1, #B392F0);"> IntoIterator</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    type</span><span style="color: light-dark(#6F42C1, #B392F0);"> Item</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    type</span><span style="color: light-dark(#6F42C1, #B392F0);"> IntoIter</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> Iterator</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Item</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> Self</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">Item</span><span>&gt;</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> Required method</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> into_iter</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#005CC5, #79B8FF);"> Self</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">IntoIter</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p><strong><code>.into_iter()</code></strong> 返回一个 <strong><code>Iterator</code></strong> 对象，该对象暴露一个 <strong><code>.next()</code></strong> 方法，该方法返回迭代器中的下一个值。你可以通过调用 <strong><code>.next()</code></strong> 来遍历迭代器，直到它返回 <strong><code>None</code></strong> （有关 Rust 中联合类型的背景信息，请参阅此处）。作为参考，以下是 Rust 参考文档中认为与 <strong><code>for ...</code></strong> 等效的代码：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> result</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> match</span><span style="color: light-dark(#6F42C1, #B392F0);"> IntoIterator</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">into_iter</span><span>(</span><span>iter_expr</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        mut</span><span> iter</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> &#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">label</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> loop</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">            let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> next</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">            match</span><span style="color: light-dark(#6F42C1, #B392F0);"> Iterator</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">next</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#D73A49, #F97583);">mut</span><span> iter</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">                Option</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">Some</span><span>(</span><span>val</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span> next</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> val</span><span>,</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">                Option</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">None</span><span style="color: light-dark(#D73A49, #F97583);"> =&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> break</span><span>,</span></span>
+<span class="giallo-l"><span>            }</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">            let</span><span style="color: light-dark(#005CC5, #79B8FF);"> PATTERN</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> next</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">            let</span><span> (</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> {</span><span style="color: light-dark(#6A737D, #6A737D);"> /*</span><span style="color: light-dark(#6A737D, #6A737D);"> loop body </span><span style="color: light-dark(#6A737D, #6A737D);">*/</span><span> }</span><span>;</span></span>
+<span class="giallo-l"><span>        }</span><span>,</span></span>
+<span class="giallo-l"><span>    }</span><span>;</span></span>
+<span class="giallo-l"><span>    result</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>如上代码所示，Rust 会隐式调用 <strong><code>IntoIterator::into_iter(x)</code></strong> ，也就是说它会调用 <strong><code>x</code></strong> 的 <strong><code>.into_iter()</code></strong> 方法（在这个例子中类型为 <strong><code>Vec&lt;i32&gt;</code></strong> ，即 <strong><code>x.into_iter()</code></strong> ）。当 <strong><code>x</code></strong> 实现了多个包含 <strong><code>into_iter()</code></strong> 方法的特征时，需要使用 <strong><code>IntoIterator::into_iter()</code></strong> 语法，因为我们需要告诉 Rust 编译器选择哪个方法（见下文）。
+这种语法糖完全是编译器内部的魔法，但从这里开始剩下的都是正常的（虽然有点晦涩）Rust。</p>
+<h1 id="han-shu-zhong-zai"><strong>函数重载</strong><a class="zola-anchor" href="#han-shu-zhong-zai" aria-label="han-shu-zhong-zai"></a></h1>
+<p>那么为什么这会导致移动，为什么用 <strong><code>&amp;x</code></strong> 替换 <strong><code>x</code></strong> 能解决它？如果你做过任何 Rust 编程，你知道你可以将任何类型的 <strong><code>self</code></strong> 参数（即移动的对象、引用或可变引用）作为 <strong><code>self.foo</code></strong> 调用一个方法，并且 Rust 会自动生成正确类型的参数，前提是你的对象在可变性方面是兼容的。</p>
+<h3 id="dai-ma">代码<a class="zola-anchor" href="#dai-ma" aria-label="dai-ma"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">struct</span><span style="color: light-dark(#6F42C1, #B392F0);"> X</span><span> {</span><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">impl</span><span style="color: light-dark(#6F42C1, #B392F0);"> X</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> ref_method</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">ref</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> mut_ref_method</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#D73A49, #F97583);">mut</span><span style="color: light-dark(#005CC5, #79B8FF);"> self</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">mut_ref</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> move_method</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">move</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> x</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> X</span><span> {</span><span>}</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> y</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> X</span><span> {</span><span>}</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> yref</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#D73A49, #F97583);">mut</span><span> y</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>    x</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">ref_method</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    x</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">mut_ref_method</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    x</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">move_method</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> x.move_method();     Does not compile</span></span>
+<span class="giallo-l"><span>    yref</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">ref_method</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    yref</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">mut_ref_method</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> yref.move_method();  Does not compile</span></span>
+<span class="giallo-l"><span>    (</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span>y</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">ref_method</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    (</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#D73A49, #F97583);">mut</span><span> y</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">mut_ref_method</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h3 id="shu-chu">输出<a class="zola-anchor" href="#shu-chu" aria-label="shu-chu"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>ref</span></span>
+<span class="giallo-l"><span>mut_ref</span></span>
+<span class="giallo-l"><span>move</span></span>
+<span class="giallo-l"><span>ref</span></span>
+<span class="giallo-l"><span>mut_ref</span></span>
+<span class="giallo-l"><span>ref</span></span>
+<span class="giallo-l"><span>mut_ref</span></span></code></pre>
+<p><strong><code>x</code></strong> 实际上是一个可变对象，但正如你所见，当我们调用 <strong><code>ref_method</code></strong> 时，它得到一个不可变引用，而 <strong><code>mut_ref_method</code></strong> 它得到一个不可变引用，所以编译器会处理这些。请注意，如果我们尝试调用 <strong><code>x.move_method()</code></strong> 两次，我们会得到一个关于已移动值的错误，正如我们所预期的那样（这就是为什么我最后调用这个方法）。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>error[E0382]: use of moved value: `x`</span></span>
+<span class="giallo-l"><span>  --&gt; receiver1.rs:23:5</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>18 |     let mut x = X {};</span></span>
+<span class="giallo-l"><span>   |         ----- move occurs because `x` has type `X`, which does not implement the `Copy` trait</span></span>
+<span class="giallo-l"><span>...</span></span>
+<span class="giallo-l"><span>22 |     x.move_method();</span></span>
+<span class="giallo-l"><span>   |       ------------- `x` moved due to this method call</span></span>
+<span class="giallo-l"><span>23 |     x.move_method()</span></span>
+<span class="giallo-l"><span>   |     ^ value used here after move</span></span>
+<span class="giallo-l"><span>   |</span></span></code></pre>
+<p>同样地，我可以创建一个名为 <strong><code>y</code></strong> 的新 <strong><code>X</code></strong> ，并创建一个指向它的引用 <strong><code>yref</code></strong> ，然后通过它调用大多数方法。请注意，你不能调用 <strong><code>move_method()</code></strong> ，因为你不能通过这种方式使用引用来移动东西：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>error[E0507]: cannot move out of `*yref` which is behind a mutable reference</span></span>
+<span class="giallo-l"><span>  --&gt; receiver1.rs:27:5</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>27 |     yref.move_method();</span></span>
+<span class="giallo-l"><span>   |     ^^^^ ------------- `*yref` moved due to this method call</span></span>
+<span class="giallo-l"><span>   |     |</span></span>
+<span class="giallo-l"><span>   |     move occurs because `*yref` has type `X`, which does not implement the `Copy` trait</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>note: `X::move_method` takes ownership of the receiver `self`, which moves `*yref`</span></span>
+<span class="giallo-l"><span>  --&gt; receiver1.rs:12:20</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>12 |     fn move_method(self) {</span></span>
+<span class="giallo-l"><span>   |                    ^^^^</span></span></code></pre>
+<p>我甚至可以不使用临时变量，直接说 <strong><code>(&amp;y).ref_method()</code></strong> 。</p>
+<p>那么，既然 <strong><code>x</code></strong> 和 <strong><code>&amp;x</code></strong> 在方法调用中（大部分）可以互换，为什么我们会有问题，以及为什么 <strong><code>&amp;x</code></strong> 能解决它。答案在于我们不是调用一个普通的方法，而是调用一个特征（trait）的实现（在这个例子中是 <strong><code>IntoIterator</code></strong> ）。因为特征（trait）是相互独立的，所以两个特征可以拥有相同的方法，就像这样：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">struct</span><span style="color: light-dark(#6F42C1, #B392F0);"> Hat</span><span> {</span></span>
+<span class="giallo-l"><span>    size_cm</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> f64</span><span>,</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">trait</span><span style="color: light-dark(#6F42C1, #B392F0);"> Metric</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> size</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">impl</span><span style="color: light-dark(#6F42C1, #B392F0);"> Metric</span><span style="color: light-dark(#D73A49, #F97583);"> for</span><span style="color: light-dark(#6F42C1, #B392F0);"> Hat</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> size</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Metric: </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> self</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>size_cm</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">trait</span><span style="color: light-dark(#6F42C1, #B392F0);"> Imperial</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> size</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">impl</span><span style="color: light-dark(#6F42C1, #B392F0);"> Imperial</span><span style="color: light-dark(#D73A49, #F97583);"> for</span><span style="color: light-dark(#6F42C1, #B392F0);"> Hat</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> size</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Imperial: </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> self</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>size_cm </span><span style="color: light-dark(#D73A49, #F97583);">/</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">5</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p><strong><code>Metric</code></strong> 和 <strong><code>Imperial</code></strong> 都有 <strong><code>size()</code></strong> 函数，所以如果我们创建一个 <strong><code>Hat</code></strong> 并调用 <strong><code>.size()</code></strong> ，会发生什么？答案是编译错误：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>error[E0034]: multiple applicable items in scope</span></span>
+<span class="giallo-l"><span>  --&gt; trait-overload.rs:28:7</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>28 |     h.size();</span></span>
+<span class="giallo-l"><span>   |       ^^^^ multiple `size` found</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>note: candidate #1 is defined in an impl of the trait `Imperial` for the type `Hat`</span></span>
+<span class="giallo-l"><span>  --&gt; trait-overload.rs:20:5</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>20 |     fn size(&amp;self) {</span></span>
+<span class="giallo-l"><span>   |     ^^^^^^^^^^^^^^</span></span>
+<span class="giallo-l"><span>note: candidate #2 is defined in an impl of the trait `Metric` for the type `Hat`</span></span>
+<span class="giallo-l"><span>  --&gt; trait-overload.rs:10:5</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>10 |     fn size(&amp;self) {</span></span>
+<span class="giallo-l"><span>   |     ^^^^^^^^^^^^^^</span></span></code></pre>
+<p>这里的情况是，编译器没有办法知道我们想要调用 <strong><code>size()</code></strong> 的哪个版本，因为有两个同样有效的版本。为了解决这个问题，我们需要消除歧义，而编译器友好地告诉我们如何做到这一点：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>help: disambiguate the method for candidate #1</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>28 |     Imperial::size(&amp;h);</span></span>
+<span class="giallo-l"><span>   |     ~~~~~~~~~~~~~~~~~~</span></span>
+<span class="giallo-l"><span>help: disambiguate the method for candidate #2</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>28 |     Metric::size(&amp;h);</span></span></code></pre>
+<p>仅通过遵循编译器的指示，你就可以用 Rust 做很多事情，如果我们这样做，事情就会按预期进行：</p>
+<h3 id="dai-ma-1">代码<a class="zola-anchor" href="#dai-ma-1" aria-label="dai-ma-1"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">struct</span><span style="color: light-dark(#6F42C1, #B392F0);"> Hat</span><span> {</span></span>
+<span class="giallo-l"><span>    size_cm</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> f64</span><span>,</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">trait</span><span style="color: light-dark(#6F42C1, #B392F0);"> Metric</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> size</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">impl</span><span style="color: light-dark(#6F42C1, #B392F0);"> Metric</span><span style="color: light-dark(#D73A49, #F97583);"> for</span><span style="color: light-dark(#6F42C1, #B392F0);"> Hat</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> size</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Metric: </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> self</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>size_cm</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">trait</span><span style="color: light-dark(#6F42C1, #B392F0);"> Imperial</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> size</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">impl</span><span style="color: light-dark(#6F42C1, #B392F0);"> Imperial</span><span style="color: light-dark(#D73A49, #F97583);"> for</span><span style="color: light-dark(#6F42C1, #B392F0);"> Hat</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> size</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Imperial: </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> self</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>size_cm </span><span style="color: light-dark(#D73A49, #F97583);">/</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">5</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> hat</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Hat</span><span> {</span><span> size_cm</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span> }</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    Metric</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">size</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span>hat</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    Imperial</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">size</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span>hat</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h3 id="shu-chu-1">输出<a class="zola-anchor" href="#shu-chu-1" aria-label="shu-chu-1"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Metric: 10</span></span>
+<span class="giallo-l"><span>Imperial: 4</span></span></code></pre>
+<p>如果你仔细看，你会发现我们不得不传递一个引用给 <strong><code>size()</code></strong> ，就像 <strong><code>Metric::size(&amp;hat)</code></strong> 那样；如果我们把这个改成 <strong><code>Metric::size(hat)</code></strong> ，你就会得到一个编译错误：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>  --&gt; trait-overload2.rs:28:18</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>28 |     Metric::size(hat);</span></span>
+<span class="giallo-l"><span>   |     ------------ ^^^ expected `&amp;_`, found `Hat`</span></span>
+<span class="giallo-l"><span>   |     |</span></span>
+<span class="giallo-l"><span>   |     arguments to this function are incorrect</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>   = note: expected reference `&amp;_`</span></span>
+<span class="giallo-l"><span>                 found struct `Hat`</span></span>
+<span class="giallo-l"><span>note: method defined here</span></span>
+<span class="giallo-l"><span>  --&gt; trait-overload2.rs:6:8</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>6  |     fn size(&amp;self);</span></span>
+<span class="giallo-l"><span>   |        ^^^^</span></span>
+<span class="giallo-l"><span>help: consider borrowing here</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>28 |     Metric::size(&amp;hat);</span></span>
+<span class="giallo-l"><span>   |                  +</span></span></code></pre>
+<p>这很有趣：当我们用 <strong><code>.size()</code></strong> 调用方法时，无论我们显式地提供引用还是对象，一切都能完美运行。但当我们以这种方式调用时，我们必须提供一个与 <strong><code>self</code></strong> 参数匹配的实参，无论是值、引用还是可变引用，因为我们无法获得与 <strong><code>.</code></strong> 相关的魔法行为。</p>
+<h1 id="intoiterator-de-shi-xian"><strong><code>IntoIterator</code></strong> <strong>的实现</strong><a class="zola-anchor" href="#intoiterator-de-shi-xian" aria-label="intoiterator-de-shi-xian"></a></h1>
+<p>我们现在能够理解这里发生了什么。当我们使用 <strong><code>IntoIterator::into_iter(x)</code></strong> 时，这告诉 Rust 期待一个接受值参数的 <strong><code>into_iter()</code></strong> 版本（即 <strong><code>Vec&lt;i32&gt;</code></strong> ），这意味着我们必须将 <strong><code>x</code></strong> 移动到函数中，因此我们不能再重用它。</p>
+<p>从这里理解为什么 <strong><code>for y in &amp;x</code></strong> 可以工作很简单： <strong><code>IntoIterator</code></strong> 也有 <strong><code>&amp;Vec&lt;i32&gt;</code></strong> 的版本，所以如果我们调用 <strong><code>IntoIterator::into_iter(&amp;x)</code></strong> ，就会调用那个版本（从 Rust 的角度来看，这时它们只是完全不同的类型）。因为那个版本只是借用 <strong><code>x</code></strong> ，所以没有双重移动，事情就能正常工作。</p>
+<h3 id="dai-ma-2">代码<a class="zola-anchor" href="#dai-ma-2" aria-label="dai-ma-2"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> x</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> vec!</span><span>[</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 2</span><span>]</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    for</span><span> y</span><span style="color: light-dark(#D73A49, #F97583);"> in</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>x</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> y</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> x</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">len</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h3 id="shu-chu-2">输出<a class="zola-anchor" href="#shu-chu-2" aria-label="shu-chu-2"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>1</span></span>
+<span class="giallo-l"><span>2</span></span>
+<span class="giallo-l"><span>2</span></span></code></pre>
+<p>你可能会问，为什么 Rust 不直接做 <strong><code>.into_iter()</code></strong> 呢？我在 Rust 文档中找不到解释，但我推测原因可能是有人可以实现对 <strong><code>for y in x</code></strong> 中的 <strong><code>x</code></strong> 实现另一个提供 <strong><code>.into_iter()</code></strong> 的特征，从而导致编译器错误，因为有两个候选实现。</p>
+<h1 id="fang-fa-diao-yong"><strong>方法调用</strong><a class="zola-anchor" href="#fang-fa-diao-yong" aria-label="fang-fa-diao-yong"></a></h1>
+<p>接下来我想探讨的是方法调用的影响。本节使用以下（过度）简化的相册模块模型来讲解相关问题：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span>#</span><span>[</span><span>derive</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">Debug</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> Clone</span><span>)</span><span>]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> struct</span><span style="color: light-dark(#6F42C1, #B392F0);"> Photo</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    pub</span><span> label</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> String</span><span>,</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    pub</span><span> content</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> Vec</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">u8</span><span>&gt;</span><span>,</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">impl</span><span style="color: light-dark(#6F42C1, #B392F0);"> Photo</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> new</span><span>(</span><span>label</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span>,</span><span> content</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> Vec</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">u8</span><span>&gt;</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> Photo</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        Photo</span><span> {</span></span>
+<span class="giallo-l"><span>            label</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> String</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">from</span><span>(</span><span>label</span><span>)</span><span>,</span></span>
+<span class="giallo-l"><span>            content</span><span>,</span></span>
+<span class="giallo-l"><span>        }</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> scale</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>,</span><span> _scale</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> f32</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> Photo</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">        //</span><span style="color: light-dark(#6A737D, #6A737D);"> In a real program this would adjust the</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">        //</span><span style="color: light-dark(#6A737D, #6A737D);"> size, but here it just makes a copy.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        Photo</span><span> {</span></span>
+<span class="giallo-l"><span>            label</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> self</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>label</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">clone</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> +</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">-copy</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span></span>
+<span class="giallo-l"><span>            content</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#005CC5, #79B8FF);"> self</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>content</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">clone</span><span>(</span><span>)</span><span>,</span></span>
+<span class="giallo-l"><span>        }</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> struct</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span> {</span></span>
+<span class="giallo-l"><span>    photos</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> Vec</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">Photo</span><span>&gt;</span><span>,</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">impl</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> Load photos from disk. Right now just a stub.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> init</span><span>(</span><span>_directory</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#005CC5, #79B8FF);"> Self</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span> {</span><span> photos</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> Vec</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">new</span><span>(</span><span>)</span><span> }</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        for</span><span> i</span><span style="color: light-dark(#D73A49, #F97583);"> in</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span style="color: light-dark(#D73A49, #F97583);">..</span><span style="color: light-dark(#005CC5, #79B8FF);">5</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">            //</span><span style="color: light-dark(#6A737D, #6A737D);"> This is where we would load the content.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">            let</span><span> content</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Vec</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">new</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>            album</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">                .</span><span>photos</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">                .</span><span style="color: light-dark(#6F42C1, #B392F0);">push</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">Photo</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">new</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">format!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Image </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">i</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>,</span><span> content</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>        }</span></span>
+<span class="giallo-l"><span>        album</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> add_photo</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#D73A49, #F97583);">mut</span><span style="color: light-dark(#005CC5, #79B8FF);"> self</span><span>,</span><span> photo</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> Photo</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> usize</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">        self</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>photos</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">push</span><span>(</span><span>photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">        self</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>photos</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">len</span><span>(</span><span>)</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> get_photo</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>,</span><span> index</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> usize</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">Photo</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        &amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>photos</span><span>[</span><span>index</span><span>]</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> list_photos</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> Vec</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">String</span><span>&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">        self</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>photos</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">            .</span><span style="color: light-dark(#6F42C1, #B392F0);">iter</span><span>(</span><span>)</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">            .</span><span style="color: light-dark(#6F42C1, #B392F0);">map</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">|</span><span>photo</span><span style="color: light-dark(#D73A49, #F97583);">|</span><span> photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>label</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">clone</span><span>(</span><span>)</span><span>)</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">            .</span><span style="color: light-dark(#6F42C1, #B392F0);">collect</span><span>(</span><span>)</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>如果你熟悉任何 C 类语言，即使不知道 Rust，这也应该很容易理解，但只是为了让你有个方向：</p>
+<ul>
+<li>一个 <strong><code>Photo</code></strong> 是一个包含标签和一些代表图像的字节的结构（ <strong><code>content</code></strong> ）（回想一下我说过这过于简化了）。</li>
+<li>一个 <strong><code>Album</code></strong> 是一组照片。</li>
+</ul>
+<p>显然，这些"照片"是空洞的，因为它们只是字节，但我们不会显示它们。此外，在一个真实程序中，相册构造函数（ <strong><code>init</code></strong> ）会从目录中加载照片，但在这个例子中它只是创建了 5 个空的 <strong><code>Photos</code></strong> ；这一切都是假的，但这里的重点只是要有一些框架来推动/展示相关的问题。
+现在，考虑这个简单的程序：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">init</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">directory</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">get_photo</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> smaller_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>smaller_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Photos </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">list_photos</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>显然，这会做以下事情：</p>
+<ul>
+<li>首先，我们创建相册（再次强调，这应该是从磁盘加载照片）。</li>
+<li>制作一张新照片，它是第一张照片的缩小版。</li>
+<li>将新照片添加到相册中。</li>
+<li>列出照片。</li>
+</ul>
+<p>这个程序编译和运行得很好，如下所示：
+<code>Photos ["Image 0", "Image 1", "Image 2", "Image 3", "Image 4", "Image 0-copy"]</code></p>
+<p>到目前为止还不错。现在，让我们做一个简单的修改，同时添加一张更大的照片。没问题，我们只需进行一些复制粘贴，不管 DRY 原则：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">init</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">directory</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">get_photo</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> smaller_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>smaller_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> bigger_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">10</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>bigger_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Photos </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">list_photos</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>可惜，这完全不行。相反，我们得到以下错误。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>error[E0502]: cannot borrow `album` as mutable because it is also borrowed as immutable</span></span>
+<span class="giallo-l"><span> --&gt; examples/ex2.rs:7:5</span></span>
+<span class="giallo-l"><span>  |</span></span>
+<span class="giallo-l"><span>5 |     let first_photo = album.get_photo(0);</span></span>
+<span class="giallo-l"><span>  |                       ----- immutable borrow occurs here</span></span>
+<span class="giallo-l"><span>6 |     let smaller_photo = first_photo.scale(0.1);</span></span>
+<span class="giallo-l"><span>7 |     album.add_photo(smaller_photo);</span></span>
+<span class="giallo-l"><span>  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here</span></span>
+<span class="giallo-l"><span>8 |     let bigger_photo = first_photo.scale(10.0);</span></span>
+<span class="giallo-l"><span>  |                        ----------- immutable borrow later used here</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>For more information about this error, try `rustc --explain E0502`.</span></span>
+<span class="giallo-l"><span>error: could not compile `photos` (example &quot;ex2&quot;) due to 1 previous error</span></span></code></pre>
+<p>这里的错误信息相当不错，但值得探讨一下发生了什么：</p>
+<ol>
+<li>当我们调用 <strong><code>album.get_photo()</code></strong> 时，返回值是对 <strong><code>album</code></strong> 中单个照片的引用。为了实现这一点，Rust 会获取 <strong><code>album</code></strong> 的不变引用，即使它实际上只是返回对其中一张照片的引用。</li>
+<li>当我们现在调用 <strong><code>album.add_photo()</code></strong> 时，我们需要对 <strong><code>album</code></strong> 取一个可变引用，以便将其作为 <strong><code>&amp;mut self</code></strong> 参数传递给 <strong><code>album.add_photo()</code></strong> 。然而，因为我们已经有一个对 <strong><code>album</code></strong> 的不变引用，这是重复借用，编译器会生成一个错误。</li>
+</ol>
+<p>但是，你说，我在第一个程序中确实正在这样做。让我们并排看看：</p>
+<h3 id="zheng-chang">正常<a class="zola-anchor" href="#zheng-chang" aria-label="zheng-chang"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">init</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">directory</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">get_photo</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> smaller_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>smaller_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Photos </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">list_photos</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h3 id="sun-pi">损坏<a class="zola-anchor" href="#sun-pi" aria-label="sun-pi"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">init</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">directory</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">get_photo</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> smaller_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>smaller_photo</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> &lt;--- Double borrow here.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> bigger_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">10</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>bigger_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Photos </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">list_photos</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>果然，出问题的行是原始代码中的 <strong><code>add_photo()</code></strong> 第一次调用，而不是我们后来添加的新代码中的。后来添加的代码怎么会破坏先前的代码呢？</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/asset-03.png" alt="image.png" /></p>
+<p>这里的答案是——令人惊讶的是——借用检查器。发生的情况是，在原始代码中，我们最后一次使用 <strong><code>first_photo</code></strong> 是在调用 <strong><code>.scale()</code></strong> 时，所以尽管它在调用 <strong><code>.add_photo()</code></strong> 时仍然在作用域内，借用检查器知道我们不会使用它，因此决定在更早的时间点它并不是真正活跃的，因此我们没有重复借用。在新代码中导致问题的原因是我们在第二次调用 <strong><code>scale()</code></strong> 时使用了 <strong><code>first_photo</code></strong> ，这意味着它必须在调用 <strong><code>add_photo()</code></strong> 时仍然活跃，从而导致了重复借用的错误。
+好的，我们已经知道问题所在。如何解决它呢？有几种选择。</p>
+<h1 id="diu-qi-bing-zhong-xin-jie-yong"><strong>丢弃并重新借用</strong><a class="zola-anchor" href="#diu-qi-bing-zhong-xin-jie-yong" aria-label="diu-qi-bing-zhong-xin-jie-yong"></a></h1>
+<p>最简单的方法是通过丢弃 <strong><code>first_photo</code></strong> 并在调用 <strong><code>.add_photo()</code></strong> 后重新获取 <strong><code>first_photo</code></strong> 来使 <strong><code>first_photo</code></strong> 失效，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">init</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">directory</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">get_photo</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> Acquire `first_photo` the first time</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> smaller_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>smaller_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">get_photo</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> Re-acquire `first_photo`</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> bigger_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">10</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>bigger_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Photos </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">list_photos</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>我在这里做了符合 Rust 习惯的做法，重用了名称 <strong><code>first_photo</code></strong> ，从而遮蔽了原始变量，你可能认为这很重要，但实际上这并非必要，因为 Rust 编译器可以推断出变量何时被使用，就像我们之前看到的那样。如果你将新变量命名为 <strong><code>first_photo2</code></strong> ，效果也是一样的。</p>
+<p>在这种情况下重新获取 <strong><code>first_photo</code></strong> 是一个合理的方案，因为找到照片只是查找 <strong><code>album</code></strong> 中 <strong><code>.photos</code></strong> 向量的第一个值的问题，而向量查找是快速的。然而，想象一下，如果我们不得不执行一些涉及检查相册中所有照片的昂贵操作。想象有一个 API 请求最可爱的猫的照片。显然，我们不想再次进行这种计算！</p>
+<h1 id="cun-chu-yi-ge-ju-bing"><strong>存储一个句柄</strong><a class="zola-anchor" href="#cun-chu-yi-ge-ju-bing" aria-label="cun-chu-yi-ge-ju-bing"></a></h1>
+<p>如果我们使用某个昂贵的 API 来查找照片，那么我们需要找到某种方法来避免为每个我们想要转换的照片支付该成本。处理这种情况的一种方法是指定该 API 返回照片的句柄而不是照片本身。在这里最明显的事情是让句柄只是数组中的索引，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> get_cutest_cat</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> usize</span><span>;</span></span></code></pre>
+<p>然后你可以存储索引并像前面的例子那样反复调用 <strong><code>get_photo()</code></strong> ，从而摊销昂贵的操作并重复便宜的操作。
+只要 <strong><code>add_photo()</code></strong> 不使句柄失效，这就会正常工作。在这个例子中，它不会失效，因为我们把照片添加到向量的末尾，但如果我们在前面插入它们，那么照片就会上移一位，使句柄失效。请注意，这不是编译器能捕获的问题；它只是因为第二次遍历时我们尝试调整我们原本打算调整的照片的大小，从而导致了正确性问题。删除照片也会遇到类似的问题。请注意，无论你多么糟糕地操作，这都不会导致内存错误，因为 Rust 不会允许你索引数组之外的元素；它只是一个正确性问题，但这并不意味着它不严重。</p>
+<h1 id="zhi-zuo-fu-ben"><strong>制作副本</strong><a class="zola-anchor" href="#zhi-zuo-fu-ben" aria-label="zhi-zuo-fu-ben"></a></h1>
+<p>或者，我们可以复制照片。幸运的是， <a rel="external" href="https://educatedguesswork.org/posts/memory-management-5/#fn3">[3]</a><a class="cite" href="#ref-1" aria-label="源码 1">[1]</a> <strong><code>Photo</code></strong> 实现了 <strong><code>Clone</code></strong> ，所以这很简单：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">init</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">directory</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">get_photo</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">clone</span><span>(</span><span>)</span><span>;</span><span style="color: light-dark(#6A737D, #6A737D);"> //</span><span style="color: light-dark(#6A737D, #6A737D);"> Code changed here.</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> smaller_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>smaller_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> bigger_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">10</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>bigger_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Photos </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">list_photos</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>这里明显的问题是 <strong><code>.clone()</code></strong> 实际上相当昂贵：我们需要分配足够的空间来创建图像的新副本，然后将图像数据复制过去。为了解决一个简单的问题，这需要做很多工作。更糟糕的是，这种解决方案并不总是可用，因为我们可能正在处理一个没有实现 <strong><code>Clone</code></strong> 或在原则上不可克隆的类型，例如因为它持有某些外部资源，比如文件。尽管如此，这是一种常见的方法。</p>
+<h1 id="zhong-gou-dai-ma"><strong>重构代码</strong><a class="zola-anchor" href="#zhong-gou-dai-ma" aria-label="zhong-gou-dai-ma"></a></h1>
+<p>我们最后的解决方案是稍微重构一下代码，使得 <strong><code>first_photo</code></strong> 的生命周期不与 <strong><code>.add_photo()</code></strong> 的调用重叠。在这种情况下，这只是一个相对简单的问题，即计算 <strong><code>smaller_photo</code></strong> 和 <strong><code>bigger_photo</code></strong> 然后将它们相加，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">init</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">directory</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">get_photo</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> smaller_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> bigger_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">10</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>smaller_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>bigger_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Photos </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">list_photos</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>在特定情况下，这可能是最符合 Rust 习惯的做法，因为它没有前面选项的负面性能影响，并且不需要像最后两个选项那样可能需要修改 API（例如将 <strong><code>Photo</code></strong> 转换为 <strong><code>Clone</code></strong> 或添加一个句柄 API）。然而，这也对代码的逻辑造成了更大的破坏。假设你想使用循环来生成不同大小的图像，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">init</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">directory</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">get_photo</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> sizes</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> [</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">5</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>]</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    for</span><span> size</span><span style="color: light-dark(#D73A49, #F97583);"> in</span><span> sizes</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        let</span><span> new_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span>size</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>        album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>new_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Photos </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">list_photos</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>现在我们必须聚合所有修改后的原始照片版本，然后一次性将它们全部添加，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">init</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">directory</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">get_photo</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> sizes</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> [</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 0</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">5</span><span>,</span><span style="color: light-dark(#005CC5, #79B8FF);"> 1</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>]</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> new_photos</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Vec</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">new</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    for</span><span> size</span><span style="color: light-dark(#D73A49, #F97583);"> in</span><span> sizes</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        let</span><span> new_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span>size</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>        new_photos</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">push</span><span>(</span><span>new_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    for</span><span> photo</span><span style="color: light-dark(#D73A49, #F97583);"> in</span><span> new_photos</span><span> {</span></span>
+<span class="giallo-l"><span>        album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Photos </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">list_photos</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>在某种程度上，这仅仅是令人烦恼，因为我们不得不重构代码。但由于我们必须将转换后的照片存储在内存中，我们可能会显著增加程序的内存占用。在这里不是这种情况，因为 <strong><code>add_photo()</code></strong> 只是将照片从临时向量移动到 <strong><code>album</code></strong> 中的向量， <a rel="external" href="https://educatedguesswork.org/posts/memory-management-5/#fn4">[4]</a><a class="cite" href="#ref-2" aria-label="源码 2">[2]</a> ，但如果 <strong><code>Album</code></strong> 将照片存储在磁盘上，我们在第一个循环中可能会耗尽内存，而如果我们立即存储照片，就不会发生这种情况。在这种情况下，你必须使用其他方法之一。</p>
+<h1 id="fei-ci-fa-sheng-ming-zhou-qi"><strong>非词法生命周期</strong> <a class="zola-anchor" href="#fei-ci-fa-sheng-ming-zhou-qi" aria-label="fei-ci-fa-sheng-ming-zhou-qi"></a></h1>
+<p>我之前说过，Rust 可以推断出 <strong><code>first_photo</code></strong> 不再使用，因此在借用规则的目的上它不被视为引用。这以前并不成立。在 Rust 的旧版本中，变量的存在足以保持引用活跃，无论它是否随后被使用。所以，例如，如果我们回到原始代码，我们会遇到双重借用问题，因为 <strong><code>first_photo</code></strong> 在函数结束时仍然在作用域内。相反，你必须做类似这样的事情：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">init</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">directory</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      let</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">get_photo</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">      let</span><span> smaller_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span><span style="color: light-dark(#6A737D, #6A737D);">  //</span><span style="color: light-dark(#6A737D, #6A737D);"> first_photo dropped here</span></span>
+<span class="giallo-l"><span>    album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">add_photo</span><span>(</span><span>smaller_photo</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Photos </span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">list_photos</span><span>(</span><span>)</span><span>)</span><span>;</span></span></code></pre>
+<p>将 <strong><code>first_photo</code></strong> 放在这种带大括号的块中会导致它被显式地丢弃，这样当 <strong><code>add_photo</code></strong> 需要借用 <strong><code>&amp;mut self</code></strong> 时就不会出现重复借用的情况。这显然很麻烦，最终 Rust 增加了一个名为非词法生命周期的特性，使编译器能更智能地判断引用何时真正存活。
+需要注意的是，原始代码始终是安全的，只是编译器没有意识到这一点。Rust 的借用检查器是保守的，它只会接受能证明是安全的代码，但也会拒绝实际上安全但借用检查器无法证明安全的代码。这为语言的改进留下了空间，随着借用检查器变得更智能，之前会被视为错误的那些结构——但实际上是安全的——将变得允许。</p>
+<h1 id="wei-shen-me-e-wei-shen-me"><strong>为什么，哦为什么？</strong><a class="zola-anchor" href="#wei-shen-me-e-wei-shen-me" aria-label="wei-shen-me-e-wei-shen-me"></a></h1>
+<p>此时，你可能会问为什么 Rust 要这样折磨你？为什么我不能像在老式的 C++中那样做我想做的事？乍一看，原始的双重借用代码似乎是安全的。毕竟，我们并没有同时使用 <strong><code>first_photo</code></strong> 和 <strong><code>album.add_photo()</code></strong> ，它只是静静地在那里等待我们再次使用它。</p>
+<p>但实际上这里发生的问题与之前的帖子中看到的是同一个问题： <strong><code>first_photo</code></strong> 是一个引用（指针），指向数组中的一个元素，如下所示：</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/asset-01.png" alt="image.png" /></p>
+<p>如果我们添加一张新照片，这会导致分配给数组或向量的内存重新调整大小（即使我们只是在末尾添加一个元素，也可能发生这种情况），那么突然 <strong><code>first_photo</code></strong> 就指向了未分配的内存区域，如下所示。</p>
+<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/asset-02.png" alt="image.png" /></p>
+<p>如果 Rust 要保证安全，它不能允许这种情况发生，因此代码将无法编译。</p>
+<p>重要的是要认识到，这种情况与句柄的逻辑情况相同：我们有一个引用（在一般意义上，而不是 Rust 的技术意义上），现在这个引用已经无效了。不同之处在于，句柄（在这个例子中是一个整数）是向量中的一个偏移量，而不是内存中某个随机区域的地址。这意味着只能发生两种情况中的一种：</p>
+<ol>
+<li>句柄比数组的大小要小，所以在相关位置有一个元素，只是不是预期的那个。这导致程序默默地出现故障。</li>
+<li>句柄大于或等于数组的大小，这种情况下你会立即得到一个运行时错误。</li>
+</ol>
+<p>在两种情况下，你都不会出现内存错误。这很好地说明了 Rust 所谓的"安全"的含义，即它阻止你出现内存错误，但不会阻止逻辑错误（尽管它确实能防止一些错误，如下文所示）。在 Rust 中仍然很容易写出 bug；只是它们不会导致内存损坏。</p>
+<h1 id="sheng-ming-zhou-qi"><strong>生命周期</strong><a class="zola-anchor" href="#sheng-ming-zhou-qi" aria-label="sheng-ming-zhou-qi"></a></h1>
+<p>在上一节中我只是含糊地提到了一个棘手的问题。让我们再看看 <strong><code>Album::get_photo()</code></strong> :</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> get_photo</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>,</span><span> index</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> usize</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">Photo</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        &amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span>photos</span><span>[</span><span>index</span><span>]</span></span>
+<span class="giallo-l"><span>    }</span></span></code></pre>
+<p>在这段代码中，我获取了 <strong><code>&amp;self.photos[index]</code></strong> 的引用并返回它，但是什么让它变得安全呢？假设在我还持有返回值时 <strong><code>album</code></strong> 被删除了，我不会得到一个悬垂引用吗？让我们试试看。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">photos</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#D73A49, #F97583);">*</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> first_photo</span><span>;</span></span>
+<span class="giallo-l"><span>    {</span></span>
+<span class="giallo-l"><span>        #</span><span>[</span><span>allow</span><span>(</span><span>unused_mut</span><span>)</span><span>]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Album</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">init</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">directory</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>        first_photo</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> album</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">get_photo</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> _</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> first_photo</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">scale</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">0</span><span style="color: light-dark(#005CC5, #79B8FF);">.</span><span style="color: light-dark(#005CC5, #79B8FF);">1</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>令人放心的是，这不会编译，并产生以下错误：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>error[E0597]: `album` does not live long enough</span></span>
+<span class="giallo-l"><span>  --&gt; examples/ex4.rs:8:23</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>7  |         let mut album = Album::init(&amp;&quot;directory&quot;);</span></span>
+<span class="giallo-l"><span>   |             --------- binding `album` declared here</span></span>
+<span class="giallo-l"><span>8  |         first_photo = album.get_photo(0);</span></span>
+<span class="giallo-l"><span>   |                       ^^^^^ borrowed value does not live long enough</span></span>
+<span class="giallo-l"><span>9  |     }</span></span>
+<span class="giallo-l"><span>   |     - `album` dropped here while still borrowed</span></span>
+<span class="giallo-l"><span>10 |     let _ = first_photo.scale(0.1);</span></span>
+<span class="giallo-l"><span>   |             ----------- borrow later used here</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>For more information about this error, try `rustc --explain E0597`.</span></span>
+<span class="giallo-l"><span>error: could not compile `photos` (example &quot;ex4&quot;) due to 1 previous error</span></span></code></pre>
+<p>躲过一劫。在我们因为 Rust 救了我们自己而松了一口气之后，我们可能会开始思考这里到底发生了什么：Rust 是如何知道 <strong><code>first_photo</code></strong> 是 <strong><code>album</code></strong> 的借用？这些信息只有通过查看 <strong><code>get_photo()</code></strong> 的实现才能获得，还记得我之前说的关于局部推理的事情吗？
+理解这里发生的事情需要理解 Rust 所说的"生命周期"。让我们从 Rust 强制执行的基本规则开始。
+<em>如果</em> <em><strong><code>B</code></strong></em> <em>是指向对象</em> <em><strong><code>A</code></strong></em> <em>的引用，那么</em> <em><strong><code>B</code></strong></em> <em>不能比对象</em> <em><strong><code>A</code></strong></em> <em>存活更久。</em></p>
+<p>显然，这里出问题的是 <strong><code>album</code></strong> 在包含它的代码块结束时超出了作用域，此时 <strong><code>first_photo</code></strong> 中对 <strong><code>album</code></strong> 的引用无效。也就是说，它比 <strong><code>album</code></strong> 存活得更久。
+变量的生命周期是指它从被首次创建到最后一次被使用之间的时间。因此，上述规则还可以这样表述：
+<em>如果</em> <em><strong><code>B</code></strong></em> <em>是指向对象</em> <em><strong><code>A</code></strong></em> <em>的引用，那么</em> <em><strong><code>B</code></strong></em> <em>的生命周期必须包含在</em> <em><strong><code>A</code></strong></em> <em>的生命周期内（尽管它们可以是相同的）。</em></p>
+<p>为了更清楚地展示问题，我在代码中标注了相关的生命周期。下面的标注代码显示了我们工作代码中 <strong><code>album</code></strong> 和 <strong><code>first_photo</code></strong> 的生命周期。如您所见， <strong><code>first_photo</code></strong> 在块结束之前最后一次使用，此时 <strong><code>album</code></strong> 超出作用域（因此其生命周期结束）。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>use photos::photos::*;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>pub fn main() {</span></span>
+<span class="giallo-l"><span>    let mut album = Album::init(&amp;&quot;directory&quot;); &lt;---------------+</span></span>
+<span class="giallo-l"><span>    let first_photo = album.get_photo(0);      &lt;-\ Lifetime of | Lifetime of</span></span>
+<span class="giallo-l"><span>    let smaller_photo = first_photo.scale(0.1);&lt;-/ first_photo | album</span></span>
+<span class="giallo-l"><span>    album.add_photo(smaller_photo);                            |</span></span>
+<span class="giallo-l"><span>    println!(&quot;Photos {:?}&quot;, album.list_photos());              |</span></span>
+<span class="giallo-l"><span>}                                              &lt;---------------+</span></span></code></pre>
+<p>现在比较有注释的破损代码：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>use photos::photos::*;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>pub fn main() {</span></span>
+<span class="giallo-l"><span>    let first_photo;</span></span>
+<span class="giallo-l"><span>    {</span></span>
+<span class="giallo-l"><span>        #[allow(unused_mut)]</span></span>
+<span class="giallo-l"><span>        let mut album = Album::init(&amp;&quot;directory&quot;); &lt;-+ Lifetime</span></span>
+<span class="giallo-l"><span>        first_photo = album.get_photo(0);            | of album  &lt;-+</span></span>
+<span class="giallo-l"><span>    }                                              &lt;-+             | Lifetime of</span></span>
+<span class="giallo-l"><span>    let _ = first_photo.scale(0.1);                &lt;---------------+ first_photo</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>如之前所述， <strong><code>album</code></strong> 的生命周期在包含它的代码块结束时结束，但在这种情况下，在这一点之后使用了 <strong><code>first_photo</code></strong> ，因此它的生命周期超出了 <strong><code>album</code></strong> 的结束，正如之前所提到的，这是不允许的。请注意， <strong><code>first_photo</code></strong> 在它第一次被分配指向 <strong><code>album</code></strong> 之前就已经存在了，但它并不是指向 <strong><code>album</code></strong> 的引用。实际上，在这种情况下它没有被分配给任何东西，所以在分配之前使用它是禁止的。</p>
+<p>这带我们回到我之前提出的问题：Rust 如何知道 <strong><code>first_photo</code></strong> 是对 <strong><code>album</code></strong> 的借用而不是对其他东西的借用？如果我确实想借用其他东西又该怎么办？</p>
+<h1 id="xiang-bian-yi-qi-yi-yang-si-kao"><strong>像编译器一样思考</strong> <a class="zola-anchor" href="#xiang-bian-yi-qi-yi-yang-si-kao" aria-label="xiang-bian-yi-qi-yi-yang-si-kao"></a></h1>
+<p>尽管 Rust 中的每个变量都有生命周期，到目前为止我们一直设法避免处理这个问题，因为编译器通常可以推断这些生命周期并适当处理。然而，在某些情况下并非如此。</p>
+<p>让我们从一个简单的例子开始理解：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> return_first</span><span>(</span><span>first</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span>,</span><span> second</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span> {</span></span>
+<span class="giallo-l"><span>    first</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> return_first</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">first</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">second</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>这是一段相当明显的代码：我们将两个字符串引用传递给 <strong><code>return_first()</code></strong> ，它返回第一个。但当我们尝试编译它时，会得到一个错误：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>error[E0106]: missing lifetime specifier</span></span>
+<span class="giallo-l"><span> --&gt; examples/ex5.rs:1:47</span></span>
+<span class="giallo-l"><span>  |</span></span>
+<span class="giallo-l"><span>1 | fn return_first(first: &amp;str, second: &amp;str) -&gt; &amp;str {</span></span>
+<span class="giallo-l"><span>  |                        ----          ----     ^ expected named lifetime parameter</span></span>
+<span class="giallo-l"><span>  |</span></span>
+<span class="giallo-l"><span>  = help: this function&#39;s return type contains a borrowed value, but the signature does not say whether it is borrowed from `first` or `second`</span></span>
+<span class="giallo-l"><span>help: consider introducing a named lifetime parameter</span></span>
+<span class="giallo-l"><span>  |</span></span>
+<span class="giallo-l"><span>1 | fn return_first&lt;&#39;a&gt;(first: &amp;&#39;a str, second: &amp;&#39;a str) -&gt; &amp;&#39;a str {</span></span>
+<span class="giallo-l"><span>  |                ++++         ++               ++          ++</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>For more information about this error, try `rustc --explain E0106`.</span></span>
+<span class="giallo-l"><span>error: could not compile `photos` (example &quot;ex5&quot;) due to 1 previous error</span></span></code></pre>
+<p>Rust 的错误信息通常比这更清晰，但问题在于编译器无法验证这里的生命周期是否遵循规则。具体来说， <strong><code>return_first()</code></strong> 的返回值是指向某个东西的引用，但编译器不知道它应该有效多长时间。当我们尝试使用 <strong><code>println!()</code></strong> 时，这会引发问题，因为 Rust 不知道在这种情况下是否安全使用。我们能够检查函数并意识到它是安全的，但由于编译器想要使用局部推理，它无法做到这一点。</p>
+<p>我所说的局部推理是指从编译器的角度来看，在检查 <strong><code>main()</code></strong> 时，程序此时看起来是这样的：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> return_first</span><span>(</span><span>first</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span>,</span><span> second</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> STUFF WE WON&#39;T LOOK AT.</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> return_first</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">first</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">second</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>在检查 <strong><code>main()</code></strong> 是否遵循生命周期规则时，编译器希望仅使用从函数签名中获取的信息，而不会查看实现。相反，在检查 <strong><code>return_first()</code></strong> 时，它不会查看 <strong><code>main()</code></strong> 。如果你是 C 或 C++程序员，这个概念应该很熟悉，因为 C 和 C++程序有头文件（ <strong><code>.h</code></strong> ），这些文件通常包含函数和方法签名，而实现（主体）则存在于 <strong><code>.c</code></strong> 或 <strong><code>.cc</code></strong> （或 <strong><code>.cpp</code></strong> 或 <strong><code>.c++</code></strong> ）文件中。这使得编译器能够编译一个文件（技术术语：“翻译单元”），而无需了解另一个文件的工作方式，只需知道它提供的接口。Rust 没有像 C 和 C++那样的头/体分离，但如果你在操作“特征对象”（C++虚函数的 Rust 等效物），你仍然可能遇到相同的情况，因为你只知道特征定义。</p>
+<p>为了让这段代码能够编译，我们需要通过告诉编译器返回值的预期生命周期来帮助编译器。我们通过给变量添加生命周期注解来实现这一点，注解形式为 <strong><code>'a</code></strong> 。具体来说，这里需要表达的是返回值不应比第一个参数的生命周期长，因此只要第一个参数仍然存活，使用返回值就是安全的。这种表示法看起来像这样：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> return_first</span><span>&lt;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span>&gt;</span><span>(</span><span>a</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">first</span><span style="color: light-dark(#6F42C1, #B392F0);"> str</span><span>,</span><span> second</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span style="color: light-dark(#6F42C1, #B392F0);"> str</span></span></code></pre>
+<p>注意这里的表示法看起来有点像 C++模板（以及我们未深入探讨的 Rust 泛型），因为这是一种泛型。你可以这样理解这一行：</p>
+<blockquote>
+<p>存在一个生命周期 <strong><code>'a</code></strong> ，使得返回值在 <strong><code>'a</code></strong> 期间有效（且之后不能安全使用），并且 <strong><code>first</code></strong> 所指向的内容至少存活到 <strong><code>'a</code></strong> 。</p>
+</blockquote>
+<p>看待这些生命周期注解的方式是它们定义了该函数的契约。为了强制执行这个契约，编译器会做两件事：</p>
+<ul>
+<li>分析调用函数的代码，以验证它是否在传递给第一个参数的生命周期之外使用返回值。如上所述，它可以在不看函数体的情况下做到这一点。</li>
+<li>分析函数体，以验证返回值确实是从第一个参数派生出来的，这样只要第一个参数有效，返回值就是安全的。</li>
+</ul>
+<p>我们已经看到了第一个检查的运行情况，但让我们看看第二个检查。考虑如果我们把返回值改为从第二个参数派生出来会发生什么：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> return_first</span><span>(</span><span>first</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span>,</span><span> second</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span> {</span></span>
+<span class="giallo-l"><span>    second</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">    //</span><span style="color: light-dark(#6A737D, #6A737D);"> println!(&quot;{:?}&quot;, return_first(&amp;&quot;first&quot;, &amp;&quot;second&quot;));</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>我已经注释掉了对 <strong><code>return_first()</code></strong> 的调用，所以我们甚至没有使用返回值，但我们仍然得到一个错误，因为函数体没有履行合约：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>error[E0106]: missing lifetime specifier</span></span>
+<span class="giallo-l"><span> --&gt; examples/ex6.rs:1:47</span></span>
+<span class="giallo-l"><span>  |</span></span>
+<span class="giallo-l"><span>1 | fn return_first(first: &amp;str, second: &amp;str) -&gt; &amp;str {</span></span>
+<span class="giallo-l"><span>  |                        ----          ----     ^ expected named lifetime parameter</span></span>
+<span class="giallo-l"><span>  |</span></span>
+<span class="giallo-l"><span>  = help: this function&#39;s return type contains a borrowed value, but the signature does not say whether it is borrowed from `first` or `second`</span></span>
+<span class="giallo-l"><span>help: consider introducing a named lifetime parameter</span></span>
+<span class="giallo-l"><span>  |</span></span>
+<span class="giallo-l"><span>1 | fn return_first&lt;&#39;a&gt;(first: &amp;&#39;a str, second: &amp;&#39;a str) -&gt; &amp;&#39;a str {</span></span>
+<span class="giallo-l"><span>  |                ++++         ++               ++          ++</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>For more information about this error, try `rustc --explain E0106`.</span></span>
+<span class="giallo-l"><span>error: could not compile `photos` (example &quot;ex6&quot;) due to 1 previous error</span></span></code></pre>
+<p>如这里所示，通过给编译器错误的生命周期，不可能生成不安全的代码：如果我们搞砸了，编译器会报错。从这个意义上说，生命周期只是给编译器的提示，一个足够聪明的编译器可以没有它们。</p>
+<h1 id="sheng-ming-zhou-qi-sheng-lue-gui-ze"><strong>生命周期省略规则</strong> <a class="zola-anchor" href="#sheng-ming-zhou-qi-sheng-lue-gui-ze" aria-label="sheng-ming-zhou-qi-sheng-lue-gui-ze"></a></h1>
+<p>事实上，正是因为生命周期是一种提示，我们最初的图片处理代码没有生命周期注解也能工作。要看到这一点，考虑以下这个程序的简单修改，其中我们只传递了一个参数：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>fn return_first(first: &amp;str) -&gt; &amp;str {</span></span>
+<span class="giallo-l"><span>    first</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>fn main() {</span></span>
+<span class="giallo-l"><span>    println!(&quot;{:?}&quot;, return_first(&amp;&quot;first&quot;));</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>编译器会很好地处理这个，因为它包含了一套默认规则（"生命周期省略规则"），这些规则处理常见情况。适用于这个案例的规则是：</p>
+<blockquote>
+<p>第二条规则是，如果只有一个输入生命周期参数，那么这个生命周期会被分配给所有输出生命周期参数：fn foo&lt;'a&gt;(x: &amp;'a i32) -&gt; &amp;'a i32。</p>
+</blockquote>
+<p>换句话说，Rust 在暗中改变了函数签名：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> return_first</span><span>&lt;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span>&gt;</span><span>(</span><span>first</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span style="color: light-dark(#6F42C1, #B392F0);"> str</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span style="color: light-dark(#6F42C1, #B392F0);"> str</span></span></code></pre>
+<p>这是合理的，因为绝大多数——但不是所有——具有这种签名的有效代码都会返回一个指向由其中一个参数派生对象的引用。然而，再次强调，这只是默认行为：如果我们把 <strong><code>return_first()</code></strong> 改为返回一个不指向 <strong><code>first</code></strong> 派生对象的引用，那么编译器会报错。首先，考虑以下情况：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> return_first</span><span>(</span><span>first</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">str</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> s</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> String</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">from</span><span>(</span><span>first</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    &amp;</span><span>s</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>在这种情况下，我们返回了一个悬垂引用，它只在函数结束时存在。这显然是非法的——实际上，这正是 Rust 生命周期设计用来防止的——因此编译器报错。无论添加多少生命周期修饰，都无法使其通过编译。</p>
+<h1 id="duo-ge-can-shu"><strong>多个参数</strong><a class="zola-anchor" href="#duo-ge-can-shu" aria-label="duo-ge-can-shu"></a></h1>
+<p>只有一个参数的函数很简单。对于有多个参数的函数，Rust 会为每个参数分配自己的生命周期（规则一），此时它不知道应该将返回值与哪个生命周期关联。这就是为什么上面那个有两个参数的版本没有生命周期注解就无法工作，因为 Rust 内部给它分配了以下签名：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> return_first</span><span>&lt;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span>,</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">b</span><span>,</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">c</span><span>&gt;</span><span>(</span><span>first</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span style="color: light-dark(#6F42C1, #B392F0);"> str</span><span>,</span><span> second</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">b</span><span style="color: light-dark(#6F42C1, #B392F0);"> str</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">c</span><span style="color: light-dark(#6F42C1, #B392F0);"> str</span></span></code></pre>
+<p>因为它不知道 <strong><code>'c</code></strong> 的生命周期，编译器无法确定返回值在调用点是否被安全使用。我们可以像上面那样通过显式地用与参数之一匹配的生命周期标签来解决这个问题。以 Rust 书中的一个例子来说，如果函数可能返回 <strong><code>first</code></strong> 或 <strong><code>second</code></strong> ，那么你需要将相同的生命周期附加到两个参数上，结果 Rust 将验证最短生命周期的安全性（回想一下 <strong><code>'a</code></strong> 只需要满足所有约束的生命周期即可）。</p>
+<h1 id="cheng-yuan-han-shu"><strong>成员函数</strong><a class="zola-anchor" href="#cheng-yuan-han-shu" aria-label="cheng-yuan-han-shu"></a></h1>
+<p>还有一个特殊情况：当你有一个方法调用时，Rust 会假设返回的任何引用的生命周期将与 <strong><code>self</code></strong> 相同。回到 <strong><code>get_photo()</code></strong> ，这意味着 Rust 在内部分配生命周期。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> get_photo</span><span>&lt;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span>&gt;</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span style="color: light-dark(#005CC5, #79B8FF);"> self</span><span>,</span><span> index</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> usize</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span style="color: light-dark(#6F42C1, #B392F0);"> Photo</span></span></code></pre>
+<p>如果你想让一个成员函数返回另一个参数，你需要显式地标注该函数，如下所示：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> get_stuff</span><span>&lt;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span>&gt;</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">self</span><span>,</span><span> s</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span style="color: light-dark(#6F42C1, #B392F0);"> str</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span style="color: light-dark(#6F42C1, #B392F0);"> str</span></span></code></pre><h1 id="jie-gou-ti"><strong>结构体</strong><a class="zola-anchor" href="#jie-gou-ti" aria-label="jie-gou-ti"></a></h1>
+<p>还有一个值得讨论的情况：结构体可以有引用成员，这种情况下你必须为引用提供一个生命周期。看起来是这样的：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">struct</span><span style="color: light-dark(#6F42C1, #B392F0);"> Foo</span><span>&lt;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span>&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>    x</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span style="color: light-dark(#6F42C1, #B392F0);"> i32</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>这种语义与具有相同引用标签的变量相同： <strong><code>x</code></strong> 的生命周期以及因此 <strong><code>Foo</code></strong> 的生命周期必须短于 <strong><code>x</code></strong> 引用的任何对象的寿命。所有这些都能正常工作，但很快就会变得复杂起来，因为你必须用生命周期装饰很多东西，就像 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-5/#fn8">[8]</a><a class="cite" href="#ref-3" aria-label="源码 3">[3]</a> 一样：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span>#</span><span>[</span><span>derive</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">Debug</span><span>)</span><span>]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">struct</span><span style="color: light-dark(#6F42C1, #B392F0);"> Pair</span><span>&lt;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span>&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>    x</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> i32</span><span>,</span></span>
+<span class="giallo-l"><span>    y</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span style="color: light-dark(#6F42C1, #B392F0);"> i32</span><span>,</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">impl</span><span>&lt;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> Pair</span><span>&lt;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span>&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> new</span><span>(</span><span>x</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#6F42C1, #B392F0);">i32</span><span>,</span><span> y</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span style="color: light-dark(#6F42C1, #B392F0);"> i32</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> Pair</span><span>&lt;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span>&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        Pair</span><span> {</span><span> x</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>x</span><span>,</span><span> y</span><span> }</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>现在再尝试一件事。看看以下代码：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span>#</span><span>[</span><span>derive</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">Debug</span><span>)</span><span>]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">struct</span><span style="color: light-dark(#6F42C1, #B392F0);"> Holder</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">T</span><span>&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>    t</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> Option</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">T</span><span>&gt;</span><span>,</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">impl</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">T</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> Holder</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">T</span><span>&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> set_value</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#D73A49, #F97583);">mut</span><span style="color: light-dark(#005CC5, #79B8FF);"> self</span><span>,</span><span> t</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> T</span><span>)</span><span> {</span><span>}</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> holder</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Holder</span><span> {</span><span> t</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> None</span><span> }</span><span>;</span></span>
+<span class="giallo-l"><span>    {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        let</span><span> tmp</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> i32</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>;</span></span>
+<span class="giallo-l"><span>        holder</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">set_value</span><span>(</span><span>tmp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>holder</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>为了给你一个方向，这段代码定义了一个名为 <strong><code>Holder</code></strong> 的结构体。它是一个泛型类型，参数化为 <strong><code>T</code></strong> ，以便它可以持有任何 <strong><code>T</code></strong> 的实例。实际成员值（ <strong><code>t</code></strong> ）是一个 <strong><code>Option&lt;T&gt;</code></strong> ，这样我们就可以创建一个空的 <strong><code>Holder</code></strong> ，然后填充它，至少在原则上可以填充它，填充 <strong><code>.set_value()</code></strong> —或者至少可以填充 <strong><code>.set_value()</code></strong> 。在实践中， <strong><code>.set_value()</code></strong> 具有名称所期望的签名，但实际上什么也不做，所以 <strong><code>Holder</code></strong> 总是包含一个 <strong><code>None</code></strong> 。在 Rust 中，你必须经常使用这种 <strong><code>Option</code></strong> 技巧，因为没有像 C++ <strong><code>nullptr</code></strong> 那样的空对象引用的方法（或者，可以说， <strong><code>Option</code></strong> 就是为此而存在的）。</p>
+<p>如果我们用 <strong><code>i32</code></strong> 的实例调用 <strong><code>.set_value()</code></strong> ，那么一切都会按预期工作。程序会编译并输出：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Holder { t: None }</span></span></code></pre>
+<p>请注意，尽管这是一个泛型，我们不需要告诉 Rust 用哪个类型来实例化它（Rust 术语：单例化）。相反，它从我们用类型 <strong><code>i32</code></strong> 调用 <strong><code>.set_value()</code></strong> 这一事实中推断了出来： <strong><code>set_value()</code></strong> 被定义为接受一个类型为 <strong><code>T</code></strong> 的参数，因此这意味着我们必须有一个 <strong><code>Holder&lt;i32&gt;</code></strong> 。</p>
+<p>现在让我们做完全相同的事情，但有一个小改动：将 <strong><code>&amp;tmp</code></strong> 传递给 <strong><code>holder.set_value()</code></strong> ：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span>#</span><span>[</span><span>derive</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">Debug</span><span>)</span><span>]</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">struct</span><span style="color: light-dark(#6F42C1, #B392F0);"> Holder</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">T</span><span>&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>    t</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> Option</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">T</span><span>&gt;</span><span>,</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">impl</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">T</span><span>&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> Holder</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">T</span><span>&gt;</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> set_value</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span style="color: light-dark(#D73A49, #F97583);">mut</span><span style="color: light-dark(#005CC5, #79B8FF);"> self</span><span>,</span><span> t</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> T</span><span>)</span><span> {</span><span>}</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> holder</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Holder</span><span> {</span><span> t</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> None</span><span> }</span><span>;</span></span>
+<span class="giallo-l"><span>    {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        let</span><span> tmp</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> i32</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>;</span></span>
+<span class="giallo-l"><span>        holder</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">set_value</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span>tmp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>holder</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>惊讶（或者也许并不惊讶？）！这完全无法编译。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>warning: unused variable: `t`</span></span>
+<span class="giallo-l"><span> --&gt; examples/ex10-ref.rs:7:29</span></span>
+<span class="giallo-l"><span>  |</span></span>
+<span class="giallo-l"><span>7 |     fn set_value(&amp;mut self, t: T) {}</span></span>
+<span class="giallo-l"><span>  |                             ^ help: if this is intentional, prefix it with an underscore: `_t`</span></span>
+<span class="giallo-l"><span>  |</span></span>
+<span class="giallo-l"><span>  = note: `#[warn(unused_variables)]` on by default</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>error[E0597]: `tmp` does not live long enough</span></span>
+<span class="giallo-l"><span>  --&gt; examples/ex10-ref.rs:14:26</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>13 |         let tmp: i32 = 10;</span></span>
+<span class="giallo-l"><span>   |             --- binding `tmp` declared here</span></span>
+<span class="giallo-l"><span>14 |         holder.set_value(&amp;tmp);</span></span>
+<span class="giallo-l"><span>   |                          ^^^^ borrowed value does not live long enough</span></span>
+<span class="giallo-l"><span>15 |     }</span></span>
+<span class="giallo-l"><span>   |     - `tmp` dropped here while still borrowed</span></span>
+<span class="giallo-l"><span>16 |     println!(&quot;{:?}&quot;, &amp;holder);</span></span>
+<span class="giallo-l"><span>   |                      ------- borrow later used here</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>For more information about this error, try `rustc --explain E0597`.</span></span>
+<span class="giallo-l"><span>error: could not compile `photos` (example &quot;ex10-ref&quot;) due to 1 previous error; 1 warning emitted</span></span></code></pre>
+<p>我们现在看到了结构体生命周期注解的下游后果。如上所述，如果你的结构体中有引用成员，它需要一个生命周期，所以当我们用 <strong><code>i32</code></strong> 单例化 <strong><code>Holder</code></strong> 时，它必须与它关联一个生命周期，所以我们最终得到了类似这样的东西：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">struct</span><span style="color: light-dark(#6F42C1, #B392F0);"> Holder</span><span>&lt;</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span style="color: light-dark(#6F42C1, #B392F0);"> i32</span><span>&gt;</span><span> {</span></span>
+<span class="giallo-l"><span>    t</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> Option</span><span>&lt;</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span>&#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">a</span><span style="color: light-dark(#6F42C1, #B392F0);"> i32</span><span>&gt;</span><span>,</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>当我们调用 <strong><code>.set_value(&amp;tmp)</code></strong> 时， <strong><code>'a</code></strong> 与 <strong><code>tmp</code></strong> 的生命周期关联了起来。这个生命周期在代码块结束时结束，但 <strong><code>holder</code></strong> 的生命周期超出了代码块的结束，因此我们出现了生命周期错误。你会注意到，我们甚至不需要使用传递给 <strong><code>.set_value()</code></strong> 的引用来引发这个问题：Rust 只是看了看函数签名，并决定原则上我们可能会使用它，所以这意味着 <strong><code>holder</code></strong> 必须被视为持有对 <strong><code>tmp</code></strong> 的引用。如果我们把 <strong><code>.set_value()</code></strong> 改为接受 <strong><code>&amp;self</code></strong> 而不是 <strong><code>&amp;self</code></strong> （这没问题，因为反正我们也不会去触碰 <strong><code>self.t</code></strong> ），那么问题就会自行解决，程序也能正常编译。</p>
+<h1 id="bu-chong-xian-cheng-an-quan"><strong>补充：线程安全</strong><a class="zola-anchor" href="#bu-chong-xian-cheng-an-quan" aria-label="bu-chong-xian-cheng-an-quan"></a></h1>
+<p>本文所有内容都关于内存分配，但这里有个酷炫的部分：Rust 也提供了线程安全，主要通过提供内存安全性的相同机制。本文已经相当长，但我想要简要地给你一些直觉，了解它是如何工作的。</p>
+<p>软件中线程安全问题产生的基本原因是同一数据值同时被两个线程修改。考虑以下银行会计系统的一个简单函数：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="javascript"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">function</span><span style="color: light-dark(#6F42C1, #B392F0);"> pay_money</span><span>(</span><span style="color: light-dark(#E36209, #FFAB70);">payee</span><span>,</span><span style="color: light-dark(#E36209, #FFAB70);"> amount</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">  if</span><span> (</span><span>balance</span><span style="color: light-dark(#D73A49, #F97583);"> &lt;</span><span> amount</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">     throw</span><span style="color: light-dark(#6F42C1, #B392F0);"> Error</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Insufficient funds</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>  balance</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> balance</span><span style="color: light-dark(#D73A49, #F97583);"> -</span><span> amount</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">  send_money</span><span>(</span><span>payee</span><span>,</span><span> amount</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>这看起来像是一段完全合理的代码，但如果我们决定在多线程程序中运行它，而支付请求可以并行到来，情况就会突然变得严重。因为这些线程的各个步骤可以以任何顺序执行。例如，我们可能会有以下执行顺序：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>Thread 1                                  Thread 2</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>function pay_money(payee, amount) {</span></span>
+<span class="giallo-l"><span>  if (balance &lt; amount) {</span></span>
+<span class="giallo-l"><span>     throw Error(&quot;Insufficient funds&quot;);</span></span>
+<span class="giallo-l"><span>  }</span></span>
+<span class="giallo-l"><span>                                          function pay_money(payee, amount) {</span></span>
+<span class="giallo-l"><span>                                            if (balance &lt; amount) {</span></span>
+<span class="giallo-l"><span>                                               throw Error(&quot;Insufficient funds&quot;);</span></span>
+<span class="giallo-l"><span>                                            }</span></span>
+<span class="giallo-l"><span>                                            balance = balance - amount;</span></span>
+<span class="giallo-l"><span>                                            send_money(payee, amount);</span></span>
+<span class="giallo-l"><span>                                          }</span></span>
+<span class="giallo-l"><span>  balance = balance - amount;</span></span>
+<span class="giallo-l"><span>  send_money(payee, amount);</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>这有时（也许）可以正常工作，但如果账户里有 100 美元，然后我们收到两笔 75 美元的交易呢？显而易见的结果是我们最终账户里会有-50 美元——或者，根据不同的语言，可能是 <strong><code>$4294967246</code></strong> 美元，哎呀！——因为线程 1 在线程 2 扣款前检查了余额。这就是所谓的"检查时点使用时点"（time of check time of use）错误。
+实际上情况比这要糟糕得多，因为编译器输出的结果远不像我这里所建议的那样整洁，所以各种情况都可能发生。例如，在初次读取 <strong><code>balance</code></strong> 时，编译器可能会决定将 <strong><code>balance</code></strong> 的值存储在寄存器中，然后从该寄存器写回以平衡，结果第一个写入操作会丢失。为了举一个更极端的例子，如果编译器想要的话，它可以把寄存器中的值移动到你的变量中（这被称为"寄存器溢出"），只要它之后恢复这些值；如果你随后污染了它正在使用的其中一个值，这就会导致明显的问题。Dmitry Vyukov 的这篇精彩文章对此进行了更详细的探讨，但基本要点是，如果你对相同的数据值进行非协调的写入，那后果将是灾难性的（再次强调，这在 C/C++中是未定义行为）。一般来说，编译器被允许假设你永远不会在两个线程中尝试访问相同的值，所以如果你这样做，所有的一切都将无效。</p>
+<p>如果你写过任何多线程代码，你知道防止这类问题的基本方法是所谓的"锁"：一个线程"锁定"一块内存区域，只要它持有锁，其他线程就无法访问该区域。 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-5/#fn11">[11]</a><a class="cite" href="#ref-4" aria-label="源码 4">[4]</a> 有很多种不同的锁，但常见的一种叫做"读写锁"。读写锁具有以下语义：</p>
+<ul>
+<li>如果你对一个特定区域持有读锁，你允许读取内存但不允许写入。只要没有线程持有写锁，任意数量的线程都可以对一个给定区域持有读锁。</li>
+<li>如果你持有某个区域的写锁，你可以读取或写入它。只要有人持有写锁，其他线程 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-5/#fn12">[12]</a><a class="cite" href="#ref-5" aria-label="源码 5">[5]</a> 就不能在任何区域持有任何类型的锁。</li>
+</ul>
+<p>这听起来应该非常熟悉，因为这正是 Rust 用于可变性的语义，如果你将"不可变引用"替换为"读锁"，将"可变引用"替换为"写锁"即可。这不是偶然，而是内存安全与线程安全之间深刻联系的一个迹象。</p>
+<h1 id="zai-xian-cheng-jian-yi-dong-shu-ju"><strong>在线程间移动数据</strong><a class="zola-anchor" href="#zai-xian-cheng-jian-yi-dong-shu-ju" aria-label="zai-xian-cheng-jian-yi-dong-shu-ju"></a></h1>
+<p>正如我们从一开始就讨论的，Rust 是一种单一所有权语言；如果一个对象被一个线程拥有，那么显然它不能同时被两个线程修改。然而，它可以通过两种基本机制在线程间移动：</p>
+<ul>
+<li>当你创建一个线程时，你需要为该线程提供一个要运行的函数。这个函数可以是一个闭包，这是一个用于表示行内定义的匿名函数的术语。闭包可以捕获环境中的变量。</li>
+<li>Rust 提供了从线程到线程写入的机制，例如通道。</li>
+</ul>
+<h2 id="chuang-jian-xian-cheng"><strong>创建线程</strong><a class="zola-anchor" href="#chuang-jian-xian-cheng" aria-label="chuang-jian-xian-cheng"></a></h2>
+<p>让我们从创建新线程开始。基本的代码如下：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span>thread</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> val</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    thread</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">spawn</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">move</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#D73A49, #F97583);">|</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> val</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p><strong><code>|| {}</code></strong> 是闭包的语法，当与 <strong><code>move</code></strong> 关键字一起使用时，表示闭包体中使用的任何变量（"捕获"）都会被移动到闭包中。这意味着 <strong><code>val</code></strong> 在这一点之后将无法在 <strong><code>main</code></strong> 中使用，但在闭包中仍然可用，这就是为什么我们可以将其传递给 <strong><code>println!()</code></strong> 的原因。</p>
+<p>现在看看如果我们做同样的事情，但移动对 <strong><code>val</code></strong> 的引用会发生什么：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span>thread</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> val</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> val_ref</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span>val</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    thread</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">spawn</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">move</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#D73A49, #F97583);">|</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> val_ref</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>正如所料，这完全无法编译。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>error[E0597]: `val` does not live long enough</span></span>
+<span class="giallo-l"><span>  --&gt; examples/ex11-ref.rs:5:19</span></span>
+<span class="giallo-l"><span>   |</span></span>
+<span class="giallo-l"><span>4  |       let val = 10;</span></span>
+<span class="giallo-l"><span>   |           --- binding `val` declared here</span></span>
+<span class="giallo-l"><span>5  |       let val_ref = &amp;val;</span></span>
+<span class="giallo-l"><span>   |                     ^^^^ borrowed value does not live long enough</span></span>
+<span class="giallo-l"><span>6  |</span></span>
+<span class="giallo-l"><span>7  | /     thread::spawn(move || {</span></span>
+<span class="giallo-l"><span>8  | |         println!(&quot;{:?}&quot;, val_ref);</span></span>
+<span class="giallo-l"><span>9  | |     });</span></span>
+<span class="giallo-l"><span>   | |______- argument requires that `val` is borrowed for `&#39;static`</span></span>
+<span class="giallo-l"><span>10 |   }</span></span>
+<span class="giallo-l"><span>   |   - `val` dropped here while still borrowed</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>For more information about this error, try `rustc --explain E0597`.</span></span>
+<span class="giallo-l"><span>error: could not compile `photos` (example &quot;ex11-ref&quot;) due to 1 previous error</span></span></code></pre>
+<p>这里的生命周期问题在于 <strong><code>main()</code></strong> 可能退出或至少开始退出，而线程仍在运行，这意味着 <strong><code>val</code></strong> 会被丢弃， <strong><code>val_ref</code></strong> 变得无效。没有办法静态地验证 <strong><code>main()</code></strong> 会等待其他线程完成，因此没有办法让线程引用 <strong><code>main()</code></strong> 的局部变量。正如这个错误所指示的，你能传递给线程的唯一类型的引用是具有特殊 <strong><code>'static</code></strong> 生命周期的引用，这意味着它持续整个程序的生命周期（通常它是一个全局变量）。
+你可以像下面代码中那样将 <strong><code>val</code></strong> 声明为静态的，但安全的 Rust 禁止可变静态变量，因此结果是变量在两个线程和 <strong><code>main()</code></strong> 中都是只读的，这保持了"任意数量的不可变引用"的不变性。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span>thread</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">static</span><span style="color: light-dark(#005CC5, #79B8FF);"> VAL</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> i32</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> val_ref</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#D73A49, #F97583);"> &amp;</span><span style="color: light-dark(#005CC5, #79B8FF);">VAL</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    thread</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">spawn</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">move</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#D73A49, #F97583);">|</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> val_ref</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>虽然逻辑与上面看到的一致，但执行机制略有不同。这是因为 <strong><code>thread::spawn()</code></strong> 只是一个函数，即使我们传递给它一个引用，它也没有地方存储它，所以一旦 <strong><code>thread::spwan()</code></strong> 返回，那个引用应该已经被丢弃，这意味着它安全地可以丢弃它指向的对象。你知道，我也知道 <strong><code>thread::spawn()</code></strong> 实际上会创建一个独立于主线程运行的新线程，但编译器如何知道这一点呢？</p>
+<p>这里发生的情况是 <strong><code>thread::spawn()</code></strong> 被定义为一组特定的特征边界（参数和返回值必须实现的特征）：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">pub</span><span style="color: light-dark(#D73A49, #F97583);"> fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> spawn</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">F</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> T</span><span>&gt;</span><span>(</span><span>f</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> F</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> JoinHandle</span><span>&lt;</span><span style="color: light-dark(#6F42C1, #B392F0);">T</span><span>&gt;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">where</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    F</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> FnOnce</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> -&gt;</span><span style="color: light-dark(#6F42C1, #B392F0);"> T</span><span style="color: light-dark(#D73A49, #F97583);"> +</span><span style="color: light-dark(#6F42C1, #B392F0);"> Send</span><span style="color: light-dark(#D73A49, #F97583);"> +</span><span> &#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">static</span><span>,</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    T</span><span style="color: light-dark(#D73A49, #F97583);">:</span><span style="color: light-dark(#6F42C1, #B392F0);"> Send</span><span style="color: light-dark(#D73A49, #F97583);"> +</span><span> &#39;</span><span style="color: light-dark(#6F42C1, #B392F0);">static</span><span>,</span></span></code></pre>
+<p>将注意力集中在泛型参数 <strong><code>F</code></strong> 上，它是传递给 <strong><code>spawn()</code></strong> 的闭包的类型。这被定义为必须实现以下特征：
+<strong><code>FnOnce() -&gt; T</code></strong> :是一个至少可以被安全调用一次且返回值为 <strong><code>T</code></strong> 类型的函数。至少意味着可能不安全调用两次（因此编译器会禁止这样做）。 <strong><code>Send</code></strong> :可以被安全地[跨线程边界传递。 <strong><code>'static</code></strong> :持续整个程序的生命周期。</p>
+<p>正是这个最后的约束对我们来说很重要，因为它要求闭包及其捕获的所有内容具有生命周期 <strong><code>'static</code></strong> 。由于局部变量的引用没有 <strong><code>'static</code></strong> 生命周期，所以不能传递给 <strong><code>thread::spawn()</code></strong> ，因此没有办法使用 <strong><code>thread::spawn()</code></strong> 来创建一个不安全的引用。</p>
+<h1 id="tong-dao">通道<a class="zola-anchor" href="#tong-dao" aria-label="tong-dao"></a></h1>
+<p>另一个主要选项是使用某种消息系统将数据从一个线程写入另一个线程。例如，Rust 有一个内置的机制叫做通道，它的工作原理如下：</p>
+<h3 id="fa-song-zhe">发送者<a class="zola-anchor" href="#fa-song-zhe" aria-label="fa-song-zhe"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">let</span><span> value</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Foo</span><span> {</span><span style="color: light-dark(#D73A49, #F97583);"> ...</span><span> }</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>channel_tx</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">send</span><span>(</span><span>value</span><span>)</span><span>;</span></span></code></pre><h3 id="jie-shou-zhe">接收者<a class="zola-anchor" href="#jie-shou-zhe" aria-label="jie-shou-zhe"></a></h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">let</span><span> value</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> channel_rx</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">recv</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">unwrap</span><span>(</span><span>)</span><span>;</span></span></code></pre>
+<p>与 <strong><code>thread::spawn()</code></strong> 类似，我们无法使用通道将引用不安全地从线程传递到另一个线程，尽管 Rust 用来防止这种情况的机制稍微复杂一些，但在这里我不会详细说明。 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-5/#fn13">[13]</a><a class="cite" href="#ref-6" aria-label="源码 6">[6]</a> 话虽如此，这里有一个你可能尝试做但编译器会拒绝的明显示例：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">sync</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">mpsc</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span>channel</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span>thread</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> val</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> (</span><span>tx</span><span>,</span><span> rx</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> channel</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> _</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> tx</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">send</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span>val</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    thread</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">spawn</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">move</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#D73A49, #F97583);">|</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        let</span><span> _</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> rx</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">recv</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">unwrap</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h1 id="kua-xian-cheng-gong-xiang"><strong>跨线程共享</strong><a class="zola-anchor" href="#kua-xian-cheng-gong-xiang" aria-label="kua-xian-cheng-gong-xiang"></a></h1>
+<p>显然，在某些情况下你确实希望跨线程共享数据，正如 Rust 提供了通过不可变引用控制数据变动的机制（ <strong><code>RefCell</code></strong> ），它同样有一套控制可写数据共享的机制。如何实现这一功能的完整描述已超出本篇本就较长的文章的范围，但这里有一个简单的示例。</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="rust"><span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">sync</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span>{</span><span style="color: light-dark(#6F42C1, #B392F0);">Arc</span><span>,</span><span style="color: light-dark(#6F42C1, #B392F0);"> Mutex</span><span>}</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">use</span><span style="color: light-dark(#6F42C1, #B392F0);"> std</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span>thread</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">fn</span><span style="color: light-dark(#6F42C1, #B392F0);"> main</span><span>(</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> val</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Arc</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">new</span><span>(</span><span style="color: light-dark(#6F42C1, #B392F0);">Mutex</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">new</span><span>(</span><span style="color: light-dark(#005CC5, #79B8FF);">10</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> val_to_share</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> Arc</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">clone</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">&amp;</span><span>val</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> t</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span style="color: light-dark(#6F42C1, #B392F0);"> thread</span><span style="color: light-dark(#D73A49, #F97583);">::</span><span style="color: light-dark(#6F42C1, #B392F0);">spawn</span><span>(</span><span style="color: light-dark(#D73A49, #F97583);">move</span><span style="color: light-dark(#D73A49, #F97583);"> |</span><span style="color: light-dark(#D73A49, #F97583);">|</span><span> {</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        let</span><span style="color: light-dark(#D73A49, #F97583);"> mut</span><span> tmp</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> val_to_share</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">lock</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">unwrap</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">        println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Inside thread val=</span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span style="color: light-dark(#D73A49, #F97583);"> *</span><span>tmp</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">        *</span><span>tmp</span><span style="color: light-dark(#D73A49, #F97583);"> +=</span><span style="color: light-dark(#005CC5, #79B8FF);"> 10</span><span>;</span></span>
+<span class="giallo-l"><span>    }</span><span>)</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#D73A49, #F97583);">    let</span><span> _</span><span style="color: light-dark(#D73A49, #F97583);"> =</span><span> t</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">join</span><span>(</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">    println!</span><span>(</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">Main thread val=</span><span style="color: light-dark(#032F62, #9ECBFF);">{</span><span style="color: light-dark(#032F62, #9ECBFF);">:?</span><span style="color: light-dark(#032F62, #9ECBFF);">}</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span>,</span><span> val</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">lock</span><span>(</span><span>)</span><span style="color: light-dark(#D73A49, #F97583);">.</span><span style="color: light-dark(#6F42C1, #B392F0);">unwrap</span><span>(</span><span>)</span><span>)</span><span>;</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>这里的基本思路是，我们首先将共享数据包裹在 <strong><code>Mutex</code></strong> 中，它允许一次只有一个引用（可读或可写）。你通过调用 <strong><code>.lock()</code></strong> 来获取引用，如果其他人正在使用它，你的线程将等待直到他们解锁。 对 <strong><code>Mutex</code></strong> 的引用不能再像其他任何变量那样直接跨线程共享，但我们可以将其包裹在引用计数结构中，在这种情况下是 <strong><code>Arc</code></strong> （ <strong><code>Rc</code></strong> 的线程安全版本），并将它移动到其他线程。这里的逻辑是：</p>
+<ul>
+<li>我们有两个 <strong><code>Arc</code></strong> 的副本，每个线程一个，但它们都指向同一个 <strong><code>Mutex</code></strong> 。</li>
+<li>每个线程使用 <strong><code>.lock()</code></strong> 来访问 <strong><code>Mutex</code></strong> 内部的数据。</li>
+</ul>
+<p>这使我们能够在多个线程之间共享数据，但保证同一时间只有一个线程可以使用它。 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-5/#fn15">[15]</a><a class="cite" href="#ref-7" aria-label="源码 7">[7]</a> 在主线程中对 <strong><code>.join()</code></strong> 的调用只是在等待其他线程完成，以确保我们有机会打印两个值。
+关于 Rust 中的多线程编程，还有更多内容可以讨论，但我并不是想教你如何用 Rust 编写并行程序；相反，我想在这里强调两点：</p>
+<ul>
+<li>编写内存安全且线程安全的程序依赖于相同的基本概念，即确保单一所有权、保证生命周期，以及防止同时写入和读取，无论这种同时性是由并发引起的还是其他原因。</li>
+<li>Rust 用于提供线程安全性的机制与用于提供内存安全性的机制基本相同，同样基于组件之间的清晰契约以及为安全性进行的局部分析。</li>
+</ul>
+<p>正如我所说，这不是偶然，而是内存安全性与线程安全性之间联系的结果，与所有权不明确相关的逻辑错误，以及在不同地方以不一致的方式尝试访问相同数据的结果。</p>
+<h1 id="jie-xia-lai-la-ji-hui-shou"><strong>接下来：垃圾回收</strong> <a class="zola-anchor" href="#jie-xia-lai-la-ji-hui-shou" aria-label="jie-xia-lai-la-ji-hui-shou"></a></h1>
+<p>关于 Rust 内存管理还有很多可以说的内容，特别是如何编写符合 Rust 规则的易于管理代码——以及如何在必要时使用 <strong><code>unsafe</code></strong> 来打破这些规则——但希望这能让你对整体结构有一个大致的了解。在下一篇文章中，我想讨论一种完全不同的内存管理方法，即自动内存管理，使用垃圾回收，这种方法在从 Lisp 到 Go 再到 JavaScript 的各种语言中都有应用。</p>
+</div>
+  
+  <section class="meta-block references">
+    <h2 class="label">参考</h2>
+    <ol>
+      <li id="ref-1"><a href="https://educatedguesswork.org/posts/memory-management-5/#fn3">[1] [3] ↗</a></li>
+      <li id="ref-2"><a href="https://educatedguesswork.org/posts/memory-management-5/#fn4">[2] [4] ↗</a></li>
+      <li id="ref-3"><a href="https://educatedguesswork.org/posts/memory-management-5/#fn8">[3] [8] ↗</a></li>
+      <li id="ref-4"><a href="https://educatedguesswork.org/posts/memory-management-5/#fn11">[4] [11] ↗</a></li>
+      <li id="ref-5"><a href="https://educatedguesswork.org/posts/memory-management-5/#fn12">[5] [12] ↗</a></li>
+      <li id="ref-6"><a href="https://educatedguesswork.org/posts/memory-management-5/#fn13">[6] [13] ↗</a></li>
+      <li id="ref-7"><a href="https://educatedguesswork.org/posts/memory-management-5/#fn15">[7] [15] ↗</a></li>
+    </ol>
+  </section>
+
+  
+<section class="meta-block">
+  <h2 class="label">另见</h2>
+  <ol class="nearby">
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/">【翻译】理解内存管理，第六部分：基础垃圾回收</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/">【翻译】理解内存管理，第四部分：Rust 所有权和借用</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/">【翻译】理解内存管理，第三部分：C++智能指针</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/">【翻译】理解内存管理，第二部分：C++和 RAII</a></li>
+    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/">【翻译】理解内存管理，第一部分：C 语言</a></li>
+  </ol>
+</section>
+
+</article>
+
+  </main>
+  <footer>
+    <a href="https://example.com/atom.xml">订阅</a>
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
