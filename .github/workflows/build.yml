@@ -20,8 +20,6 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      CONTENT_BRANCH_DIR: ${{ runner.temp }}/content-branch
 
     steps:
       - name: Checkout source branch
@@ -49,6 +47,7 @@ jobs:
       - name: Prepare content branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CONTENT_BRANCH_DIR: ${{ runner.temp }}/content-branch
         run: |
           set -euo pipefail
           git config --global user.name "github-actions[bot]"
@@ -75,6 +74,7 @@ jobs:
 
       - name: Sync raw content and build html
         env:
+          CONTENT_BRANCH_DIR: ${{ runner.temp }}/content-branch
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID || vars.NOTION_DATABASE_ID }}
           NOTION_DATA_SOURCE_ID: ${{ secrets.NOTION_DATA_SOURCE_ID || vars.NOTION_DATA_SOURCE_ID }}
