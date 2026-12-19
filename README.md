@@ -249,6 +249,7 @@ git -C ..\notion_blog-content push -u origin content
 导入规则：
 
 - `type: Page` 生成根目录页面（如 `/about/`），`type: Post` 生成 `/blog/<slug>/`。
+- 首页与归档页默认按发布日期倒序排列（最新文章在前）。
 - 文章必须是 `index.md` + 同目录资源结构，脚本会把图片/附件重命名为 `asset-01.png` 等并改写相对链接。
 - 中文日期会转成 `2024-11-19`，标签写入 Zola 0.23 要求的 `[taxonomies]` 段。
 - 新文章标题不在 `SLUGS` 中时，优先使用 Notion/CSV 里的 `slug`，再不行用页面 ID 生成 `post-xxxxxxxxxxxx`。

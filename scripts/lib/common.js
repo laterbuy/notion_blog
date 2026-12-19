@@ -266,6 +266,8 @@ function writeBaseContent() {
     frontMatter(
       [
         ['title', quote(BLOG_INDEX.title)],
+        // 按日期倒序：首页与归档默认展示最新文章
+        ['sort_by', quote('date')],
         ['paginate_by', String(BLOG_INDEX.paginate_by)],
         ['template', quote('section.html')],
       ],
