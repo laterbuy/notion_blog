@@ -2,11 +2,11 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh">
     <title>hou 的博客 - 翻译</title>
     <subtitle>记录技术学习与生活思考</subtitle>
-    <link rel="self" type="application/atom+xml" href="https://example.com/tags/fan-yi/atom.xml"/>
-    <link rel="alternate" type="text/html" href="https://example.com/"/>
+    <link rel="self" type="application/atom+xml" href="https://hou.vercel.app/tags/fan-yi/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://hou.vercel.app/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
     <updated>2025-10-13T00:00:00+00:00</updated>
-    <id>https://example.com/tags/fan-yi/atom.xml</id>
+    <id>https://hou.vercel.app/tags/fan-yi/atom.xml</id>
     <entry xml:lang="zh">
         <title>半小时学会 Rust</title>
         <published>2025-10-13T00:00:00+00:00</published>
@@ -16,10 +16,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/ban-xiao-shi-xue-hui-rust/"/>
-        <id>https://example.com/blog/ban-xiao-shi-xue-hui-rust/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/ban-xiao-shi-xue-hui-rust/"/>
+        <id>https://hou.vercel.app/blog/ban-xiao-shi-xue-hui-rust/</id>
         
-        <content type="html" xml:base="https://example.com/blog/ban-xiao-shi-xue-hui-rust/">&lt;h2 id=&quot;qian-yan&quot;&gt;前言&lt;a class=&quot;zola-anchor&quot; href=&quot;#qian-yan&quot; aria-label=&quot;qian-yan&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/ban-xiao-shi-xue-hui-rust/">&lt;h2 id=&quot;qian-yan&quot;&gt;前言&lt;a class=&quot;zola-anchor&quot; href=&quot;#qian-yan&quot; aria-label=&quot;qian-yan&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;翻译自&lt;a rel=&quot;external&quot; href=&quot;https://fasterthanli.me/articles/a-half-hour-to-learn-rust#the-let-keyword&quot;&gt;半小时学会 Rust &lt;/a&gt;；尝试涵盖尽可能多的 Rust 代码片段，并解释它们包含的关键词和符号的含义。&lt;/p&gt;
 &lt;h2 id=&quot;bian-liang-bang-ding&quot;&gt;变量绑定&lt;a class=&quot;zola-anchor&quot; href=&quot;#bian-liang-bang-ding&quot; aria-label=&quot;bian-liang-bang-ding&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;&lt;code&gt;let&lt;/code&gt; 引入变量绑定：&lt;/p&gt;
@@ -1290,10 +1290,10 @@ Rust编译器为本文中的所有错误提供了高质量的诊断（包括建�
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/6-brutal-truths-that-will-make-you-a-better-person/"/>
-        <id>https://example.com/blog/6-brutal-truths-that-will-make-you-a-better-person/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/6-brutal-truths-that-will-make-you-a-better-person/"/>
+        <id>https://hou.vercel.app/blog/6-brutal-truths-that-will-make-you-a-better-person/</id>
         
-        <content type="html" xml:base="https://example.com/blog/6-brutal-truths-that-will-make-you-a-better-person/">&lt;blockquote&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/6-brutal-truths-that-will-make-you-a-better-person/">&lt;blockquote&gt;
 &lt;p&gt;原文：6 Harsh Truths That Will Make You a Better Person&lt;br /&gt;
 作者：Jason Pargin&lt;br /&gt;
 翻译：6 个残酷真相，让你成为更好的人 [译] | 宝玉的分享&lt;/p&gt;
@@ -1301,12 +1301,12 @@ Rust编译器为本文中的所有错误提供了高质量的诊断（包括建�
 &lt;p&gt;&lt;strong&gt;2022 年，让我们来点不一样的！&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;“做什么呢？”你可能会问。我也不确定，&lt;strong&gt;让我们一起探索吧！&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;如果你的职业生涯进展顺利，对生活感到满意，人际关系也很和谐，那么你可以不用阅读这篇文章。请享受你美好的一天，朋友，这篇文章可能不适合你。你做得很出色，我们都为你感到骄傲。为了不让你觉得白费了一次点击，这里有一张 Lenny Kravitz 戴着超大围巾的照片。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/6-brutal-truths-that-will-make-you-a-better-person/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/6-brutal-truths-that-will-make-you-a-better-person/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;图片来源：&lt;a rel=&quot;external&quot; href=&quot;http://www.upscalehype.com/2012/11/lenny-kravitvz-wearing-rick-owens-desert-engineer-cargo-boots/&quot;&gt;Upscalehype.com&lt;/a&gt;&lt;/p&gt;
 &lt;p&gt;对于其他人，我想让你们尝试一件事：列出自己五个令人印象深刻的特点。可以写下来，也可以大声对着房间说出来。但有个规则 —— 你只能说出你_做过_的事情（比如，我刚赢得了全国象棋锦标赛，我做的是马萨诸塞州最棒的辣椒），而不能说出你_是_什么样的人（比如，我是个好人，我很诚实）。如果你发现这很难做到，那么这篇文章就是为你准备的，你可能不太乐意听到这些。我唯一的解释是，这是我希望在 1995 年左右有人能对我说的话。&lt;/p&gt;
 &lt;p&gt;&lt;em&gt;注：我最初在 2012 年 12 月发表了这篇文章，到目前为止，它已经吸引了超过 2500 万次的页面浏览。显然，它触动了很多人的心弦。我会定期对其进行更新，以适应时代的变化。&lt;/em&gt;&lt;/p&gt;
 &lt;h2 id=&quot;6-shi-jie-zhi-zai-hu-ta-neng-cong-ni-zhe-li-de-dao-shen-me&quot;&gt;6. 世界只在乎它能从你这里得到什么&lt;a class=&quot;zola-anchor&quot; href=&quot;#6-shi-jie-zhi-zai-hu-ta-neng-cong-ni-zhe-li-de-dao-shen-me&quot; aria-label=&quot;6-shi-jie-zhi-zai-hu-ta-neng-cong-ni-zhe-li-de-dao-shen-me&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/6-brutal-truths-that-will-make-you-a-better-person/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/6-brutal-truths-that-will-make-you-a-better-person/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;想象一下，你最亲爱的人刚遭枪击。他或她躺在街头，血流不止，痛苦哀嚎。这时，一个人冲过来说：“让开。”他检查了你爱人的伤口，掏出一把小刀，准备就地进行紧急处理。&lt;/p&gt;
 &lt;p&gt;你问：“你是医生吗？”&lt;/p&gt;
 &lt;p&gt;那人回答：“不是。”&lt;/p&gt;
@@ -1416,15 +1416,15 @@ Rust编译器为本文中的所有错误提供了高质量的诊断（包括建�
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/the-only-thing-you-need-to-master/"/>
-        <id>https://example.com/blog/the-only-thing-you-need-to-master/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/the-only-thing-you-need-to-master/"/>
+        <id>https://hou.vercel.app/blog/the-only-thing-you-need-to-master/</id>
         
-        <content type="html" xml:base="https://example.com/blog/the-only-thing-you-need-to-master/">&lt;blockquote&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/the-only-thing-you-need-to-master/">&lt;blockquote&gt;
 &lt;p&gt;原文：The Only Thing You Need to Get Good At&lt;br /&gt;
 作者：David&lt;br /&gt;
 翻译：你唯一需要精通的事情 [译] | 宝玉的分享&lt;/p&gt;
 &lt;/blockquote&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/the-only-thing-you-need-to-master/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/the-only-thing-you-need-to-master/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;garden tools&lt;/p&gt;
 &lt;p&gt;有一篇关于斯多葛主义的小文章，自我读过以后，对我的生活产生了深远的影响。可能是我成年之后第一次，我觉得自己没有浪费太多时间。我感觉自己已经做好了迎接挑战的准备。&lt;/p&gt;
 &lt;p&gt;这是 Elif Batuman 写的一篇&lt;a rel=&quot;external&quot; href=&quot;http://www.newyorker.com/magazine/2016/12/19/how-to-be-a-stoic&quot;&gt;个人随笔&lt;/a&gt;，她在其中讲述了阅读 Epictetus 是如何帮助她处理了一段紧张的关系、所在国的政治动荡，以及其他复杂或无法解决的世俗困扰。&lt;/p&gt;
@@ -1437,7 +1437,7 @@ Rust编译器为本文中的所有错误提供了高质量的诊断（包括建�
 &lt;p&gt;你完全可以把那些属于神的庞大事务交给他们去处理，只要你自己能尽力管理好自己的选择和习惯。&lt;/p&gt;
 &lt;p&gt;当然，那个更大的篮子仍然会影响你的生活，尽管你不能（也不应该尝试）去控制它。它包含了种种事项，如你的死亡时刻和方式、他人的行为、天气变化，以及股市的波动。&lt;/p&gt;
 &lt;p&gt;显然，我们对某些事情的结局有所关心，但这些结局实际上并不由我们决定，我们也不应该为此感到沮丧。你会遭受不公正对待，你会生病，你会失去一切，最终你会离世。神明（或其他存在的力量）将按照他们的意愿为你安排这些命运。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/the-only-thing-you-need-to-master/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/the-only-thing-you-need-to-master/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;图 1: 斯多葛哲学概念图解&lt;/p&gt;
 &lt;p&gt;斯多葛哲学（Stoicism）教给我们一个非常实用的准则，用以面对那些我们无法控制的事情：“那些不是我该担心的。”即便是我最初尝试这种思想时，我也已经能够轻易地摒弃那些最常见的担忧，比如：&lt;/p&gt;
 &lt;p&gt;&lt;em&gt;如果 ____ 发生了怎么办？&lt;/em&gt;&lt;/p&gt;
@@ -1452,7 +1452,7 @@ Rust编译器为本文中的所有错误提供了高质量的诊断（包括建�
 &lt;p&gt;你可能以为我们擅长专注于可以控制的事情，而忽略那些不能控制的。然而，未经训练的人类大脑通常不是这样工作的。我们常常会反复思考那些触动我们情感的事物，不管它们来自哪个领域。例如，当政治家做出我们不喜欢的举动时，我们可能会无休止地感到愤怒，即使我们无法也不打算改变这一过程。有时，我们似乎在对着天空挥舞拳头，忽视了自己的能力所在，只专注于自己无法掌控的方面。&lt;/p&gt;
 &lt;p&gt;通过不断从关注的事物（吸引你情感的那些事）转向你可以影响的事物（你能起作用的范围），你其实在培养一种斯多葛 (Stoic) 精神——平静地接受生活的挑战，尽量减少烦恼和愤怒。&lt;/p&gt;
 &lt;p&gt;可以这么理解，斯多葛主义者通过不断减少关注的范围，直到它与自己能影响的范围大小相当，这样一来，生活就变得更易于管理。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/the-only-thing-you-need-to-master/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/the-only-thing-you-need-to-master/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;无论生活多么艰难，你唯一需要的避风港，就是自己的意志——在自己的领域内做力所能及的事。这就是你应该关注的全部，也是你需要变得擅长的。这个避风港随时伴随着你，无人能够夺走。&lt;/p&gt;
 &lt;p&gt;我对斯多葛主义的学习才刚开始，但它的核心观点并不陌生。佛教对人类境遇的解释与之十分相似：我们的生活其实可以更简单，只是我们常常试图控制那些实际上无法控制的事物。&lt;/p&gt;
 &lt;p&gt;多年来，我逐渐认识到，幸福并非源自于控制一切的能力，而是学会放手，不去强求控制。&lt;/p&gt;

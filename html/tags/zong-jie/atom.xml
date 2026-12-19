@@ -2,11 +2,11 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh">
     <title>hou 的博客 - 总结</title>
     <subtitle>记录技术学习与生活思考</subtitle>
-    <link rel="self" type="application/atom+xml" href="https://example.com/tags/zong-jie/atom.xml"/>
-    <link rel="alternate" type="text/html" href="https://example.com/"/>
+    <link rel="self" type="application/atom+xml" href="https://hou.vercel.app/tags/zong-jie/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://hou.vercel.app/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
     <updated>2026-02-03T00:00:00+00:00</updated>
-    <id>https://example.com/tags/zong-jie/atom.xml</id>
+    <id>https://hou.vercel.app/tags/zong-jie/atom.xml</id>
     <entry xml:lang="zh">
         <title>Tauri入门及使用总结</title>
         <published>2026-02-03T00:00:00+00:00</published>
@@ -16,10 +16,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/tauriru-men-ji-shi-yong-zong-jie/"/>
-        <id>https://example.com/blog/tauriru-men-ji-shi-yong-zong-jie/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/tauriru-men-ji-shi-yong-zong-jie/"/>
+        <id>https://hou.vercel.app/blog/tauriru-men-ji-shi-yong-zong-jie/</id>
         
-        <content type="html" xml:base="https://example.com/blog/tauriru-men-ji-shi-yong-zong-jie/">&lt;h1 id=&quot;tauriru-men&quot;&gt;Tauri入门&lt;a class=&quot;zola-anchor&quot; href=&quot;#tauriru-men&quot; aria-label=&quot;tauriru-men&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/tauriru-men-ji-shi-yong-zong-jie/">&lt;h1 id=&quot;tauriru-men&quot;&gt;Tauri入门&lt;a class=&quot;zola-anchor&quot; href=&quot;#tauriru-men&quot; aria-label=&quot;tauriru-men&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;h2 id=&quot;taurijian-jie&quot;&gt;Tauri简介&lt;a class=&quot;zola-anchor&quot; href=&quot;#taurijian-jie&quot; aria-label=&quot;taurijian-jie&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;创建小型、快速、安全、跨平台的应用程序。&lt;/p&gt;
 &lt;h2 id=&quot;you-shi&quot;&gt;优势&lt;a class=&quot;zola-anchor&quot; href=&quot;#you-shi&quot; aria-label=&quot;you-shi&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
@@ -199,10 +199,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/windowsshang-gou-jian-rustcheng-xu-dong-tai-lian-jie-ku-que-shi-wen-ti-jie-jue-fang-an/"/>
-        <id>https://example.com/blog/windowsshang-gou-jian-rustcheng-xu-dong-tai-lian-jie-ku-que-shi-wen-ti-jie-jue-fang-an/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/windowsshang-gou-jian-rustcheng-xu-dong-tai-lian-jie-ku-que-shi-wen-ti-jie-jue-fang-an/"/>
+        <id>https://hou.vercel.app/blog/windowsshang-gou-jian-rustcheng-xu-dong-tai-lian-jie-ku-que-shi-wen-ti-jie-jue-fang-an/</id>
         
-        <content type="html" xml:base="https://example.com/blog/windowsshang-gou-jian-rustcheng-xu-dong-tai-lian-jie-ku-que-shi-wen-ti-jie-jue-fang-an/">&lt;h2 id=&quot;wen-ti-miao-shu&quot;&gt;问题描述&lt;a class=&quot;zola-anchor&quot; href=&quot;#wen-ti-miao-shu&quot; aria-label=&quot;wen-ti-miao-shu&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/windowsshang-gou-jian-rustcheng-xu-dong-tai-lian-jie-ku-que-shi-wen-ti-jie-jue-fang-an/">&lt;h2 id=&quot;wen-ti-miao-shu&quot;&gt;问题描述&lt;a class=&quot;zola-anchor&quot; href=&quot;#wen-ti-miao-shu&quot; aria-label=&quot;wen-ti-miao-shu&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;在 Windows 系统上运行 Rust 编译的程序时，可能会遇到以下错误：&lt;/p&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;无法启动此程序，因为计算机中丢失 vcruntime140.dll。尝试重新安装该程序以解决此问题。&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;这是因为程序依赖 Microsoft Visual C++ Redistributable 2015-2022 运行时库，但目标系统上没有安装。&lt;/p&gt;
@@ -371,10 +371,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/webcodecs-introduction/"/>
-        <id>https://example.com/blog/webcodecs-introduction/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/webcodecs-introduction/"/>
+        <id>https://hou.vercel.app/blog/webcodecs-introduction/</id>
         
-        <content type="html" xml:base="https://example.com/blog/webcodecs-introduction/">&lt;p&gt;&lt;em&gt;本文大部分翻译至&lt;/em&gt; &lt;a rel=&quot;external&quot; href=&quot;https://github.com/w3c/webcodecs/blob/main/explainer.md#webcodecs-explainer&quot;&gt;&lt;em&gt;&lt;strong&gt;WebCodecs Explainer&lt;/strong&gt;&lt;/em&gt;&lt;/a&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/webcodecs-introduction/">&lt;p&gt;&lt;em&gt;本文大部分翻译至&lt;/em&gt; &lt;a rel=&quot;external&quot; href=&quot;https://github.com/w3c/webcodecs/blob/main/explainer.md#webcodecs-explainer&quot;&gt;&lt;em&gt;&lt;strong&gt;WebCodecs Explainer&lt;/strong&gt;&lt;/em&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;h1 id=&quot;web-yin-shi-pin-li-shi-jie-duan&quot;&gt;&lt;strong&gt;Web 音视频历史阶段&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#web-yin-shi-pin-li-shi-jie-duan&quot; aria-label=&quot;web-yin-shi-pin-li-shi-jie-duan&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;ol&gt;
 &lt;li&gt;荒芜 时代Web 不支持流媒体，PC 硬件标配光驱，软件标配本地播放器用户：下载电影然后离线观看&lt;/li&gt;
@@ -384,7 +384,7 @@
 &lt;/ol&gt;
 &lt;h1 id=&quot;web-yin-shi-pin-xian-zhuang&quot;&gt;&lt;strong&gt;Web 音视频现状&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#web-yin-shi-pin-xian-zhuang&quot; aria-label=&quot;web-yin-shi-pin-xian-zhuang&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;&lt;strong&gt;音视频工作流程&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/webcodecs-introduction/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/webcodecs-introduction/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;编解码是整个链路中最消耗计算资源的，在 WebCodecs 之前 Web 技术栈缺失可控编解码的能力。&lt;/p&gt;
 &lt;p&gt;其中解封装、解码、播放能力被统一封装进了 HTMLMediaElement、MSE 等 API 中，所以在网页中播放音视频基本没问题；&lt;/p&gt;
 &lt;p&gt;但因为没有开放底层数据控制或操作能力，像视频帧处理、播放缓冲区控制等功能是难以或无法实现。&lt;/p&gt;
@@ -512,10 +512,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/audiodata-processing-in-webcodecs-api/"/>
-        <id>https://example.com/blog/audiodata-processing-in-webcodecs-api/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/audiodata-processing-in-webcodecs-api/"/>
+        <id>https://hou.vercel.app/blog/audiodata-processing-in-webcodecs-api/</id>
         
-        <content type="html" xml:base="https://example.com/blog/audiodata-processing-in-webcodecs-api/">&lt;h2 id=&quot;gai-shu&quot;&gt;概述&lt;a class=&quot;zola-anchor&quot; href=&quot;#gai-shu&quot; aria-label=&quot;gai-shu&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/audiodata-processing-in-webcodecs-api/">&lt;h2 id=&quot;gai-shu&quot;&gt;概述&lt;a class=&quot;zola-anchor&quot; href=&quot;#gai-shu&quot; aria-label=&quot;gai-shu&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;WebCodecs API 提供了对音频和视频数据的底层访问能力，其中 &lt;code&gt;AudioData&lt;/code&gt; 对象用于表示解码后的音频数据。&lt;code&gt;AudioData&lt;/code&gt; 支持两种数据存储格式：&lt;strong&gt;交错（Interleaved）&lt;/strong&gt; 和 &lt;strong&gt;分离（Planar）&lt;/strong&gt;。本文将详细讲解如何在这两种格式下拷贝音频数据、提取左右声道，并实现音量调整。&lt;/p&gt;
 &lt;h2 id=&quot;1-audiodata-de-ji-ben-shu-xing&quot;&gt;1. &lt;code&gt;AudioData&lt;/code&gt; 的基本属性&lt;a class=&quot;zola-anchor&quot; href=&quot;#1-audiodata-de-ji-ben-shu-xing&quot; aria-label=&quot;1-audiodata-de-ji-ben-shu-xing&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;&lt;code&gt;AudioData&lt;/code&gt; 对象包含以下关键属性：&lt;/p&gt;
@@ -687,10 +687,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/the-principle-and-implementation-of-wasapi-collection-and-playback-under-windows/"/>
-        <id>https://example.com/blog/the-principle-and-implementation-of-wasapi-collection-and-playback-under-windows/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/the-principle-and-implementation-of-wasapi-collection-and-playback-under-windows/"/>
+        <id>https://hou.vercel.app/blog/the-principle-and-implementation-of-wasapi-collection-and-playback-under-windows/</id>
         
-        <content type="html" xml:base="https://example.com/blog/the-principle-and-implementation-of-wasapi-collection-and-playback-under-windows/">&lt;h2 id=&quot;1-yin-yan&quot;&gt;1. 引言&lt;a class=&quot;zola-anchor&quot; href=&quot;#1-yin-yan&quot; aria-label=&quot;1-yin-yan&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/the-principle-and-implementation-of-wasapi-collection-and-playback-under-windows/">&lt;h2 id=&quot;1-yin-yan&quot;&gt;1. 引言&lt;a class=&quot;zola-anchor&quot; href=&quot;#1-yin-yan&quot; aria-label=&quot;1-yin-yan&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;WASAPI（Windows Audio Session API）是 Windows 操作系统提供的一种低延迟音频 API，用于音频采集和播放。WASAPI 提供了对音频设备的直接访问，允许开发者以较低的延迟和高性能的方式处理音频数据。本文将介绍 WASAPI 的基本原理，并通过 &lt;a rel=&quot;external&quot; href=&quot;https://github.com/HEnquist/wasapi-rs&quot;&gt;wasapi-rs&lt;/a&gt; 库的实现来展示如何在 Rust 中使用 WASAPI 进行音频采集和播放。&lt;/p&gt;
 &lt;h2 id=&quot;2-wasapi-de-ji-ben-yuan-li&quot;&gt;2. WASAPI 的基本原理&lt;a class=&quot;zola-anchor&quot; href=&quot;#2-wasapi-de-ji-ben-yuan-li&quot; aria-label=&quot;2-wasapi-de-ji-ben-yuan-li&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;h3 id=&quot;2-1-yin-pin-hui-hua-audio-session&quot;&gt;2.1 音频会话（Audio Session）&lt;a class=&quot;zola-anchor&quot; href=&quot;#2-1-yin-pin-hui-hua-audio-session&quot; aria-label=&quot;2-1-yin-pin-hui-hua-audio-session&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
@@ -845,10 +845,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/mac-settings-start-the-automatic-startup-process/"/>
-        <id>https://example.com/blog/mac-settings-start-the-automatic-startup-process/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/mac-settings-start-the-automatic-startup-process/"/>
+        <id>https://hou.vercel.app/blog/mac-settings-start-the-automatic-startup-process/</id>
         
-        <content type="html" xml:base="https://example.com/blog/mac-settings-start-the-automatic-startup-process/">&lt;h1 id=&quot;bei-jing&quot;&gt;背景&lt;a class=&quot;zola-anchor&quot; href=&quot;#bei-jing&quot; aria-label=&quot;bei-jing&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/mac-settings-start-the-automatic-startup-process/">&lt;h1 id=&quot;bei-jing&quot;&gt;背景&lt;a class=&quot;zola-anchor&quot; href=&quot;#bei-jing&quot; aria-label=&quot;bei-jing&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;开发一款Electron应用，需要在Mac上做一个开机自启动的进程，用来监听USB的事件，特定的USB插入则启动该Electron应用，否则不启动。&lt;/p&gt;
 &lt;p&gt;理论上利用Electron的开机自启动和关闭程序时做到窗口隐藏可以实现该需求（windows上就是这样处理的），但是Electron打的是DMG格式的包，如果做到程序隐藏在后台，再次安装时则会提醒需要先关闭程序再安装，这就比较棘手，此时程序在后台隐藏，无法快速关闭，只能杀死进程。&lt;/p&gt;
 &lt;h1 id=&quot;macshang-kai-ji-zi-qi-fang-an&quot;&gt;Mac上开机自启方案&lt;a class=&quot;zola-anchor&quot; href=&quot;#macshang-kai-ji-zi-qi-fang-an&quot; aria-label=&quot;macshang-kai-ji-zi-qi-fang-an&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
@@ -917,7 +917,7 @@
 &lt;p&gt;Mac上设置开机自启动整体来看比较方便，就是Mac上的各种权限管理的比较严格。&lt;/p&gt;
 &lt;h1 id=&quot;can-kao&quot;&gt;参考&lt;a class=&quot;zola-anchor&quot; href=&quot;#can-kao&quot; aria-label=&quot;can-kao&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https://juejin.cn/post/7234433850456719397?searchId=20250116084929B2F05EEFF145ADF1423F#heading-23&quot;&gt;macOS launchd 不完全指南 launchd 是 macOS 下一个服务管理工具，我们可以将 launchd - 掘金&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;&lt;a href=&quot;https://example.com/blog/mac-settings-start-the-automatic-startup-process/asset-01.html&quot;&gt;macOS launchd 不完全指南 launchd 是 macOS 下一个服务管理工具，我们可以将 launchd.html&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://hou.vercel.app/blog/mac-settings-start-the-automatic-startup-process/asset-01.html&quot;&gt;macOS launchd 不完全指南 launchd 是 macOS 下一个服务管理工具，我们可以将 launchd.html&lt;/a&gt;&lt;/p&gt;
 </content>
         
     </entry>
@@ -930,10 +930,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/electron-setignoremouseevents-linux/"/>
-        <id>https://example.com/blog/electron-setignoremouseevents-linux/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/electron-setignoremouseevents-linux/"/>
+        <id>https://hou.vercel.app/blog/electron-setignoremouseevents-linux/</id>
         
-        <content type="html" xml:base="https://example.com/blog/electron-setignoremouseevents-linux/">&lt;h1 id=&quot;bei-jing&quot;&gt;背景&lt;a class=&quot;zola-anchor&quot; href=&quot;#bei-jing&quot; aria-label=&quot;bei-jing&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/electron-setignoremouseevents-linux/">&lt;h1 id=&quot;bei-jing&quot;&gt;背景&lt;a class=&quot;zola-anchor&quot; href=&quot;#bei-jing&quot; aria-label=&quot;bei-jing&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;electron中有一个处理鼠标穿透的API: &lt;strong&gt;&lt;code&gt;win.setIgnoreMouseEvents(ignore[, options])&lt;/code&gt;&lt;/strong&gt; &lt;strong&gt;,&lt;/strong&gt; 可以忽略窗口内的所有鼠标事件；在设置已经忽略鼠标事件时，可是使用第二个参数&lt;code&gt;forward&lt;/code&gt; 设置为 true时，把鼠标移动消息给 Chromium，这样Chromium就可以监听到鼠标事件，并根据条件判断何时禁止鼠标穿透。&lt;/p&gt;
 &lt;h1 id=&quot;wen-ti&quot;&gt;问题&lt;a class=&quot;zola-anchor&quot; href=&quot;#wen-ti&quot; aria-label=&quot;wen-ti&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;&lt;strong&gt;&lt;code&gt;win.setIgnoreMouseEvents(ignore[, options])&lt;/code&gt;&lt;/strong&gt; 的第二个参数只支持在_&lt;strong&gt;macOS和Windows&lt;/strong&gt;_；在Linux上不支持，相当于在linux上设置鼠标穿透后，无法再根据鼠标的事件让鼠标回到Chromium上。&lt;/p&gt;
@@ -1024,10 +1024,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/summary-of-koffi-calling-windows-system-api/"/>
-        <id>https://example.com/blog/summary-of-koffi-calling-windows-system-api/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/summary-of-koffi-calling-windows-system-api/"/>
+        <id>https://hou.vercel.app/blog/summary-of-koffi-calling-windows-system-api/</id>
         
-        <content type="html" xml:base="https://example.com/blog/summary-of-koffi-calling-windows-system-api/">&lt;h1 id=&quot;jian-jie&quot;&gt;简介：&lt;a class=&quot;zola-anchor&quot; href=&quot;#jian-jie&quot; aria-label=&quot;jian-jie&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/summary-of-koffi-calling-windows-system-api/">&lt;h1 id=&quot;jian-jie&quot;&gt;简介：&lt;a class=&quot;zola-anchor&quot; href=&quot;#jian-jie&quot; aria-label=&quot;jian-jie&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https://koffi.dev/&quot;&gt;Koffi&lt;/a&gt; 是一个&lt;strong&gt;快速且易于使用的 Node.js C FFI 模块，也可以直接调用系统的c++接口。&lt;/strong&gt;&lt;/p&gt;
 &lt;h1 id=&quot;ping-mu-kuo-zhan-mo-shi&quot;&gt;屏幕扩展模式&lt;a class=&quot;zola-anchor&quot; href=&quot;#ping-mu-kuo-zhan-mo-shi&quot; aria-label=&quot;ping-mu-kuo-zhan-mo-shi&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;ol&gt;
@@ -1095,10 +1095,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/summary-of-electron-development-issues/"/>
-        <id>https://example.com/blog/summary-of-electron-development-issues/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/summary-of-electron-development-issues/"/>
+        <id>https://hou.vercel.app/blog/summary-of-electron-development-issues/</id>
         
-        <content type="html" xml:base="https://example.com/blog/summary-of-electron-development-issues/">&lt;h1 id=&quot;tou-ming-chuang-kou-chuan-tou&quot;&gt;透明窗口穿透&lt;a class=&quot;zola-anchor&quot; href=&quot;#tou-ming-chuang-kou-chuan-tou&quot; aria-label=&quot;tou-ming-chuang-kou-chuan-tou&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/summary-of-electron-development-issues/">&lt;h1 id=&quot;tou-ming-chuang-kou-chuan-tou&quot;&gt;透明窗口穿透&lt;a class=&quot;zola-anchor&quot; href=&quot;#tou-ming-chuang-kou-chuan-tou&quot; aria-label=&quot;tou-ming-chuang-kou-chuan-tou&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;electron设置透明窗口后需要处理鼠标穿透到桌面，有以下两种方式：&lt;/p&gt;
 &lt;h2 id=&quot;tou-ming-chuang-kou-she-zhi-shu-biao-chuan-tou&quot;&gt;透明窗口设置鼠标穿透&lt;a class=&quot;zola-anchor&quot; href=&quot;#tou-ming-chuang-kou-she-zhi-shu-biao-chuan-tou&quot; aria-label=&quot;tou-ming-chuang-kou-she-zhi-shu-biao-chuan-tou&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;使用&lt;code&gt;setIgnoreMouseEvents&lt;/code&gt; 处理，核心代码：&lt;/p&gt;

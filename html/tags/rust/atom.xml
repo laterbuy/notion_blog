@@ -2,11 +2,11 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh">
     <title>hou 的博客 - rust</title>
     <subtitle>记录技术学习与生活思考</subtitle>
-    <link rel="self" type="application/atom+xml" href="https://example.com/tags/rust/atom.xml"/>
-    <link rel="alternate" type="text/html" href="https://example.com/"/>
+    <link rel="self" type="application/atom+xml" href="https://hou.vercel.app/tags/rust/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://hou.vercel.app/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
     <updated>2025-10-27T00:00:00+00:00</updated>
-    <id>https://example.com/tags/rust/atom.xml</id>
+    <id>https://hou.vercel.app/tags/rust/atom.xml</id>
     <entry xml:lang="zh">
         <title>运行时动态加载延迟解析符号技术文档</title>
         <published>2025-10-27T00:00:00+00:00</published>
@@ -16,10 +16,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/"/>
-        <id>https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/"/>
+        <id>https://hou.vercel.app/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/</id>
         
-        <content type="html" xml:base="https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/">&lt;h2 id=&quot;gai-shu&quot;&gt;概述&lt;a class=&quot;zola-anchor&quot; href=&quot;#gai-shu&quot; aria-label=&quot;gai-shu&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/">&lt;h2 id=&quot;gai-shu&quot;&gt;概述&lt;a class=&quot;zola-anchor&quot; href=&quot;#gai-shu&quot; aria-label=&quot;gai-shu&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;运行时动态加载延迟解析符号（Runtime Dynamic Loading with Lazy Symbol Resolution）是一种在程序运行时动态加载和调用函数的技术。它通过 &lt;code&gt;GetProcAddress&lt;/code&gt; 等 API 在运行时查找函数地址，而不是在编译时静态链接，从而实现跨版本兼容和优雅降级。&lt;/p&gt;
 &lt;h2 id=&quot;he-xin-gai-nian&quot;&gt;核心概念&lt;a class=&quot;zola-anchor&quot; href=&quot;#he-xin-gai-nian&quot; aria-label=&quot;he-xin-gai-nian&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;h3 id=&quot;1-yan-chi-jie-xi-lazy-resolution&quot;&gt;1. 延迟解析（Lazy Resolution）&lt;a class=&quot;zola-anchor&quot; href=&quot;#1-yan-chi-jie-xi-lazy-resolution&quot; aria-label=&quot;1-yan-chi-jie-xi-lazy-resolution&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
@@ -215,10 +215,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/"/>
-        <id>https://example.com/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/"/>
+        <id>https://hou.vercel.app/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/</id>
         
-        <content type="html" xml:base="https://example.com/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/">&lt;h2 id=&quot;mu-lu-jie-gou&quot;&gt;目录结构&lt;a class=&quot;zola-anchor&quot; href=&quot;#mu-lu-jie-gou&quot; aria-label=&quot;mu-lu-jie-gou&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/">&lt;h2 id=&quot;mu-lu-jie-gou&quot;&gt;目录结构&lt;a class=&quot;zola-anchor&quot; href=&quot;#mu-lu-jie-gou&quot; aria-label=&quot;mu-lu-jie-gou&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;rust_ffi_demo/&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;├──&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; rust_dll_lib/&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6A737D, #6A737D);&quot;&gt;               #&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6A737D, #6A737D);&quot;&gt; DLL 工程&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;│&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;   ├──&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; Cargo.toml&lt;/span&gt;&lt;/span&gt;
@@ -413,10 +413,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/"/>
-        <id>https://example.com/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/"/>
+        <id>https://hou.vercel.app/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/</id>
         
-        <content type="html" xml:base="https://example.com/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/">&lt;p&gt;本文演示如何在 &lt;strong&gt;Rust&lt;/strong&gt; 中调用 &lt;strong&gt;C 语言函数（FFI）&lt;/strong&gt;，并传递字符串和数字参数。&lt;/p&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/">&lt;p&gt;本文演示如何在 &lt;strong&gt;Rust&lt;/strong&gt; 中调用 &lt;strong&gt;C 语言函数（FFI）&lt;/strong&gt;，并传递字符串和数字参数。&lt;/p&gt;
 &lt;hr /&gt;
 &lt;h2 id=&quot;yi-xiang-mu-jie-gou&quot;&gt;&lt;strong&gt;一、项目结构&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#yi-xiang-mu-jie-gou&quot; aria-label=&quot;yi-xiang-mu-jie-gou&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;rust_call_c/&lt;/span&gt;&lt;/span&gt;

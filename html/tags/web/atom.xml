@@ -2,11 +2,11 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh">
     <title>hou 的博客 - web</title>
     <subtitle>记录技术学习与生活思考</subtitle>
-    <link rel="self" type="application/atom+xml" href="https://example.com/tags/web/atom.xml"/>
-    <link rel="alternate" type="text/html" href="https://example.com/"/>
+    <link rel="self" type="application/atom+xml" href="https://hou.vercel.app/tags/web/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://hou.vercel.app/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
     <updated>2025-04-21T00:00:00+00:00</updated>
-    <id>https://example.com/tags/web/atom.xml</id>
+    <id>https://hou.vercel.app/tags/web/atom.xml</id>
     <entry xml:lang="zh">
         <title>【webcodecs】视频编码相关概念及接口</title>
         <published>2025-04-21T00:00:00+00:00</published>
@@ -16,15 +16,15 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/"/>
-        <id>https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/"/>
+        <id>https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/</id>
         
-        <content type="html" xml:base="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/">&lt;h1 id=&quot;yan-se-kong-jian&quot;&gt;颜色空间&lt;a class=&quot;zola-anchor&quot; href=&quot;#yan-se-kong-jian&quot; aria-label=&quot;yan-se-kong-jian&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/">&lt;h1 id=&quot;yan-se-kong-jian&quot;&gt;颜色空间&lt;a class=&quot;zola-anchor&quot; href=&quot;#yan-se-kong-jian&quot; aria-label=&quot;yan-se-kong-jian&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;h2 id=&quot;rgb&quot;&gt;&lt;strong&gt;RGB&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#rgb&quot; aria-label=&quot;rgb&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;RGB相对比较简单。顾名思义，它就是指图像的每一个像素都有R、G、B三个值。RGB是我们平常遇到最多的一种图像颜色空间，比如摄像头采集的原始图像就是RGB图像，且显示器显示的图像也是RGB图像。&lt;/p&gt;
 &lt;p&gt;一般来说，&lt;strong&gt;我们的RGB图像，每一个像素都是分别存储R、G、B三个值，且三个值依次排列存储&lt;/strong&gt;。比如对于一张8bit位深的RGB图，每个值占用一个字节。但是，需要注意的是RGB图像像素中R、G、B三个值并不一定是按R、G、B顺序排列的，也有可能是B、G、R顺序排列。&lt;/p&gt;
 &lt;p&gt;比如OpenCV就经常使用BGR的排列方式来存储图像，一般桌面采集的原始数据是BGR。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-08.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-08.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;虽然RGB比较简单，同时在图像处理的时候也经常会用到。但是在视频领域，我们更多地是使用YUV颜色空间来表示图像的。这是因为R、G、B三个颜色是有相关性的，所以不太方便做图像压缩编码。&lt;/p&gt;
 &lt;h2 id=&quot;yuv&quot;&gt;&lt;strong&gt;YUV&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#yuv&quot; aria-label=&quot;yuv&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;YUV跟RGB类似，也是一种颜色空间，最早主要是用于电视系统与模拟视频领域。现在视频领域基本都是使用YUV颜色空间。&lt;/p&gt;
@@ -33,9 +33,9 @@
 &lt;p&gt;但是考虑到兼容老的黑白电视机，如果使用RGB表示图像，那么黑白电视机就没办法播放。这是因为R、G、B三个通道都是彩色的，而Y、U、V就可以。因为黑白电视机可以使用Y分量，Y分量就是黑白图像，而且包含了图像的总体轮廓信息，只是没有色彩信息而已。&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;YUV主要分为YUV 4:4:4、YUV 4:2:2、YUV 4:2:0这几种常用的类型&lt;/strong&gt;。其中最常用的又是YUV 4:2:0。这三种类型的YUV主要的区别就是U、V分量像素点的个数和采集方式。&lt;/p&gt;
 &lt;p&gt;YUV 4:4:4就是每一个Y就对应一个U和一个V；而YUV 4:2:2则是每两个Y共用一个U、一个V；YUV 4:2:0则是每四个Y共用一个U、V。可以通过图片来清晰地看一下三种YUV类型的区别。具体如下图所示：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-04.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-04.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;总的来说：&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;YUV 4:4:4，每一个Y对应一组UV。&lt;/li&gt;
@@ -44,7 +44,7 @@
 &lt;/ol&gt;
 &lt;p&gt;4 x 4像素的YUV 4:2:0只需要24个字节相比RGB图像需要48个字节，存储的大小少了一半。也就是说，如果是8bit图像，RGB每一个像素需要3个字节。而YUV 4:2:0只需要1.5个字节。&lt;/p&gt;
 &lt;h1 id=&quot;webcodecs-he-xin-api&quot;&gt;&lt;strong&gt;WebCodecs 核心 API&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#webcodecs-he-xin-api&quot; aria-label=&quot;webcodecs-he-xin-api&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-05.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-05.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;视频&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;原始图像数据： &lt;a rel=&quot;external&quot; href=&quot;https://developer.mozilla.org/en-US/docs/Web/API/VideoFrame&quot;&gt;&lt;strong&gt;VideoFrame(opens new window)&lt;/strong&gt;&lt;/a&gt;&lt;/li&gt;
@@ -54,8 +54,8 @@
 &lt;/ul&gt;
 &lt;p&gt;数据转换关系：&lt;/p&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;VideoFrame -&amp;gt; VideoEncoder =&amp;gt; EncodedVideoChunk -&amp;gt; VideoDecoder =&amp;gt; VideoFrame&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-06.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-07.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-06.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-07.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;h1 id=&quot;webshi-pin-bian-ma&quot;&gt;web视频编码&lt;a class=&quot;zola-anchor&quot; href=&quot;#webshi-pin-bian-ma&quot; aria-label=&quot;webshi-pin-bian-ma&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;&lt;code&gt;WebCodecs&lt;/code&gt; 的首次发布在 &lt;strong&gt;2020年&lt;/strong&gt;。这个版本的目标是通过浏览器直接访问硬件加速的编码和解码功能，尤其是在低延迟视频应用（如 WebRTC）和媒体编辑应用中使用。&lt;/p&gt;
 &lt;h3 id=&quot;zhu-yao-te-xing&quot;&gt;主要特性：&lt;a class=&quot;zola-anchor&quot; href=&quot;#zhu-yao-te-xing&quot; aria-label=&quot;zhu-yao-te-xing&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
@@ -95,7 +95,7 @@
 &lt;li&gt;降低帧率，平均抽取丢掉多余帧；如 60FPS -&amp;gt; 30FPS，大概每两帧丢掉一帧不绘制&lt;/li&gt;
 &lt;li&gt;滤镜、抠图、特效等复杂图形处理；使用 WebGL 或 WebGPU&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;&lt;a href=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-01.html&quot;&gt;getH264.html&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-01.html&quot;&gt;getH264.html&lt;/a&gt;&lt;/p&gt;
 </content>
         
     </entry>
@@ -108,10 +108,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/audiodata-processing-in-webcodecs-api/"/>
-        <id>https://example.com/blog/audiodata-processing-in-webcodecs-api/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/audiodata-processing-in-webcodecs-api/"/>
+        <id>https://hou.vercel.app/blog/audiodata-processing-in-webcodecs-api/</id>
         
-        <content type="html" xml:base="https://example.com/blog/audiodata-processing-in-webcodecs-api/">&lt;h2 id=&quot;gai-shu&quot;&gt;概述&lt;a class=&quot;zola-anchor&quot; href=&quot;#gai-shu&quot; aria-label=&quot;gai-shu&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/audiodata-processing-in-webcodecs-api/">&lt;h2 id=&quot;gai-shu&quot;&gt;概述&lt;a class=&quot;zola-anchor&quot; href=&quot;#gai-shu&quot; aria-label=&quot;gai-shu&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;WebCodecs API 提供了对音频和视频数据的底层访问能力，其中 &lt;code&gt;AudioData&lt;/code&gt; 对象用于表示解码后的音频数据。&lt;code&gt;AudioData&lt;/code&gt; 支持两种数据存储格式：&lt;strong&gt;交错（Interleaved）&lt;/strong&gt; 和 &lt;strong&gt;分离（Planar）&lt;/strong&gt;。本文将详细讲解如何在这两种格式下拷贝音频数据、提取左右声道，并实现音量调整。&lt;/p&gt;
 &lt;h2 id=&quot;1-audiodata-de-ji-ben-shu-xing&quot;&gt;1. &lt;code&gt;AudioData&lt;/code&gt; 的基本属性&lt;a class=&quot;zola-anchor&quot; href=&quot;#1-audiodata-de-ji-ben-shu-xing&quot; aria-label=&quot;1-audiodata-de-ji-ben-shu-xing&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;&lt;code&gt;AudioData&lt;/code&gt; 对象包含以下关键属性：&lt;/p&gt;

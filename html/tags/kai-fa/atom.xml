@@ -2,11 +2,11 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh">
     <title>hou 的博客 - 开发</title>
     <subtitle>记录技术学习与生活思考</subtitle>
-    <link rel="self" type="application/atom+xml" href="https://example.com/tags/kai-fa/atom.xml"/>
-    <link rel="alternate" type="text/html" href="https://example.com/"/>
+    <link rel="self" type="application/atom+xml" href="https://hou.vercel.app/tags/kai-fa/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://hou.vercel.app/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
     <updated>2024-12-19T00:00:00+00:00</updated>
-    <id>https://example.com/tags/kai-fa/atom.xml</id>
+    <id>https://hou.vercel.app/tags/kai-fa/atom.xml</id>
     <entry xml:lang="zh">
         <title>window系统设置推拉流环境</title>
         <published>2024-12-19T00:00:00+00:00</published>
@@ -16,10 +16,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/window-system-sets-push-and-pull-stream-environment/"/>
-        <id>https://example.com/blog/window-system-sets-push-and-pull-stream-environment/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/window-system-sets-push-and-pull-stream-environment/"/>
+        <id>https://hou.vercel.app/blog/window-system-sets-push-and-pull-stream-environment/</id>
         
-        <content type="html" xml:base="https://example.com/blog/window-system-sets-push-and-pull-stream-environment/">&lt;h2 id=&quot;qian-yan&quot;&gt;前言&lt;a class=&quot;zola-anchor&quot; href=&quot;#qian-yan&quot; aria-label=&quot;qian-yan&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/window-system-sets-push-and-pull-stream-environment/">&lt;h2 id=&quot;qian-yan&quot;&gt;前言&lt;a class=&quot;zola-anchor&quot; href=&quot;#qian-yan&quot; aria-label=&quot;qian-yan&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;最近做web编解码相关的工作比较多，想要整体研究下web端的编解码能力，需要搭建一个本地的流媒体服务器，并且能推拉流，做开发验证。&lt;/p&gt;
 &lt;h2 id=&quot;liu-mei-ti-fu-wu-qi&quot;&gt;流媒体服务器&lt;a class=&quot;zola-anchor&quot; href=&quot;#liu-mei-ti-fu-wu-qi&quot; aria-label=&quot;liu-mei-ti-fu-wu-qi&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;使用 &lt;a rel=&quot;external&quot; href=&quot;https://www.npmjs.com/package/node-media-server&quot;&gt;node-media-server &lt;/a&gt;做一个简单的流媒体服务器&lt;/p&gt;
@@ -50,10 +50,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/summary-of-koffi-calling-windows-system-api/"/>
-        <id>https://example.com/blog/summary-of-koffi-calling-windows-system-api/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/summary-of-koffi-calling-windows-system-api/"/>
+        <id>https://hou.vercel.app/blog/summary-of-koffi-calling-windows-system-api/</id>
         
-        <content type="html" xml:base="https://example.com/blog/summary-of-koffi-calling-windows-system-api/">&lt;h1 id=&quot;jian-jie&quot;&gt;简介：&lt;a class=&quot;zola-anchor&quot; href=&quot;#jian-jie&quot; aria-label=&quot;jian-jie&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/summary-of-koffi-calling-windows-system-api/">&lt;h1 id=&quot;jian-jie&quot;&gt;简介：&lt;a class=&quot;zola-anchor&quot; href=&quot;#jian-jie&quot; aria-label=&quot;jian-jie&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https://koffi.dev/&quot;&gt;Koffi&lt;/a&gt; 是一个&lt;strong&gt;快速且易于使用的 Node.js C FFI 模块，也可以直接调用系统的c++接口。&lt;/strong&gt;&lt;/p&gt;
 &lt;h1 id=&quot;ping-mu-kuo-zhan-mo-shi&quot;&gt;屏幕扩展模式&lt;a class=&quot;zola-anchor&quot; href=&quot;#ping-mu-kuo-zhan-mo-shi&quot; aria-label=&quot;ping-mu-kuo-zhan-mo-shi&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;ol&gt;

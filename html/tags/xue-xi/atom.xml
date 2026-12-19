@@ -2,11 +2,11 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh">
     <title>hou 的博客 - 学习</title>
     <subtitle>记录技术学习与生活思考</subtitle>
-    <link rel="self" type="application/atom+xml" href="https://example.com/tags/xue-xi/atom.xml"/>
-    <link rel="alternate" type="text/html" href="https://example.com/"/>
+    <link rel="self" type="application/atom+xml" href="https://hou.vercel.app/tags/xue-xi/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://hou.vercel.app/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
     <updated>2026-09-09T00:00:00+00:00</updated>
-    <id>https://example.com/tags/xue-xi/atom.xml</id>
+    <id>https://hou.vercel.app/tags/xue-xi/atom.xml</id>
     <entry xml:lang="zh">
         <title>CMake 构建入门</title>
         <published>2026-09-09T00:00:00+00:00</published>
@@ -16,10 +16,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/cmake-gou-jian-ru-men/"/>
-        <id>https://example.com/blog/cmake-gou-jian-ru-men/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/cmake-gou-jian-ru-men/"/>
+        <id>https://hou.vercel.app/blog/cmake-gou-jian-ru-men/</id>
         
-        <content type="html" xml:base="https://example.com/blog/cmake-gou-jian-ru-men/">&lt;h2 id=&quot;wei-shen-me-xu-yao-cmake&quot;&gt;为什么需要 CMake&lt;a class=&quot;zola-anchor&quot; href=&quot;#wei-shen-me-xu-yao-cmake&quot; aria-label=&quot;wei-shen-me-xu-yao-cmake&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/cmake-gou-jian-ru-men/">&lt;h2 id=&quot;wei-shen-me-xu-yao-cmake&quot;&gt;为什么需要 CMake&lt;a class=&quot;zola-anchor&quot; href=&quot;#wei-shen-me-xu-yao-cmake&quot; aria-label=&quot;wei-shen-me-xu-yao-cmake&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;只写源码还不能直接得到 exe。还要告诉工具：&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;用哪个编译器（例如 Visual Studio 2019）&lt;/li&gt;
@@ -132,10 +132,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/"/>
-        <id>https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/"/>
+        <id>https://hou.vercel.app/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/</id>
         
-        <content type="html" xml:base="https://example.com/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/">&lt;h2 id=&quot;gai-shu&quot;&gt;概述&lt;a class=&quot;zola-anchor&quot; href=&quot;#gai-shu&quot; aria-label=&quot;gai-shu&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/yun-xing-shi-dong-tai-jia-zai-yan-chi-jie-xi-fu-hao-ji-shu-wen-dang/">&lt;h2 id=&quot;gai-shu&quot;&gt;概述&lt;a class=&quot;zola-anchor&quot; href=&quot;#gai-shu&quot; aria-label=&quot;gai-shu&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;运行时动态加载延迟解析符号（Runtime Dynamic Loading with Lazy Symbol Resolution）是一种在程序运行时动态加载和调用函数的技术。它通过 &lt;code&gt;GetProcAddress&lt;/code&gt; 等 API 在运行时查找函数地址，而不是在编译时静态链接，从而实现跨版本兼容和优雅降级。&lt;/p&gt;
 &lt;h2 id=&quot;he-xin-gai-nian&quot;&gt;核心概念&lt;a class=&quot;zola-anchor&quot; href=&quot;#he-xin-gai-nian&quot; aria-label=&quot;he-xin-gai-nian&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;h3 id=&quot;1-yan-chi-jie-xi-lazy-resolution&quot;&gt;1. 延迟解析（Lazy Resolution）&lt;a class=&quot;zola-anchor&quot; href=&quot;#1-yan-chi-jie-xi-lazy-resolution&quot; aria-label=&quot;1-yan-chi-jie-xi-lazy-resolution&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
@@ -331,10 +331,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/"/>
-        <id>https://example.com/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/"/>
+        <id>https://hou.vercel.app/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/</id>
         
-        <content type="html" xml:base="https://example.com/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/">&lt;h2 id=&quot;mu-lu-jie-gou&quot;&gt;目录结构&lt;a class=&quot;zola-anchor&quot; href=&quot;#mu-lu-jie-gou&quot; aria-label=&quot;mu-lu-jie-gou&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/rustdong-tai-lian-jie-ku-chuang-jian-ji-jia-zai-diao-yong/">&lt;h2 id=&quot;mu-lu-jie-gou&quot;&gt;目录结构&lt;a class=&quot;zola-anchor&quot; href=&quot;#mu-lu-jie-gou&quot; aria-label=&quot;mu-lu-jie-gou&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;rust_ffi_demo/&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;├──&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; rust_dll_lib/&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6A737D, #6A737D);&quot;&gt;               #&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6A737D, #6A737D);&quot;&gt; DLL 工程&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;│&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;   ├──&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; Cargo.toml&lt;/span&gt;&lt;/span&gt;
@@ -529,10 +529,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/"/>
-        <id>https://example.com/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/"/>
+        <id>https://hou.vercel.app/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/</id>
         
-        <content type="html" xml:base="https://example.com/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/">&lt;p&gt;本文演示如何在 &lt;strong&gt;Rust&lt;/strong&gt; 中调用 &lt;strong&gt;C 语言函数（FFI）&lt;/strong&gt;，并传递字符串和数字参数。&lt;/p&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/rust-diao-yong-c-han-shu-dai-zi-fu-chuan-yu-shu-zi-can-shu/">&lt;p&gt;本文演示如何在 &lt;strong&gt;Rust&lt;/strong&gt; 中调用 &lt;strong&gt;C 语言函数（FFI）&lt;/strong&gt;，并传递字符串和数字参数。&lt;/p&gt;
 &lt;hr /&gt;
 &lt;h2 id=&quot;yi-xiang-mu-jie-gou&quot;&gt;&lt;strong&gt;一、项目结构&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#yi-xiang-mu-jie-gou&quot; aria-label=&quot;yi-xiang-mu-jie-gou&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;rust_call_c/&lt;/span&gt;&lt;/span&gt;
@@ -642,10 +642,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/ban-xiao-shi-xue-hui-rust/"/>
-        <id>https://example.com/blog/ban-xiao-shi-xue-hui-rust/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/ban-xiao-shi-xue-hui-rust/"/>
+        <id>https://hou.vercel.app/blog/ban-xiao-shi-xue-hui-rust/</id>
         
-        <content type="html" xml:base="https://example.com/blog/ban-xiao-shi-xue-hui-rust/">&lt;h2 id=&quot;qian-yan&quot;&gt;前言&lt;a class=&quot;zola-anchor&quot; href=&quot;#qian-yan&quot; aria-label=&quot;qian-yan&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/ban-xiao-shi-xue-hui-rust/">&lt;h2 id=&quot;qian-yan&quot;&gt;前言&lt;a class=&quot;zola-anchor&quot; href=&quot;#qian-yan&quot; aria-label=&quot;qian-yan&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;翻译自&lt;a rel=&quot;external&quot; href=&quot;https://fasterthanli.me/articles/a-half-hour-to-learn-rust#the-let-keyword&quot;&gt;半小时学会 Rust &lt;/a&gt;；尝试涵盖尽可能多的 Rust 代码片段，并解释它们包含的关键词和符号的含义。&lt;/p&gt;
 &lt;h2 id=&quot;bian-liang-bang-ding&quot;&gt;变量绑定&lt;a class=&quot;zola-anchor&quot; href=&quot;#bian-liang-bang-ding&quot; aria-label=&quot;bian-liang-bang-ding&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;&lt;code&gt;let&lt;/code&gt; 引入变量绑定：&lt;/p&gt;
@@ -1916,10 +1916,10 @@ Rust编译器为本文中的所有错误提供了高质量的诊断（包括建�
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/"/>
-        <id>https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/"/>
+        <id>https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/</id>
         
-        <content type="html" xml:base="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/">&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/">&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;这是关于内存管理的多篇文章中的第六篇。你可能需要回过头去读第一部分，它涵盖了 C 语言，第二和第三部分涵盖了 C++，第四和第五部分涵盖了 Rust。C++的 RAII 和 Rust 在简化内存管理方面做了很多，但仍然迫使你必须不断思考如何使用内存（对于 Rust 来说更是如此）。很自然地会问，我们为什么要做所有这些工作，为什么计算机不能自己弄清楚。答案是它可以——但需要付出代价，这带给我们处理内存的另一种主要方法：自动内存管理/也称为垃圾回收。 &lt;a rel=&quot;external&quot; href=&quot;https://educatedguesswork.org/posts/memory-management-6/#fn1&quot;&gt;[1]&lt;/a&gt; 在这篇文章中，我想介绍垃圾回收的基本思想，并描述为现代垃圾回收系统提供基础的主要算法。&lt;/p&gt;
 &lt;h1 id=&quot;wo-men-xi-wang-you-shen-me-xing-wei&quot;&gt;&lt;strong&gt;我们希望有什么行为？&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#wo-men-xi-wang-you-shen-me-xing-wei&quot; aria-label=&quot;wo-men-xi-wang-you-shen-me-xing-wei&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;在 C 和 C++中，程序员负责两项主要的内存管理任务：&lt;/p&gt;
@@ -1998,10 +1998,10 @@ Memo 中的变量通常以字母和数字组成的字符串命名，首字符必
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/"/>
-        <id>https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/"/>
+        <id>https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/</id>
         
-        <content type="html" xml:base="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/">&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/">&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;这是关于内存管理的多篇文章中的第四篇。第一部分涵盖了内存分配的基础知识以及它在 C 语言中的工作原理，第二部分和第三部分介绍了 C++内存管理的基础知识，包括 RAII 和智能指针。这些工具在简化内存管理方面做了很多，但由于它们是在 C 语言较旧的手动管理核心上添加的，因此你最终得到的是一个系统，如果你正确地使用它，它大多是安全的，但如果你不小心，它很快就会变得不安全。接下来我想谈谈一种从一开始就设计为安全的语言，它不会让你变得不安全： &lt;a rel=&quot;external&quot; href=&quot;https://educatedguesswork.org/posts/memory-management-4/#fn1&quot;&gt;[1]&lt;/a&gt; Rust。我原本计划接下来讨论垃圾回收语言，但在花了很多时间了解 C++的工作原理之后，我决定先讨论 Rust，然后以垃圾回收作为结尾。&lt;/p&gt;
 &lt;h1 id=&quot;dan-yi-suo-you-quan&quot;&gt;&lt;strong&gt;单一所有权&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#dan-yi-suo-you-quan&quot; aria-label=&quot;dan-yi-suo-you-quan&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;与 C 和 C++——或我们即将探讨的任何其他语言不同，Rust 的基本设计概念是单一所有权。也就是说，&lt;/p&gt;
@@ -2350,7 +2350,7 @@ Memo 中的变量通常以字母和数字组成的字符串命名，首字符必
 &lt;p&gt;请注意，我们刚刚更改了标记为 &lt;strong&gt;&lt;code&gt;Changed code&lt;/code&gt;&lt;/strong&gt; 的行。其他部分都相同。直观地看，这个程序的预期结果应该是以下这样：
 &lt;code&gt;Numbers=[11, 2, 3, 5], Sum=11&lt;/code&gt;&lt;/p&gt;
 &lt;p&gt;这当然是一种可能的结果，但它不是唯一的结果，其他的结果都是不好的。要理解为什么，我们需要更仔细地看看内存中实际发生了什么。下图显示了 &lt;strong&gt;&lt;code&gt;do_something()&lt;/code&gt;&lt;/strong&gt; 开始时的状态：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;do_something()&lt;/code&gt; 开始时的内存布局&lt;/p&gt;
 &lt;p&gt;在左侧，我们看到传递给 &lt;strong&gt;&lt;code&gt;do_something()&lt;/code&gt;&lt;/strong&gt; 的两个参数：&lt;/p&gt;
 &lt;ul&gt;
@@ -2366,7 +2366,7 @@ Memo 中的变量通常以字母和数字组成的字符串命名，首字符必
 &lt;p&gt;&lt;strong&gt;&lt;code&gt;data_&lt;/code&gt;&lt;/strong&gt; 包含为向量元素分配的内存区域的地址， &lt;strong&gt;&lt;code&gt;len_&lt;/code&gt;&lt;/strong&gt; 包含向量中的元素数量， &lt;strong&gt;&lt;code&gt;size_&lt;/code&gt;&lt;/strong&gt; 包含 &lt;strong&gt;&lt;code&gt;data_&lt;/code&gt;&lt;/strong&gt; 区域的总大小。
 我们需要单独的 &lt;strong&gt;&lt;code&gt;size_&lt;/code&gt;&lt;/strong&gt; 和 &lt;strong&gt;&lt;code&gt;len_&lt;/code&gt;&lt;/strong&gt; 字段是为了让向量的扩展和缩减变得廉价。通常对于这种容器结构，你不会只为请求的初始元素数量分配足够的空间，而是会分配更多的空间（可能多一倍）。当你想要添加另一个元素时，你只需将其添加到区域的末尾并增加 &lt;strong&gt;&lt;code&gt;len_&lt;/code&gt;&lt;/strong&gt; [固定：2025-04-20]，但直到耗尽初始分配，你才需要分配更多内存。类似地，如果有人想要删除缓冲区的最后一个元素，你只需减少 &lt;strong&gt;&lt;code&gt;len_&lt;/code&gt;&lt;/strong&gt; ，为未来的插入留出一个空位。这里的想法是避免不必要的内存分配和复制。&lt;/p&gt;
 &lt;p&gt;当然，无论你过度分配多少，最终都会达到预分配缓冲区的末尾，那时你需要进行新的分配。 &lt;a rel=&quot;external&quot; href=&quot;https://educatedguesswork.org/posts/memory-management-4/#fn8&quot;&gt;[8]&lt;/a&gt; 在这里的情况就是这样，因为 &lt;strong&gt;&lt;code&gt;len_&lt;/code&gt;&lt;/strong&gt; 和 &lt;strong&gt;&lt;code&gt;size_&lt;/code&gt;&lt;/strong&gt; 是相同的，所以下一次插入将需要重新分配，结果如下所示：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;插入&lt;code&gt;5&lt;/code&gt;后的内存布局&lt;/p&gt;
 &lt;p&gt;如您所见，我们已为扩展的向量分配了一个新区域，并在末尾插入了新元素 &lt;strong&gt;&lt;code&gt;5&lt;/code&gt;&lt;/strong&gt; 。就 &lt;strong&gt;&lt;code&gt;numbers&lt;/code&gt;&lt;/strong&gt; 而言，这完全没问题；问题在于 &lt;strong&gt;&lt;code&gt;sum&lt;/code&gt;&lt;/strong&gt; ，它现在指向了旧的（ &lt;strong&gt;&lt;code&gt;free()ed&lt;/code&gt;&lt;/strong&gt; ）内存区域，该区域原本包含向量的内容，但现在可能包含任何内容，甚至可能被用于其他用途（例如，用于分配器账本）。当我们尝试向 &lt;strong&gt;&lt;code&gt;*sum&lt;/code&gt;&lt;/strong&gt; 写入时，这是一个典型的使用后释放问题，可能导致几乎任何结果（在 C/C++中这将是不确定行为），并可能轻易导致崩溃或漏洞。
 我想强调的是，这将是完全合法的 C++代码，编译器将非常乐意编译它：唯一导致问题的是我们知道 &lt;strong&gt;&lt;code&gt;.push()&lt;/code&gt;&lt;/strong&gt; 可能会引起重新分配，但你很容易有一个拒绝重新分配的固定大小容器，在这种情况下，这段代码将是安全的；它不安全的事实取决于编译器没有的信息。然而，这段代码并不是合法的 Rust。&lt;/p&gt;
@@ -2578,10 +2578,10 @@ Memo 中的变量通常以字母和数字组成的字符串命名，首字符必
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/"/>
-        <id>https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/"/>
+        <id>https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/</id>
         
-        <content type="html" xml:base="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/">&lt;p&gt;这是关于内存管理的系列文章的第五篇。你可能需要回过头去读第一部分，它涵盖了 C 语言，第二和第三部分涵盖了 C++，第四部分介绍了 Rust 的内存管理。在第四部分中，我们学习了 Rust 内存管理的基础，直到智能指针。在本篇中，我想探讨一些在 Rust 中进行严肃工作时需要进行的技巧。&lt;/p&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/">&lt;p&gt;这是关于内存管理的系列文章的第五篇。你可能需要回过头去读第一部分，它涵盖了 C 语言，第二和第三部分涵盖了 C++，第四部分介绍了 Rust 的内存管理。在第四部分中，我们学习了 Rust 内存管理的基础，直到智能指针。在本篇中，我想探讨一些在 Rust 中进行严肃工作时需要进行的技巧。&lt;/p&gt;
 &lt;h1 id=&quot;yi-wai-de-cao-zuo&quot;&gt;&lt;strong&gt;意外的操作&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#yi-wai-de-cao-zuo&quot; aria-label=&quot;yi-wai-de-cao-zuo&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;考虑以下简单的 Rust 代码：&lt;/p&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;rust&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#D73A49, #F97583);&quot;&gt;fn&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt; main&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
@@ -2980,7 +2980,7 @@ ust 中的 &lt;strong&gt;&lt;code&gt;for y in x&lt;/code&gt;&lt;/strong&gt; �
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;    println!&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;Photos &lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;{&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;:?&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;}&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; album&lt;/span&gt;&lt;span style=&quot;color: light-dark(#D73A49, #F97583);&quot;&gt;.&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;list_photos&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;果然，出问题的行是原始代码中的 &lt;strong&gt;&lt;code&gt;add_photo()&lt;/code&gt;&lt;/strong&gt; 第一次调用，而不是我们后来添加的新代码中的。后来添加的代码怎么会破坏先前的代码呢？&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;这里的答案是——令人惊讶的是——借用检查器。发生的情况是，在原始代码中，我们最后一次使用 &lt;strong&gt;&lt;code&gt;first_photo&lt;/code&gt;&lt;/strong&gt; 是在调用 &lt;strong&gt;&lt;code&gt;.scale()&lt;/code&gt;&lt;/strong&gt; 时，所以尽管它在调用 &lt;strong&gt;&lt;code&gt;.add_photo()&lt;/code&gt;&lt;/strong&gt; 时仍然在作用域内，借用检查器知道我们不会使用它，因此决定在更早的时间点它并不是真正活跃的，因此我们没有重复借用。在新代码中导致问题的原因是我们在第二次调用 &lt;strong&gt;&lt;code&gt;scale()&lt;/code&gt;&lt;/strong&gt; 时使用了 &lt;strong&gt;&lt;code&gt;first_photo&lt;/code&gt;&lt;/strong&gt; ，这意味着它必须在调用 &lt;strong&gt;&lt;code&gt;add_photo()&lt;/code&gt;&lt;/strong&gt; 时仍然活跃，从而导致了重复借用的错误。
 好的，我们已经知道问题所在。如何解决它呢？有几种选择。&lt;/p&gt;
 &lt;h1 id=&quot;diu-qi-bing-zhong-xin-jie-yong&quot;&gt;&lt;strong&gt;丢弃并重新借用&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#diu-qi-bing-zhong-xin-jie-yong&quot; aria-label=&quot;diu-qi-bing-zhong-xin-jie-yong&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
@@ -3076,9 +3076,9 @@ ust 中的 &lt;strong&gt;&lt;code&gt;for y in x&lt;/code&gt;&lt;/strong&gt; �
 &lt;h1 id=&quot;wei-shen-me-e-wei-shen-me&quot;&gt;&lt;strong&gt;为什么，哦为什么？&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#wei-shen-me-e-wei-shen-me&quot; aria-label=&quot;wei-shen-me-e-wei-shen-me&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;此时，你可能会问为什么 Rust 要这样折磨你？为什么我不能像在老式的 C++中那样做我想做的事？乍一看，原始的双重借用代码似乎是安全的。毕竟，我们并没有同时使用 &lt;strong&gt;&lt;code&gt;first_photo&lt;/code&gt;&lt;/strong&gt; 和 &lt;strong&gt;&lt;code&gt;album.add_photo()&lt;/code&gt;&lt;/strong&gt; ，它只是静静地在那里等待我们再次使用它。&lt;/p&gt;
 &lt;p&gt;但实际上这里发生的问题与之前的帖子中看到的是同一个问题： &lt;strong&gt;&lt;code&gt;first_photo&lt;/code&gt;&lt;/strong&gt; 是一个引用（指针），指向数组中的一个元素，如下所示：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;如果我们添加一张新照片，这会导致分配给数组或向量的内存重新调整大小（即使我们只是在末尾添加一个元素，也可能发生这种情况），那么突然 &lt;strong&gt;&lt;code&gt;first_photo&lt;/code&gt;&lt;/strong&gt; 就指向了未分配的内存区域，如下所示。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;如果 Rust 要保证安全，它不能允许这种情况发生，因此代码将无法编译。&lt;/p&gt;
 &lt;p&gt;重要的是要认识到，这种情况与句柄的逻辑情况相同：我们有一个引用（在一般意义上，而不是 Rust 的技术意义上），现在这个引用已经无效了。不同之处在于，句柄（在这个例子中是一个整数）是向量中的一个偏移量，而不是内存中某个随机区域的地址。这意味着只能发生两种情况中的一种：&lt;/p&gt;
 &lt;ol&gt;
@@ -3500,10 +3500,10 @@ ust 中的 &lt;strong&gt;&lt;code&gt;for y in x&lt;/code&gt;&lt;/strong&gt; �
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/"/>
-        <id>https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/"/>
+        <id>https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/</id>
         
-        <content type="html" xml:base="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/">&lt;h1 id=&quot;wei-shen-me-yao-shi-yong-zhi-zhen&quot;&gt;&lt;strong&gt;为什么要使用指针？&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#wei-shen-me-yao-shi-yong-zhi-zhen&quot; aria-label=&quot;wei-shen-me-yao-shi-yong-zhi-zhen&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/">&lt;h1 id=&quot;wei-shen-me-yao-shi-yong-zhi-zhen&quot;&gt;&lt;strong&gt;为什么要使用指针？&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#wei-shen-me-yao-shi-yong-zhi-zhen&quot; aria-label=&quot;wei-shen-me-yao-shi-yong-zhi-zhen&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;如果你想使用 RAII，需要在栈上存储一个实际的对象，而不是对象指针，因为如果对象在堆上，当函数退出时它不会被清理。这是一个令人烦恼的限制。&lt;/p&gt;
 &lt;p&gt;例如，假设我们想编写一个函数，用于对文件内容进行哈希处理，并返回一个包含哈希值的单个字符串。如果只有一个哈希函数，它可能看起来像这样：&lt;/p&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;cpp&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;std&lt;/span&gt;&lt;span&gt;::&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;string&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt; hash_file&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;std&lt;/span&gt;&lt;span&gt;::&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;string&lt;/span&gt;&lt;span style=&quot;color: light-dark(#E36209, #FFAB70);&quot;&gt; filename&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
@@ -3841,7 +3841,7 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  }&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;关键在于我们需要一个地方来存储引用计数，并且这个引用计数需要在不同实例之间共享，以便它们对引用有相同的看法。这意味着它不能存储在任何单个副本中，以防该副本超出作用域。相反，我们分配一个新的 &lt;strong&gt;&lt;code&gt;detail&lt;/code&gt;&lt;/strong&gt; 对象来存储引用计数，而每个 &lt;strong&gt;&lt;code&gt;SharedPtr&lt;/code&gt;&lt;/strong&gt; 实例都指向单个 &lt;strong&gt;&lt;code&gt;detail&lt;/code&gt;&lt;/strong&gt; 实例，就像这里展示的那样：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;两个指向同一对象的共享指针&lt;/p&gt;
 &lt;p&gt;在这种情况下，它也存储了所拥有对象的指针，尽管原则上这个指针也可以放在 &lt;strong&gt;&lt;code&gt;SharedPtr&lt;/code&gt;&lt;/strong&gt; 类中，每个对象都有自己的指针副本，这看起来是 Windows 所做的事情。&lt;/p&gt;
 &lt;h2 id=&quot;xun-huan-yin-yong&quot;&gt; &lt;strong&gt;循环引用&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#xun-huan-yin-yong&quot; aria-label=&quot;xun-huan-yin-yong&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
@@ -3908,7 +3908,7 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Child refct=1&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Parent refct=1&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;你可能已经猜到这里发生了什么，但如果还没有，按部就班地逐步分析并查看结构会有所帮助，如下面的图表所示。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;共享指针逐步详解。&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;首先，我们分配一个新的 &lt;strong&gt;&lt;code&gt;Parent&lt;/code&gt;&lt;/strong&gt; 实例，将其指针存储在局部智能指针变量 &lt;strong&gt;&lt;code&gt;parent&lt;/code&gt;&lt;/strong&gt; 中，引用计数=1。&lt;/li&gt;
@@ -4050,10 +4050,10 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/rust-zhong-wei-macos-da-bao-shuang-jia-gou-universal-er-jin-zhi-wen-jian/"/>
-        <id>https://example.com/blog/rust-zhong-wei-macos-da-bao-shuang-jia-gou-universal-er-jin-zhi-wen-jian/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/rust-zhong-wei-macos-da-bao-shuang-jia-gou-universal-er-jin-zhi-wen-jian/"/>
+        <id>https://hou.vercel.app/blog/rust-zhong-wei-macos-da-bao-shuang-jia-gou-universal-er-jin-zhi-wen-jian/</id>
         
-        <content type="html" xml:base="https://example.com/blog/rust-zhong-wei-macos-da-bao-shuang-jia-gou-universal-er-jin-zhi-wen-jian/">&lt;p&gt;macOS 的通用二进制文件（Universal Binaries）包含针对多种 CPU 架构的代码，使其能够在 Apple Silicon 和 Intel-based Mac 电脑上原生运行。&lt;/p&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/rust-zhong-wei-macos-da-bao-shuang-jia-gou-universal-er-jin-zhi-wen-jian/">&lt;p&gt;macOS 的通用二进制文件（Universal Binaries）包含针对多种 CPU 架构的代码，使其能够在 Apple Silicon 和 Intel-based Mac 电脑上原生运行。&lt;/p&gt;
 &lt;h2 id=&quot;tian-jia-mu-biao-jia-gou&quot;&gt;&lt;strong&gt;添加目标架构&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#tian-jia-mu-biao-jia-gou&quot; aria-label=&quot;tian-jia-mu-biao-jia-gou&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;首先，您需要使用 &lt;code&gt;rustup&lt;/code&gt; 添加 &lt;code&gt;aarch64-apple-darwin&lt;/code&gt; 目标，以便能够为 Apple Silicon 构建：&lt;/p&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;rustup&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; target&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; add&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; aarch64-apple-darwin&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&quot;gou-jian-bu-tong-jia-gou-de-er-jin-zhi-wen-jian&quot;&gt;&lt;strong&gt;构建不同架构的二进制文件&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#gou-jian-bu-tong-jia-gou-de-er-jin-zhi-wen-jian&quot; aria-label=&quot;gou-jian-bu-tong-jia-gou-de-er-jin-zhi-wen-jian&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
@@ -4107,10 +4107,10 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/bian-cheng-yu-yan-za-tan-cuo-wu-chu-li/"/>
-        <id>https://example.com/blog/bian-cheng-yu-yan-za-tan-cuo-wu-chu-li/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/bian-cheng-yu-yan-za-tan-cuo-wu-chu-li/"/>
+        <id>https://hou.vercel.app/blog/bian-cheng-yu-yan-za-tan-cuo-wu-chu-li/</id>
         
-        <content type="html" xml:base="https://example.com/blog/bian-cheng-yu-yan-za-tan-cuo-wu-chu-li/">&lt;h2 id=&quot;qian-yan&quot;&gt;前言&lt;a class=&quot;zola-anchor&quot; href=&quot;#qian-yan&quot; aria-label=&quot;qian-yan&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/bian-cheng-yu-yan-za-tan-cuo-wu-chu-li/">&lt;h2 id=&quot;qian-yan&quot;&gt;前言&lt;a class=&quot;zola-anchor&quot; href=&quot;#qian-yan&quot; aria-label=&quot;qian-yan&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;JavaScript 依赖于抛出异常来处理错误，而 Go 和 Rust 则将错误视为值。看起来好像微不足道，但是这个改变了一切。&lt;/p&gt;
 &lt;h2 id=&quot;javascript&quot;&gt;JavaScript&lt;a class=&quot;zola-anchor&quot; href=&quot;#javascript&quot; aria-label=&quot;javascript&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;h3 id=&quot;shi-li-dai-ma&quot;&gt;示例代码&lt;a class=&quot;zola-anchor&quot; href=&quot;#shi-li-dai-ma&quot; aria-label=&quot;shi-li-dai-ma&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
@@ -4203,10 +4203,10 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/"/>
-        <id>https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/"/>
+        <id>https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/</id>
         
-        <content type="html" xml:base="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/">&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/">&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;这是我的多部分 内存管理系列的第二篇文章。在第一部分中，我们涵盖了内存分配的基础知识以及它在 C 语言中的工作原理，其中程序员负责手动分配和释放内存。在本篇文章中，我们将开始探讨 C++ 中的内存管理，它提供了一些更加高级的功能。&lt;/p&gt;
 &lt;h2 id=&quot;bei-jing-c&quot;&gt;&lt;strong&gt;背景：C++&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#bei-jing-c&quot; aria-label=&quot;bei-jing-c&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;顾名思义，C++ 是 C 语言的衍生品。最初的 C++ 版本基本上是面向对象的 C 语言版本（&quot;带类的 C&quot;），但此时它已经存在了 40 多年，因此与原始版本差异非常显著（尽管现代 C 语言比 C++ 更接近原始 C 语言），并且积累了大量超出面向对象语言所想特征的功能，例如通过模板进行泛型编程和闭包（lambda）。&lt;/p&gt;
@@ -4540,7 +4540,7 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Square 1: 10 x 2&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Square 1: 10 x 10&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;等等，什么情况？大小不同但名称相同。这是因为当我们进行赋值时，我们只是赋值了指针的值而不是字符串的值（即 &lt;strong&gt;&lt;code&gt;r1.name == r2.name&lt;/code&gt;&lt;/strong&gt; ），所以 &lt;strong&gt;&lt;code&gt;r1.name&lt;/code&gt;&lt;/strong&gt; 和 &lt;strong&gt;&lt;code&gt;r2.name&lt;/code&gt;&lt;/strong&gt; 指向的是同一个对象。 &lt;strong&gt;&lt;code&gt;strcpy()&lt;/code&gt;&lt;/strong&gt; 只是覆盖了那块内存，结果两个对象都变成了 &lt;strong&gt;&lt;code&gt;name = &quot;Square&quot;&lt;/code&gt;&lt;/strong&gt; 。相比之下，因为 &lt;strong&gt;&lt;code&gt;width&lt;/code&gt;&lt;/strong&gt; 和 &lt;strong&gt;&lt;code&gt;height&lt;/code&gt;&lt;/strong&gt; 只是值，所以 &lt;strong&gt;&lt;code&gt;r1&lt;/code&gt;&lt;/strong&gt; 和 &lt;strong&gt;&lt;code&gt;r2&lt;/code&gt;&lt;/strong&gt; 中有不同的值，如下所示：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;这通常被称为&quot;浅拷贝&quot;，与&quot;深拷贝&quot;相对，在深拷贝的情况下， &lt;strong&gt;&lt;code&gt;r1&lt;/code&gt;&lt;/strong&gt; 和 &lt;strong&gt;&lt;code&gt;r2&lt;/code&gt;&lt;/strong&gt; 中会有两个不同的字符串。在这种情况下进行深拷贝显然需要为 &lt;strong&gt;&lt;code&gt;r2.name&lt;/code&gt;&lt;/strong&gt; 分配新的内存，然后将字符串的内容复制到其中（可能通过某种 API 如 &lt;strong&gt;&lt;code&gt;infallible_strdup&lt;/code&gt;&lt;/strong&gt; 进行）。如果我们想在 C 语言中实现深拷贝，需要显式地去做。例如：&lt;/p&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;c&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#D73A49, #F97583);&quot;&gt;void&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt; copy_rectangle&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;rectangle &lt;/span&gt;&lt;span style=&quot;color: light-dark(#D73A49, #F97583);&quot;&gt;*&lt;/span&gt;&lt;span style=&quot;color: light-dark(#E36209, #FFAB70);&quot;&gt;to&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span style=&quot;color: light-dark(#D73A49, #F97583);&quot;&gt; const&lt;/span&gt;&lt;span&gt; rectangle &lt;/span&gt;&lt;span style=&quot;color: light-dark(#D73A49, #F97583);&quot;&gt;*&lt;/span&gt;&lt;span style=&quot;color: light-dark(#E36209, #FFAB70);&quot;&gt;from&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    to&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;name&lt;/span&gt;&lt;span style=&quot;color: light-dark(#D73A49, #F97583);&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt; infallible_strdup&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;from&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;name&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
@@ -4548,7 +4548,7 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    to&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;height&lt;/span&gt;&lt;span style=&quot;color: light-dark(#D73A49, #F97583);&quot;&gt; =&lt;/span&gt;&lt;span&gt; from&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;height&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;结果看起来是这样的：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;h3 id=&quot;kao-bei-gou-zao-han-shu&quot;&gt;&lt;strong&gt;拷贝构造函数&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#kao-bei-gou-zao-han-shu&quot; aria-label=&quot;kao-bei-gou-zao-han-shu&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;默认情况下，C++也进行浅拷贝，但它提供了一个机制，让你能做得更好。当你从一个同类型的对象创建另一个 C++对象时，编译器会调用所谓的&quot;拷贝构造函数&quot;，这是新对象的一个特殊方法，它将你要拷贝的对象作为参数。例如，如果我们只想对 &lt;strong&gt;&lt;code&gt;Rectangle&lt;/code&gt;&lt;/strong&gt; 进行浅拷贝，它看起来会像这样（回想一下，在方法中成员变量的未限定名称仅指向当前对象）：&lt;/p&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;cpp&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;  Rectangle&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: light-dark(#D73A49, #F97583);&quot;&gt;const&lt;/span&gt;&lt;span&gt; Rectangle&lt;/span&gt;&lt;span style=&quot;color: light-dark(#D73A49, #F97583);&quot;&gt;&amp;amp;&lt;/span&gt;&lt;span&gt; other&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
@@ -4613,10 +4613,10 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/"/>
-        <id>https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/"/>
+        <id>https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/</id>
         
-        <content type="html" xml:base="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/">&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-12.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/">&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-12.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;最近我一直在写 Rust 代码，正如任何学习 Rust 的人都能告诉你的一样，学习 Rust 的一大过程是学会在其严格的内存模型内工作，这种模型禁止了许多在系统编程语言（如 C/C++）或动态语言（如 Python 或 JavaScript）中完全合法的操作。这让我开始思考实际发生了什么，以及 Rust 尝试维护哪些不变量。&lt;/p&gt;
 &lt;p&gt;在这系列文章中，我将逐步介绍软件系统中的内存管理逻辑，从简单的 C 语言内存管理开始，逐步过渡到更复杂的系统。本系列并不是要教授如何编写 C 代码、Rust 代码或其他任何语言的教程；而是要从底层的角度来探讨事物实际是如何工作的，而当我们只是试图编写代码时，通常会忽略这些底层细节。&lt;/p&gt;
 &lt;h2 id=&quot;cheng-xu-ru-he-shi-yong-nei-cun&quot;&gt;&lt;strong&gt;程序如何使用内存&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#cheng-xu-ru-he-shi-yong-nei-cun&quot; aria-label=&quot;cheng-xu-ru-he-shi-yong-nei-cun&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
@@ -4716,7 +4716,7 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;p&gt;然而，我们确实需要记住对象的起始位置，因为它们并不总是从 &lt;strong&gt;&lt;code&gt;0&lt;/code&gt;&lt;/strong&gt; 开始（如果我们有两个列表，或者一个列表和别的东西呢？）。那么我们该怎么做呢？&lt;/p&gt;
 &lt;h3 id=&quot;zhan&quot;&gt;&lt;strong&gt;栈&lt;/strong&gt; &lt;a class=&quot;zola-anchor&quot; href=&quot;#zhan&quot; aria-label=&quot;zhan&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;到目前为止，我一直将内存视为一个未加区分的表格，但实际上要复杂得多。虽然从硬件角度来看，内存基本上是未加区分的，但有一种传统的布局方式，如下图所示，该图来自 Geeksforgeeks：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;为了定位，请注意，地址零位于图的底部，更高的地址位于顶部。程序实际上被分成两部分：程序本身（称为“代码段”）。程序的数据还存储在两个不同的内存部分中，分别称为“堆栈”和“堆”。大致来说，它们的使用方式如下：&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;栈用于存储函数局部上下文中的固定大小数据。&lt;/li&gt;
@@ -4729,7 +4729,7 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;重要的是，这里的布局是固定的（由编译器决定的），所以我们不需要任何元数据来告诉我们这些东西的长度；编译器本身就知晓。&lt;/p&gt;
 &lt;p&gt;栈在内存中连续排列，每次函数调用都会扩展栈，增加一个与该函数相关的栈帧所需的足够空间，这取决于是哪个函数。由于技术原因，栈在内存中“向下”增长，即朝向较小的地址，因此被调用函数的地址低于调用函数的地址。以下图示显示了一个简单的示例。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-04.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-04.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;简单函数调用前后及过程中栈的变化&lt;/p&gt;
 &lt;p&gt;在图的左侧，我们看到我们处于函数 &lt;strong&gt;&lt;code&gt;f()&lt;/code&gt;&lt;/strong&gt; 的情况。栈仅由来自 &lt;strong&gt;&lt;code&gt;f()&lt;/code&gt;&lt;/strong&gt; 的栈组成。如果 &lt;strong&gt;&lt;code&gt;f()&lt;/code&gt;&lt;/strong&gt; 调用 &lt;strong&gt;&lt;code&gt;g()&lt;/code&gt;&lt;/strong&gt; ，则会为 &lt;strong&gt;&lt;code&gt;g()&lt;/code&gt;&lt;/strong&gt; 添加一个新的栈帧（技术术语：压栈），如图中间所示。然后当 &lt;strong&gt;&lt;code&gt;g()&lt;/code&gt;&lt;/strong&gt; 返回时，栈会缩小（技术术语：弹栈），使我们回到之前的状态。请注意，如果 &lt;strong&gt;&lt;code&gt;f()&lt;/code&gt;&lt;/strong&gt; 调用了一个不同的函数 &lt;strong&gt;&lt;code&gt;h()&lt;/code&gt;&lt;/strong&gt; ，它最终会停留在 &lt;strong&gt;&lt;code&gt;g()&lt;/code&gt;&lt;/strong&gt; 帧之前的位置，但大小可能不同，具体取决于它有多少局部变量。&lt;/p&gt;
 &lt;p&gt;你现在应该能够理解为什么栈不适合用于可变大小的对象：我们需要在函数被调用时分配栈帧，如果我们不知道栈中变量的大小，就无法做到这一点。虽然可以扩展栈帧，但这样做并不方便，因此我们需要在其他地方分配栈帧，这就是堆的作用。&lt;/p&gt;
@@ -4788,7 +4788,7 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    }&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;&lt;strong&gt;什么是缓冲区？&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;对于那些之前没听说过这个词的人来说，buffer 只是程序员术语，指的是用于临时存储数据的一块存储空间，就像在这个例子中我们读取一行数据然后迅速对其进行处理的情况。它也是指那个负责阻止在轨道末端自行停下的列车的装置的名字。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-05.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-05.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;这里已经有些可疑了，你注意到 &lt;strong&gt;&lt;code&gt;char line[1024]&lt;/code&gt;&lt;/strong&gt; 这一行吗？这是 C 语言表示&quot;创建一个名为 line 的缓冲区，其长度足以容纳 1024 个字符&quot;的语法。如前所述， &lt;strong&gt;&lt;code&gt;line&lt;/code&gt;&lt;/strong&gt; 必须是固定大小，而 1024 只是一个任意选择的数字，希望它足够大，能够容纳文件中的任何一行。 &lt;a rel=&quot;external&quot; href=&quot;https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn2&quot;&gt;[2]&lt;/a&gt; 但如果某一行更长怎么办？在这种情况下， &lt;strong&gt;&lt;code&gt;fgets()&lt;/code&gt;&lt;/strong&gt; 会将一行拆分成两部分，导致程序出错。正确的方法应该是继续读取，直到获得完整的行，但这会使程序更加复杂，所以我们就只能忍受这个缺陷，毕竟这是一个示例程序。&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;&lt;code&gt;fgets()&lt;/code&gt;&lt;/strong&gt; 成功时返回输入缓冲区的指针，在文件末尾（或任何错误）时返回零值（ &lt;strong&gt;&lt;code&gt;NULL&lt;/code&gt;&lt;/strong&gt; ），所以当我们测试 &lt;strong&gt;&lt;code&gt;l&lt;/code&gt;&lt;/strong&gt; 时，实际上是在测试文件末尾，此时循环退出。&lt;/p&gt;
 &lt;p&gt;此时，我们在 &lt;strong&gt;&lt;code&gt;line&lt;/code&gt;&lt;/strong&gt; 中有了文件的下一条行，但每次我们从文件中读取新行时都会覆盖这个缓冲区，所以我们需要将其存储在某个地方。我们使用 &lt;strong&gt;&lt;code&gt;lines&lt;/code&gt;&lt;/strong&gt; 变量来实现这一点，它被定义为：&lt;/p&gt;
@@ -4849,7 +4849,7 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;      abort&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6A737D, #6A737D);&quot;&gt; //&lt;/span&gt;&lt;span style=&quot;color: light-dark(#6A737D, #6A737D);&quot;&gt; We are out of memory so panic.&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    }&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;下面的图表应该有助于理解这里的数据结构：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-06.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-06.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;在左侧，我们有变量 &lt;strong&gt;&lt;code&gt;lines&lt;/code&gt;&lt;/strong&gt; 本身，它存储在栈的某个位置。它包含我们用于存储行列表的内存地址，即地址 &lt;strong&gt;&lt;code&gt;1024&lt;/code&gt;&lt;/strong&gt; 。该内存区域显示在图的中间。最后，在右侧，我们有每个存储行的独立区域。地址 &lt;strong&gt;&lt;code&gt;lines&lt;/code&gt;&lt;/strong&gt; 的内存区域存储它们的地址，每个地址依次排列。请注意，栈上没有指向这些区域的变量，它们只是由地址 &lt;strong&gt;&lt;code&gt;lines&lt;/code&gt;&lt;/strong&gt; 所指向区域中的地址所指向。&lt;/p&gt;
 &lt;h3 id=&quot;pai-xu-xing&quot;&gt;&lt;strong&gt;排序行&lt;/strong&gt; &lt;a class=&quot;zola-anchor&quot; href=&quot;#pai-xu-xing&quot; aria-label=&quot;pai-xu-xing&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;接下来我们要对行进行排序。这是由 &lt;strong&gt;&lt;code&gt;qsort()&lt;/code&gt;&lt;/strong&gt; 库函数完成的。&lt;/p&gt;
@@ -4862,7 +4862,7 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;li&gt;一个比较函数，它告诉 &lt;strong&gt;&lt;code&gt;qsort()&lt;/code&gt;&lt;/strong&gt; 两个对象的排序顺序。我在这里将跳过详细说明。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;&lt;code&gt;qsort()&lt;/code&gt;&lt;/strong&gt; 在原地对其参数进行排序，这意味着完成之后 &lt;strong&gt;&lt;code&gt;lines&lt;/code&gt;&lt;/strong&gt; 将被排序，如下所示：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-07.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-07.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;重要的是，这里唯一变化的是中间内存区域中由 &lt;strong&gt;&lt;code&gt;lines&lt;/code&gt;&lt;/strong&gt; 引用的值。实际字符串并未改变，仍然位于相同的内存区域；我们只是重新排列了 &lt;strong&gt;&lt;code&gt;lines&lt;/code&gt;&lt;/strong&gt; 中的指针，使其指向字符串的正确顺序。请注意，这个顺序不是由数值顺序决定的，而是由字符串的词法顺序决定的。这很方便，实际上也是必需的，因为 &lt;strong&gt;&lt;code&gt;qsort()&lt;/code&gt;&lt;/strong&gt; 对它正在排序的对象一无所知；它只知道如何将它们传递给比较函数，所以它所能做的只是像处理数字一样操作自己的数据，无论这些对象的实际语义是什么。&lt;/p&gt;
 &lt;h3 id=&quot;da-yin-jie-guo&quot;&gt;&lt;strong&gt;打印结果&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#da-yin-jie-guo&quot; aria-label=&quot;da-yin-jie-guo&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;经过这一切，我们准备好打印结果了。这相对简单，只需遍历 &lt;strong&gt;&lt;code&gt;lines&lt;/code&gt;&lt;/strong&gt; 中的条目并打印相应的字符串：&lt;/p&gt;
@@ -4937,16 +4937,16 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;p&gt;到目前为止，我们一直把 &lt;strong&gt;&lt;code&gt;malloc()&lt;/code&gt;&lt;/strong&gt; 当作一个黑盒来处理，这对大多数编程任务来说通常是足够的，但了解其内部运作机制会更有帮助。首先要明白的是 &lt;strong&gt;&lt;code&gt;malloc()&lt;/code&gt;&lt;/strong&gt; 并非魔法。事实上，你可以在 C 语言中编写自己的内存分配器（例如，Firefox 就使用自定义的分配器）。&lt;/p&gt;
 &lt;p&gt;在非常高的层面上，你应该将 &lt;strong&gt;&lt;code&gt;malloc()&lt;/code&gt;&lt;/strong&gt; 视为能够访问一个或多个大型的连续内存块，然后按需分配这些内存。在一个非常简单的计算机上， &lt;strong&gt;&lt;code&gt;malloc()&lt;/code&gt;&lt;/strong&gt; 将只能访问整个机器的内存，但在现代的多处理器操作系统上，它从操作系统获取内存块。为了我们的目的，最简单的方式是将其视为有一个大的连续内存块来使用。正如我所说，我们通常不会从内存位置 0 开始，所以我们就假设这个块从 1000 开始。
 下图显示了单次分配 200 字节后的情况，分配的部分用红色表示，未分配的空间用蓝色表示。这里发生的情况只是 &lt;strong&gt;&lt;code&gt;malloc(200)&lt;/code&gt;&lt;/strong&gt; 选择了第一个可用的内存区域，因为还没有内存被分配，所以这个区域位于块的起始位置。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-08.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-08.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;分配从地址 1000 开始，到地址 1199 结束，所以 &lt;strong&gt;&lt;code&gt;malloc()&lt;/code&gt;&lt;/strong&gt; 返回地址 &lt;strong&gt;&lt;code&gt;1000&lt;/code&gt;&lt;/strong&gt; ，该地址指向分配区域的起始位置。
 下一个图显示了两个额外的分配情况，一个大小为 400，一个大小为 200。再次，这是你所期望的：分配器只是选择最低可用的区域。如上所述，一个真实的分配器可能会留出一些额外空间来促进分配的增长，但为了示例的目的，我们尽量保持简单。设计快速内存分配器本身就是一个（复杂）的主题。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-09.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-09.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;到目前为止一切顺利，但当我们释放分配#2 时会发生什么？结果如下所示。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-10.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-10.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;我们有一个 400 字节的空闲内存空间。如果我们尝试再分配 200 字节，将会顺利执行，如下所示：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-11.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-11.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;但如果我们现在尝试再分配 400 字节，显然是装不下的，因此我们需要进入更高内存。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;随着程序运行时间增长，内存分配和释放，你往往会得到许多无法用大分配填满的小空隙，因此不得不分配更高层的内存区域。这被称为碎片化。在极端情况下，即使实际上有大量空闲空间，你也可能无法分配新的内存；只是这些空间并不以方便的形式存在。也有避免这种碎片化以及更高效地分配内存的技术，但它们超出了这里的讨论范围。&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;&lt;code&gt;malloc()&lt;/code&gt;&lt;/strong&gt; &lt;strong&gt;如何获得它的内存？&lt;/strong&gt;
@@ -4960,7 +4960,7 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;/ul&gt;
 &lt;p&gt;当你调用 &lt;strong&gt;&lt;code&gt;malloc()&lt;/code&gt;&lt;/strong&gt; 时，分配器会找到一个合适的区域并将其分配。当你调用 &lt;strong&gt;&lt;code&gt;free()&lt;/code&gt;&lt;/strong&gt; 时，它会将其添加到空闲列表中（或者如果它是最高分配，则调整最高分配值）。&lt;/p&gt;
 &lt;p&gt;有趣的是，并不总是需要存储每个分配内存块的列表。你可以这样做，但这意味着你需要某种数据结构，能够通过地址查找分配情况。人们通常的做法是，将每个分配的元数据作为头部直接存储在分配区域的之前。头部包含分配的大小，可能还有一些其他信息。例如，上面第一个分配可能看起来像这样：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;在这种情况下，返回 &lt;strong&gt;&lt;code&gt;malloc()&lt;/code&gt;&lt;/strong&gt; 会返回 &lt;strong&gt;&lt;code&gt;1100&lt;/code&gt;&lt;/strong&gt; 。（我将它画成 100 以使图形更易读，但希望你们不会在每次分配时浪费 100 字节的额外开销。）然后当你调用 &lt;strong&gt;&lt;code&gt;free(1100)&lt;/code&gt;&lt;/strong&gt; 时，分配器会从 &lt;strong&gt;&lt;code&gt;1000-1299&lt;/code&gt;&lt;/strong&gt; 中减去头部的大小并释放整个区域。这种方式之所以可行是因为 &lt;strong&gt;&lt;code&gt;free()&lt;/code&gt;&lt;/strong&gt; 无论如何都需要知道内存地址，所以没有必要存储它。如果你在某个未从 &lt;strong&gt;&lt;code&gt;malloc()&lt;/code&gt;&lt;/strong&gt; 返回的内存区域上调用 &lt;strong&gt;&lt;code&gt;free()&lt;/code&gt;&lt;/strong&gt; ，结果很可能是灾难性的，因为 &lt;strong&gt;&lt;code&gt;free()&lt;/code&gt;&lt;/strong&gt; 没有办法知道这是一个错误，它只会将你传递的指针之前的任何内容视为头部。如果这些数据是攻击者控制的，就很容易导致漏洞。&lt;/p&gt;
 &lt;h2 id=&quot;duo-ge-yin-yong-he-uaf&quot;&gt;&lt;strong&gt;多个引用和 UAF&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#duo-ge-yin-yong-he-uaf&quot; aria-label=&quot;duo-ge-yin-yong-he-uaf&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;让我们考虑一下我们一直在看的函数的一个微小修改，其中除了打印出所有行之外，我们改为按排序顺序返回最后一行。 &lt;a rel=&quot;external&quot; href=&quot;https://educatedguesswork.org/posts/memory-management-1/?continueFlag=400802b1ae23bc901f0f99bec59185aa#fn8&quot;&gt;[8]&lt;/a&gt; 经过大量简化，函数可能看起来像这样：&lt;/p&gt;
@@ -5004,15 +5004,15 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/"/>
-        <id>https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/"/>
+        <id>https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/</id>
         
-        <content type="html" xml:base="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/">&lt;h1 id=&quot;yan-se-kong-jian&quot;&gt;颜色空间&lt;a class=&quot;zola-anchor&quot; href=&quot;#yan-se-kong-jian&quot; aria-label=&quot;yan-se-kong-jian&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/">&lt;h1 id=&quot;yan-se-kong-jian&quot;&gt;颜色空间&lt;a class=&quot;zola-anchor&quot; href=&quot;#yan-se-kong-jian&quot; aria-label=&quot;yan-se-kong-jian&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;h2 id=&quot;rgb&quot;&gt;&lt;strong&gt;RGB&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#rgb&quot; aria-label=&quot;rgb&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;RGB相对比较简单。顾名思义，它就是指图像的每一个像素都有R、G、B三个值。RGB是我们平常遇到最多的一种图像颜色空间，比如摄像头采集的原始图像就是RGB图像，且显示器显示的图像也是RGB图像。&lt;/p&gt;
 &lt;p&gt;一般来说，&lt;strong&gt;我们的RGB图像，每一个像素都是分别存储R、G、B三个值，且三个值依次排列存储&lt;/strong&gt;。比如对于一张8bit位深的RGB图，每个值占用一个字节。但是，需要注意的是RGB图像像素中R、G、B三个值并不一定是按R、G、B顺序排列的，也有可能是B、G、R顺序排列。&lt;/p&gt;
 &lt;p&gt;比如OpenCV就经常使用BGR的排列方式来存储图像，一般桌面采集的原始数据是BGR。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-08.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-08.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;虽然RGB比较简单，同时在图像处理的时候也经常会用到。但是在视频领域，我们更多地是使用YUV颜色空间来表示图像的。这是因为R、G、B三个颜色是有相关性的，所以不太方便做图像压缩编码。&lt;/p&gt;
 &lt;h2 id=&quot;yuv&quot;&gt;&lt;strong&gt;YUV&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#yuv&quot; aria-label=&quot;yuv&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;YUV跟RGB类似，也是一种颜色空间，最早主要是用于电视系统与模拟视频领域。现在视频领域基本都是使用YUV颜色空间。&lt;/p&gt;
@@ -5021,9 +5021,9 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;p&gt;但是考虑到兼容老的黑白电视机，如果使用RGB表示图像，那么黑白电视机就没办法播放。这是因为R、G、B三个通道都是彩色的，而Y、U、V就可以。因为黑白电视机可以使用Y分量，Y分量就是黑白图像，而且包含了图像的总体轮廓信息，只是没有色彩信息而已。&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;YUV主要分为YUV 4:4:4、YUV 4:2:2、YUV 4:2:0这几种常用的类型&lt;/strong&gt;。其中最常用的又是YUV 4:2:0。这三种类型的YUV主要的区别就是U、V分量像素点的个数和采集方式。&lt;/p&gt;
 &lt;p&gt;YUV 4:4:4就是每一个Y就对应一个U和一个V；而YUV 4:2:2则是每两个Y共用一个U、一个V；YUV 4:2:0则是每四个Y共用一个U、V。可以通过图片来清晰地看一下三种YUV类型的区别。具体如下图所示：&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-04.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-02.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-03.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-04.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;总的来说：&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;YUV 4:4:4，每一个Y对应一组UV。&lt;/li&gt;
@@ -5032,7 +5032,7 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;/ol&gt;
 &lt;p&gt;4 x 4像素的YUV 4:2:0只需要24个字节相比RGB图像需要48个字节，存储的大小少了一半。也就是说，如果是8bit图像，RGB每一个像素需要3个字节。而YUV 4:2:0只需要1.5个字节。&lt;/p&gt;
 &lt;h1 id=&quot;webcodecs-he-xin-api&quot;&gt;&lt;strong&gt;WebCodecs 核心 API&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#webcodecs-he-xin-api&quot; aria-label=&quot;webcodecs-he-xin-api&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-05.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-05.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;视频&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;原始图像数据： &lt;a rel=&quot;external&quot; href=&quot;https://developer.mozilla.org/en-US/docs/Web/API/VideoFrame&quot;&gt;&lt;strong&gt;VideoFrame(opens new window)&lt;/strong&gt;&lt;/a&gt;&lt;/li&gt;
@@ -5042,8 +5042,8 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;/ul&gt;
 &lt;p&gt;数据转换关系：&lt;/p&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;VideoFrame -&amp;gt; VideoEncoder =&amp;gt; EncodedVideoChunk -&amp;gt; VideoDecoder =&amp;gt; VideoFrame&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-06.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-07.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-06.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-07.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;h1 id=&quot;webshi-pin-bian-ma&quot;&gt;web视频编码&lt;a class=&quot;zola-anchor&quot; href=&quot;#webshi-pin-bian-ma&quot; aria-label=&quot;webshi-pin-bian-ma&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;&lt;code&gt;WebCodecs&lt;/code&gt; 的首次发布在 &lt;strong&gt;2020年&lt;/strong&gt;。这个版本的目标是通过浏览器直接访问硬件加速的编码和解码功能，尤其是在低延迟视频应用（如 WebRTC）和媒体编辑应用中使用。&lt;/p&gt;
 &lt;h3 id=&quot;zhu-yao-te-xing&quot;&gt;主要特性：&lt;a class=&quot;zola-anchor&quot; href=&quot;#zhu-yao-te-xing&quot; aria-label=&quot;zhu-yao-te-xing&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
@@ -5083,7 +5083,7 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;li&gt;降低帧率，平均抽取丢掉多余帧；如 60FPS -&amp;gt; 30FPS，大概每两帧丢掉一帧不绘制&lt;/li&gt;
 &lt;li&gt;滤镜、抠图、特效等复杂图形处理；使用 WebGL 或 WebGPU&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;&lt;a href=&quot;https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-01.html&quot;&gt;getH264.html&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/asset-01.html&quot;&gt;getH264.html&lt;/a&gt;&lt;/p&gt;
 </content>
         
     </entry>
@@ -5096,10 +5096,10 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/webcodecs-introduction/"/>
-        <id>https://example.com/blog/webcodecs-introduction/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/webcodecs-introduction/"/>
+        <id>https://hou.vercel.app/blog/webcodecs-introduction/</id>
         
-        <content type="html" xml:base="https://example.com/blog/webcodecs-introduction/">&lt;p&gt;&lt;em&gt;本文大部分翻译至&lt;/em&gt; &lt;a rel=&quot;external&quot; href=&quot;https://github.com/w3c/webcodecs/blob/main/explainer.md#webcodecs-explainer&quot;&gt;&lt;em&gt;&lt;strong&gt;WebCodecs Explainer&lt;/strong&gt;&lt;/em&gt;&lt;/a&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/webcodecs-introduction/">&lt;p&gt;&lt;em&gt;本文大部分翻译至&lt;/em&gt; &lt;a rel=&quot;external&quot; href=&quot;https://github.com/w3c/webcodecs/blob/main/explainer.md#webcodecs-explainer&quot;&gt;&lt;em&gt;&lt;strong&gt;WebCodecs Explainer&lt;/strong&gt;&lt;/em&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;h1 id=&quot;web-yin-shi-pin-li-shi-jie-duan&quot;&gt;&lt;strong&gt;Web 音视频历史阶段&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#web-yin-shi-pin-li-shi-jie-duan&quot; aria-label=&quot;web-yin-shi-pin-li-shi-jie-duan&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;ol&gt;
 &lt;li&gt;荒芜 时代Web 不支持流媒体，PC 硬件标配光驱，软件标配本地播放器用户：下载电影然后离线观看&lt;/li&gt;
@@ -5109,7 +5109,7 @@ C++ 内置了多种不同的智能指针类型，但首先我想看看你实际�
 &lt;/ol&gt;
 &lt;h1 id=&quot;web-yin-shi-pin-xian-zhuang&quot;&gt;&lt;strong&gt;Web 音视频现状&lt;/strong&gt;&lt;a class=&quot;zola-anchor&quot; href=&quot;#web-yin-shi-pin-xian-zhuang&quot; aria-label=&quot;web-yin-shi-pin-xian-zhuang&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;&lt;strong&gt;音视频工作流程&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://example.com/blog/webcodecs-introduction/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://hou.vercel.app/blog/webcodecs-introduction/asset-01.png&quot; alt=&quot;image.png&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;编解码是整个链路中最消耗计算资源的，在 WebCodecs 之前 Web 技术栈缺失可控编解码的能力。&lt;/p&gt;
 &lt;p&gt;其中解封装、解码、播放能力被统一封装进了 HTMLMediaElement、MSE 等 API 中，所以在网页中播放音视频基本没问题；&lt;/p&gt;
 &lt;p&gt;但因为没有开放底层数据控制或操作能力，像视频帧处理、播放缓冲区控制等功能是难以或无法实现。&lt;/p&gt;

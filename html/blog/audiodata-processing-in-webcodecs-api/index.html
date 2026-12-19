@@ -8,17 +8,17 @@
   <title>WebCodecs API 中的 AudioData 处理 · hou 的博客</title>
   <meta name="description" content="WebCodecs API 中的 AudioData 处理：数据拷贝与音量调整">
   <meta name="author" content="hou">
-  <link rel="canonical" href="https://example.com/blog/audiodata-processing-in-webcodecs-api/">
+  <link rel="canonical" href="https://hou.vercel.app/blog/audiodata-processing-in-webcodecs-api/">
   <meta property="og:site_name" content="hou 的博客">
   <meta property="og:title" content="WebCodecs API 中的 AudioData 处理">
   <meta property="og:description" content="WebCodecs API 中的 AudioData 处理：数据拷贝与音量调整">
-  <meta property="og:url" content="https://example.com/blog/audiodata-processing-in-webcodecs-api/">
+  <meta property="og:url" content="https://hou.vercel.app/blog/audiodata-processing-in-webcodecs-api/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh">
-  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta property="og:image" content="https://hou.vercel.app/void-card.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
-  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://hou.vercel.app/atom.xml">
+  <link rel="stylesheet" href="https://hou.vercel.app/void.css?h=ae64888e36986617e80d">
 <meta property="article:published_time" content="2025-02-14">
 <meta property="article:tag" content="总结">
 <meta property="article:tag" content="web">
@@ -28,21 +28,21 @@
   "@type": "BlogPosting",
   "headline": "WebCodecs API 中的 AudioData 处理",
   "description": "WebCodecs API 中的 AudioData 处理：数据拷贝与音量调整",
-  "url": "https://example.com/blog/audiodata-processing-in-webcodecs-api/",
-  "mainEntityOfPage": "https://example.com/blog/audiodata-processing-in-webcodecs-api/",
+  "url": "https://hou.vercel.app/blog/audiodata-processing-in-webcodecs-api/",
+  "mainEntityOfPage": "https://hou.vercel.app/blog/audiodata-processing-in-webcodecs-api/",
   "inLanguage": "zh",
   "datePublished": "2025-02-14",
   "dateModified": "2025-02-14",
   "wordCount": 1018,
   "keywords": ["总结","web"]
 ,
-  "image": "https://example.com/void-card.png",
+  "image": "https://hou.vercel.app/void-card.png",
   "author": [{"@type": "Person", "name": "hou"}],
   "citation": [
     {"@type": "CreativeWork", "name": "AudioData", "url": "https://developer.mozilla.org/en-US/docs/Web/API/AudioData"}
   ],
   "isPartOf": [
-    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://hou.vercel.app/"}
   ]
 }
 </script><script type="application/ld+json">
@@ -50,9 +50,9 @@
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
-    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
-    {"@type": "ListItem", "position": 3, "name": "WebCodecs API 中的 AudioData 处理", "item": "https://example.com/blog/audiodata-processing-in-webcodecs-api/"}
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://hou.vercel.app/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://hou.vercel.app/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "WebCodecs API 中的 AudioData 处理", "item": "https://hou.vercel.app/blog/audiodata-processing-in-webcodecs-api/"}
   ]
 }
 </script>
@@ -61,12 +61,12 @@
 </head>
 <body>
   <header>
-    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <a class="home" href="https://hou.vercel.app/" aria-label="hou 的博客"></a>
     <nav aria-label="Main">
-      <a href="https://example.com/blog/">归档</a>
-      <a href="https://example.com/tags/">标签</a>
-      <a href="https://example.com/search/">搜索</a>
-      <a href="https://example.com/about/">关于</a>
+      <a href="https://hou.vercel.app/blog/">归档</a>
+      <a href="https://hou.vercel.app/tags/">标签</a>
+      <a href="https://hou.vercel.app/search/">搜索</a>
+      <a href="https://hou.vercel.app/about/">关于</a>
       <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
     </nav>
   </header>
@@ -77,8 +77,8 @@
   <time datetime="2025-02-14">2025.02.14</time>
   <small>· 3 分钟</small>
   <div class="tags">
-    <a href="https://example.com/tags/zong-jie/">#总结</a>
-    <a href="https://example.com/tags/web/">#web</a>
+    <a href="https://hou.vercel.app/tags/zong-jie/">#总结</a>
+    <a href="https://hou.vercel.app/tags/web/">#web</a>
   </div>
   <div class="prose"><h2 id="gai-shu">概述<a class="zola-anchor" href="#gai-shu" aria-label="gai-shu"></a></h2>
 <p>WebCodecs API 提供了对音频和视频数据的底层访问能力，其中 <code>AudioData</code> 对象用于表示解码后的音频数据。<code>AudioData</code> 支持两种数据存储格式：<strong>交错（Interleaved）</strong> 和 <strong>分离（Planar）</strong>。本文将详细讲解如何在这两种格式下拷贝音频数据、提取左右声道，并实现音量调整。</p>
@@ -253,11 +253,11 @@
 <section class="meta-block">
   <h2 class="label">另见</h2>
   <ol class="nearby">
-    <li><a href="https://example.com/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/">【webcodecs】视频编码相关概念及接口</a></li>
-    <li><a href="https://example.com/blog/tauriru-men-ji-shi-yong-zong-jie/">Tauri入门及使用总结</a></li>
-    <li><a href="https://example.com/blog/windowsshang-gou-jian-rustcheng-xu-dong-tai-lian-jie-ku-que-shi-wen-ti-jie-jue-fang-an/">windows上构建rust程序，动态链接库缺失问题解决方案</a></li>
-    <li><a href="https://example.com/blog/webcodecs-introduction/">【webcodecs】概览及介绍</a></li>
-    <li><a href="https://example.com/blog/the-principle-and-implementation-of-wasapi-collection-and-playback-under-windows/">Windows 下 WASAPI 采集与播放的原理及实现</a></li>
+    <li><a href="https://hou.vercel.app/blog/shi-pin-bian-ma-xiang-guan-gai-nian-ji-jie-kou/">【webcodecs】视频编码相关概念及接口</a></li>
+    <li><a href="https://hou.vercel.app/blog/tauriru-men-ji-shi-yong-zong-jie/">Tauri入门及使用总结</a></li>
+    <li><a href="https://hou.vercel.app/blog/windowsshang-gou-jian-rustcheng-xu-dong-tai-lian-jie-ku-que-shi-wen-ti-jie-jue-fang-an/">windows上构建rust程序，动态链接库缺失问题解决方案</a></li>
+    <li><a href="https://hou.vercel.app/blog/webcodecs-introduction/">【webcodecs】概览及介绍</a></li>
+    <li><a href="https://hou.vercel.app/blog/the-principle-and-implementation-of-wasapi-collection-and-playback-under-windows/">Windows 下 WASAPI 采集与播放的原理及实现</a></li>
   </ol>
 </section>
 
@@ -265,7 +265,7 @@
 
   </main>
   <footer>
-    <a href="https://example.com/atom.xml">订阅</a>
+    <a href="https://hou.vercel.app/atom.xml">订阅</a>
   </footer>
   <script>
     (() => {

@@ -2,11 +2,11 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh">
     <title>hou 的博客 - CPP</title>
     <subtitle>记录技术学习与生活思考</subtitle>
-    <link rel="self" type="application/atom+xml" href="https://example.com/tags/cpp/atom.xml"/>
-    <link rel="alternate" type="text/html" href="https://example.com/"/>
+    <link rel="self" type="application/atom+xml" href="https://hou.vercel.app/tags/cpp/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://hou.vercel.app/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
     <updated>2026-09-09T00:00:00+00:00</updated>
-    <id>https://example.com/tags/cpp/atom.xml</id>
+    <id>https://hou.vercel.app/tags/cpp/atom.xml</id>
     <entry xml:lang="zh">
         <title>CMake 构建入门</title>
         <published>2026-09-09T00:00:00+00:00</published>
@@ -16,10 +16,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/cmake-gou-jian-ru-men/"/>
-        <id>https://example.com/blog/cmake-gou-jian-ru-men/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/cmake-gou-jian-ru-men/"/>
+        <id>https://hou.vercel.app/blog/cmake-gou-jian-ru-men/</id>
         
-        <content type="html" xml:base="https://example.com/blog/cmake-gou-jian-ru-men/">&lt;h2 id=&quot;wei-shen-me-xu-yao-cmake&quot;&gt;为什么需要 CMake&lt;a class=&quot;zola-anchor&quot; href=&quot;#wei-shen-me-xu-yao-cmake&quot; aria-label=&quot;wei-shen-me-xu-yao-cmake&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/cmake-gou-jian-ru-men/">&lt;h2 id=&quot;wei-shen-me-xu-yao-cmake&quot;&gt;为什么需要 CMake&lt;a class=&quot;zola-anchor&quot; href=&quot;#wei-shen-me-xu-yao-cmake&quot; aria-label=&quot;wei-shen-me-xu-yao-cmake&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;只写源码还不能直接得到 exe。还要告诉工具：&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;用哪个编译器（例如 Visual Studio 2019）&lt;/li&gt;

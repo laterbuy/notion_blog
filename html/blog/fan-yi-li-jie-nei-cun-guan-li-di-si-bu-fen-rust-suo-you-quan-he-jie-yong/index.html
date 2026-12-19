@@ -8,17 +8,17 @@
   <title>【翻译】理解内存管理，第四部分：Rust 所有权和借用 · hou 的博客</title>
   <meta name="description" content="【翻译】理解内存管理，第四部分：Rust 所有权和借用">
   <meta name="author" content="hou">
-  <link rel="canonical" href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/">
+  <link rel="canonical" href="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/">
   <meta property="og:site_name" content="hou 的博客">
   <meta property="og:title" content="【翻译】理解内存管理，第四部分：Rust 所有权和借用">
   <meta property="og:description" content="【翻译】理解内存管理，第四部分：Rust 所有权和借用">
-  <meta property="og:url" content="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/">
+  <meta property="og:url" content="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh">
-  <meta property="og:image" content="https://example.com/void-card.png">
+  <meta property="og:image" content="https://hou.vercel.app/void-card.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://example.com/atom.xml">
-  <link rel="stylesheet" href="https://example.com/void.css?h=ae64888e36986617e80d">
+  <link rel="alternate" type="application/atom+xml" title="hou 的博客" href="https://hou.vercel.app/atom.xml">
+  <link rel="stylesheet" href="https://hou.vercel.app/void.css?h=ae64888e36986617e80d">
 <meta property="article:published_time" content="2025-08-26">
 <meta property="article:tag" content="学习">
 <meta property="article:tag" content="内存管理">
@@ -28,15 +28,15 @@
   "@type": "BlogPosting",
   "headline": "【翻译】理解内存管理，第四部分：Rust 所有权和借用",
   "description": "【翻译】理解内存管理，第四部分：Rust 所有权和借用",
-  "url": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/",
-  "mainEntityOfPage": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/",
+  "url": "https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/",
+  "mainEntityOfPage": "https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/",
   "inLanguage": "zh",
   "datePublished": "2025-08-26",
   "dateModified": "2025-08-26",
   "wordCount": 10752,
   "keywords": ["学习","内存管理"]
 ,
-  "image": "https://example.com/void-card.png",
+  "image": "https://hou.vercel.app/void-card.png",
   "author": [{"@type": "Person", "name": "hou"}],
   "citation": [
     {"@type": "CreativeWork", "name": "[1]", "url": "https://educatedguesswork.org/posts/memory-management-4/#fn1"}
@@ -47,7 +47,7 @@
     ,{"@type": "CreativeWork", "name": "[12]", "url": "https://educatedguesswork.org/posts/memory-management-4/#fn12"}
   ],
   "isPartOf": [
-    {"@type": "Blog", "name": "hou 的博客", "url": "https://example.com/"}
+    {"@type": "Blog", "name": "hou 的博客", "url": "https://hou.vercel.app/"}
   ]
 }
 </script><script type="application/ld+json">
@@ -55,9 +55,9 @@
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://example.com/"},
-    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://example.com/blog/"},
-    {"@type": "ListItem", "position": 3, "name": "【翻译】理解内存管理，第四部分：Rust 所有权和借用", "item": "https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/"}
+    {"@type": "ListItem", "position": 1, "name": "hou 的博客", "item": "https://hou.vercel.app/"},
+    {"@type": "ListItem", "position": 2, "name": "归档", "item": "https://hou.vercel.app/blog/"},
+    {"@type": "ListItem", "position": 3, "name": "【翻译】理解内存管理，第四部分：Rust 所有权和借用", "item": "https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/"}
   ]
 }
 </script>
@@ -66,12 +66,12 @@
 </head>
 <body>
   <header>
-    <a class="home" href="https://example.com/" aria-label="hou 的博客"></a>
+    <a class="home" href="https://hou.vercel.app/" aria-label="hou 的博客"></a>
     <nav aria-label="Main">
-      <a href="https://example.com/blog/">归档</a>
-      <a href="https://example.com/tags/">标签</a>
-      <a href="https://example.com/search/">搜索</a>
-      <a href="https://example.com/about/">关于</a>
+      <a href="https://hou.vercel.app/blog/">归档</a>
+      <a href="https://hou.vercel.app/tags/">标签</a>
+      <a href="https://hou.vercel.app/search/">搜索</a>
+      <a href="https://hou.vercel.app/about/">关于</a>
       <button class="scheme" type="button" aria-label="切换深色/浅色模式" hidden></button>
     </nav>
   </header>
@@ -82,10 +82,10 @@
   <time datetime="2025-08-26">2025.08.26</time>
   <small>· 25 分钟</small>
   <div class="tags">
-    <a href="https://example.com/tags/xue-xi/">#学习</a>
-    <a href="https://example.com/tags/nei-cun-guan-li/">#内存管理</a>
+    <a href="https://hou.vercel.app/tags/xue-xi/">#学习</a>
+    <a href="https://hou.vercel.app/tags/nei-cun-guan-li/">#内存管理</a>
   </div>
-  <div class="prose"><p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/asset-03.png" alt="image.png" /></p>
+  <div class="prose"><p><img src="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/asset-03.png" alt="image.png" /></p>
 <p>这是关于内存管理的多篇文章中的第四篇。第一部分涵盖了内存分配的基础知识以及它在 C 语言中的工作原理，第二部分和第三部分介绍了 C++内存管理的基础知识，包括 RAII 和智能指针。这些工具在简化内存管理方面做了很多，但由于它们是在 C 语言较旧的手动管理核心上添加的，因此你最终得到的是一个系统，如果你正确地使用它，它大多是安全的，但如果你不小心，它很快就会变得不安全。接下来我想谈谈一种从一开始就设计为安全的语言，它不会让你变得不安全： <a rel="external" href="https://educatedguesswork.org/posts/memory-management-4/#fn1">[1]</a><a class="cite" href="#ref-1" aria-label="源码 1">[1]</a> Rust。我原本计划接下来讨论垃圾回收语言，但在花了很多时间了解 C++的工作原理之后，我决定先讨论 Rust，然后以垃圾回收作为结尾。</p>
 <h1 id="dan-yi-suo-you-quan"><strong>单一所有权</strong><a class="zola-anchor" href="#dan-yi-suo-you-quan" aria-label="dan-yi-suo-you-quan"></a></h1>
 <p>与 C 和 C++——或我们即将探讨的任何其他语言不同，Rust 的基本设计概念是单一所有权。也就是说，</p>
@@ -434,7 +434,7 @@
 <p>请注意，我们刚刚更改了标记为 <strong><code>Changed code</code></strong> 的行。其他部分都相同。直观地看，这个程序的预期结果应该是以下这样：
 <code>Numbers=[11, 2, 3, 5], Sum=11</code></p>
 <p>这当然是一种可能的结果，但它不是唯一的结果，其他的结果都是不好的。要理解为什么，我们需要更仔细地看看内存中实际发生了什么。下图显示了 <strong><code>do_something()</code></strong> 开始时的状态：</p>
-<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/asset-01.png" alt="image.png" /></p>
+<p><img src="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/asset-01.png" alt="image.png" /></p>
 <p><code>do_something()</code> 开始时的内存布局</p>
 <p>在左侧，我们看到传递给 <strong><code>do_something()</code></strong> 的两个参数：</p>
 <ul>
@@ -450,7 +450,7 @@
 <p><strong><code>data_</code></strong> 包含为向量元素分配的内存区域的地址， <strong><code>len_</code></strong> 包含向量中的元素数量， <strong><code>size_</code></strong> 包含 <strong><code>data_</code></strong> 区域的总大小。
 我们需要单独的 <strong><code>size_</code></strong> 和 <strong><code>len_</code></strong> 字段是为了让向量的扩展和缩减变得廉价。通常对于这种容器结构，你不会只为请求的初始元素数量分配足够的空间，而是会分配更多的空间（可能多一倍）。当你想要添加另一个元素时，你只需将其添加到区域的末尾并增加 <strong><code>len_</code></strong> [固定：2025-04-20]，但直到耗尽初始分配，你才需要分配更多内存。类似地，如果有人想要删除缓冲区的最后一个元素，你只需减少 <strong><code>len_</code></strong> ，为未来的插入留出一个空位。这里的想法是避免不必要的内存分配和复制。</p>
 <p>当然，无论你过度分配多少，最终都会达到预分配缓冲区的末尾，那时你需要进行新的分配。 <a rel="external" href="https://educatedguesswork.org/posts/memory-management-4/#fn8">[8]</a><a class="cite" href="#ref-4" aria-label="源码 4">[4]</a> 在这里的情况就是这样，因为 <strong><code>len_</code></strong> 和 <strong><code>size_</code></strong> 是相同的，所以下一次插入将需要重新分配，结果如下所示：</p>
-<p><img src="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/asset-02.png" alt="image.png" /></p>
+<p><img src="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-si-bu-fen-rust-suo-you-quan-he-jie-yong/asset-02.png" alt="image.png" /></p>
 <p>插入<code>5</code>后的内存布局</p>
 <p>如您所见，我们已为扩展的向量分配了一个新区域，并在末尾插入了新元素 <strong><code>5</code></strong> 。就 <strong><code>numbers</code></strong> 而言，这完全没问题；问题在于 <strong><code>sum</code></strong> ，它现在指向了旧的（ <strong><code>free()ed</code></strong> ）内存区域，该区域原本包含向量的内容，但现在可能包含任何内容，甚至可能被用于其他用途（例如，用于分配器账本）。当我们尝试向 <strong><code>*sum</code></strong> 写入时，这是一个典型的使用后释放问题，可能导致几乎任何结果（在 C/C++中这将是不确定行为），并可能轻易导致崩溃或漏洞。
 我想强调的是，这将是完全合法的 C++代码，编译器将非常乐意编译它：唯一导致问题的是我们知道 <strong><code>.push()</code></strong> 可能会引起重新分配，但你很容易有一个拒绝重新分配的固定大小容器，在这种情况下，这段代码将是安全的；它不安全的事实取决于编译器没有的信息。然而，这段代码并不是合法的 Rust。</p>
@@ -668,11 +668,11 @@
 <section class="meta-block">
   <h2 class="label">另见</h2>
   <ol class="nearby">
-    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/">【翻译】理解内存管理，第六部分：基础垃圾回收</a></li>
-    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/">【翻译】理解内存管理，第五部分：与 Rust 战斗</a></li>
-    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/">【翻译】理解内存管理，第三部分：C++智能指针</a></li>
-    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/">【翻译】理解内存管理，第二部分：C++和 RAII</a></li>
-    <li><a href="https://example.com/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/">【翻译】理解内存管理，第一部分：C 语言</a></li>
+    <li><a href="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-liu-bu-fen-ji-chu-la-ji-hui-shou/">【翻译】理解内存管理，第六部分：基础垃圾回收</a></li>
+    <li><a href="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-wu-bu-fen-yu-rust-zhan-dou/">【翻译】理解内存管理，第五部分：与 Rust 战斗</a></li>
+    <li><a href="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-san-c-zhi-neng-zhi-zhen/">【翻译】理解内存管理，第三部分：C++智能指针</a></li>
+    <li><a href="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-er-bu-fen-c-he-raii/">【翻译】理解内存管理，第二部分：C++和 RAII</a></li>
+    <li><a href="https://hou.vercel.app/blog/fan-yi-li-jie-nei-cun-guan-li-di-yi-bu-fen-c-yu-yan/">【翻译】理解内存管理，第一部分：C 语言</a></li>
   </ol>
 </section>
 
@@ -680,7 +680,7 @@
 
   </main>
   <footer>
-    <a href="https://example.com/atom.xml">订阅</a>
+    <a href="https://hou.vercel.app/atom.xml">订阅</a>
   </footer>
   <script>
     (() => {

@@ -2,11 +2,11 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh">
     <title>hou 的博客 - Electron</title>
     <subtitle>记录技术学习与生活思考</subtitle>
-    <link rel="self" type="application/atom+xml" href="https://example.com/tags/electron/atom.xml"/>
-    <link rel="alternate" type="text/html" href="https://example.com/"/>
+    <link rel="self" type="application/atom+xml" href="https://hou.vercel.app/tags/electron/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://hou.vercel.app/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
     <updated>2024-12-30T00:00:00+00:00</updated>
-    <id>https://example.com/tags/electron/atom.xml</id>
+    <id>https://hou.vercel.app/tags/electron/atom.xml</id>
     <entry xml:lang="zh">
         <title>electron鼠标穿透兼容linux方案</title>
         <published>2024-12-30T00:00:00+00:00</published>
@@ -16,10 +16,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/electron-setignoremouseevents-linux/"/>
-        <id>https://example.com/blog/electron-setignoremouseevents-linux/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/electron-setignoremouseevents-linux/"/>
+        <id>https://hou.vercel.app/blog/electron-setignoremouseevents-linux/</id>
         
-        <content type="html" xml:base="https://example.com/blog/electron-setignoremouseevents-linux/">&lt;h1 id=&quot;bei-jing&quot;&gt;背景&lt;a class=&quot;zola-anchor&quot; href=&quot;#bei-jing&quot; aria-label=&quot;bei-jing&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/electron-setignoremouseevents-linux/">&lt;h1 id=&quot;bei-jing&quot;&gt;背景&lt;a class=&quot;zola-anchor&quot; href=&quot;#bei-jing&quot; aria-label=&quot;bei-jing&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;electron中有一个处理鼠标穿透的API: &lt;strong&gt;&lt;code&gt;win.setIgnoreMouseEvents(ignore[, options])&lt;/code&gt;&lt;/strong&gt; &lt;strong&gt;,&lt;/strong&gt; 可以忽略窗口内的所有鼠标事件；在设置已经忽略鼠标事件时，可是使用第二个参数&lt;code&gt;forward&lt;/code&gt; 设置为 true时，把鼠标移动消息给 Chromium，这样Chromium就可以监听到鼠标事件，并根据条件判断何时禁止鼠标穿透。&lt;/p&gt;
 &lt;h1 id=&quot;wen-ti&quot;&gt;问题&lt;a class=&quot;zola-anchor&quot; href=&quot;#wen-ti&quot; aria-label=&quot;wen-ti&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;&lt;strong&gt;&lt;code&gt;win.setIgnoreMouseEvents(ignore[, options])&lt;/code&gt;&lt;/strong&gt; 的第二个参数只支持在_&lt;strong&gt;macOS和Windows&lt;/strong&gt;_；在Linux上不支持，相当于在linux上设置鼠标穿透后，无法再根据鼠标的事件让鼠标回到Chromium上。&lt;/p&gt;
@@ -110,10 +110,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="https://example.com/blog/summary-of-electron-development-issues/"/>
-        <id>https://example.com/blog/summary-of-electron-development-issues/</id>
+        <link rel="alternate" type="text/html" href="https://hou.vercel.app/blog/summary-of-electron-development-issues/"/>
+        <id>https://hou.vercel.app/blog/summary-of-electron-development-issues/</id>
         
-        <content type="html" xml:base="https://example.com/blog/summary-of-electron-development-issues/">&lt;h1 id=&quot;tou-ming-chuang-kou-chuan-tou&quot;&gt;透明窗口穿透&lt;a class=&quot;zola-anchor&quot; href=&quot;#tou-ming-chuang-kou-chuan-tou&quot; aria-label=&quot;tou-ming-chuang-kou-chuan-tou&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
+        <content type="html" xml:base="https://hou.vercel.app/blog/summary-of-electron-development-issues/">&lt;h1 id=&quot;tou-ming-chuang-kou-chuan-tou&quot;&gt;透明窗口穿透&lt;a class=&quot;zola-anchor&quot; href=&quot;#tou-ming-chuang-kou-chuan-tou&quot; aria-label=&quot;tou-ming-chuang-kou-chuan-tou&quot;&gt;&lt;/a&gt;&lt;/h1&gt;
 &lt;p&gt;electron设置透明窗口后需要处理鼠标穿透到桌面，有以下两种方式：&lt;/p&gt;
 &lt;h2 id=&quot;tou-ming-chuang-kou-she-zhi-shu-biao-chuan-tou&quot;&gt;透明窗口设置鼠标穿透&lt;a class=&quot;zola-anchor&quot; href=&quot;#tou-ming-chuang-kou-she-zhi-shu-biao-chuan-tou&quot; aria-label=&quot;tou-ming-chuang-kou-she-zhi-shu-biao-chuan-tou&quot;&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;使用&lt;code&gt;setIgnoreMouseEvents&lt;/code&gt; 处理，核心代码：&lt;/p&gt;
