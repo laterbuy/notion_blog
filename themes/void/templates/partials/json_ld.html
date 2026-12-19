@@ -1,0 +1,59 @@
+{#- Structured data for search and answer engines: a post when the page is dated, a plain page
+    otherwise. Expects `page`, and `meta_description` and `meta_image` from the base template. -#}
+{%- set authors = page.authors or ([site_author] if site_author else []) -%}
+{%- set series_name = page.taxonomies?.series?[0] -%}
+{%- set tags = page.taxonomies?.tags or [] -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "{{ "BlogPosting" if page.date else "WebPage" }}",
+  "headline": {{ page.title | json_encode | safe }},
+  "description": {{ meta_description | json_encode | safe }},
+  "url": {{ page.permalink | json_encode | safe }},
+  "mainEntityOfPage": {{ page.permalink | json_encode | safe }},
+  "inLanguage": {{ lang | json_encode | safe }}
+  {%- if page.date %},
+  "datePublished": {{ page.date | json_encode | safe }},
+  "dateModified": {{ (page.updated or page.date) | json_encode | safe }},
+  "wordCount": {{ page.word_count }}
+  {%- endif %}
+  {%- if tags %},
+  "keywords": {{ tags | json_encode | safe }}
+  {%- endif %}
+,
+  "image": {{ meta_image | json_encode | safe }}
+  {%- if authors %},
+  "author": [{% for author in authors %}{"@type": "Person", "name": {{ author | json_encode | safe }}{% if author == site_author and site_author_url %}, "url": {{ site_author_url | json_encode | safe }}{% endif %}}{% if not loop.last %}, {% endif %}{% endfor %}]
+  {%- endif %}
+  {%- set sources_as = "json" %}
+  {%- include "partials/sources.html" %}
+  {%- if series_name and page.extra?.series_order %},
+  "position": {{ page.extra.series_order }}
+  {%- endif %},
+  "isPartOf": [
+    {%- if series_name %}
+    {"@type": "CreativeWorkSeries", "name": {{ series_name | json_encode | safe }}, "url": {{ get_taxonomy_url(kind="series", term=series_name, lang=lang) | json_encode | safe }}},
+    {%- endif %}
+    {"@type": "{{ "Blog" if page.date else "WebSite" }}", "name": {{ config.title | json_encode | safe }}, "url": {{ home_url | json_encode | safe }}}
+  ]
+}
+</script>
+{#- Where the page is in the site, from the homepage down, for the path search engines show -#}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": {{ config.title | json_encode | safe }}, "item": {{ home_url | json_encode | safe }}}
+    {%- set_global place = 1 %}
+    {%- for ancestor in page.ancestors %}
+    {%- set above = get_section(path=ancestor) %}
+    {%- if above.title and above.permalink != home_url %}
+    {%- set_global place = place + 1 %},
+    {"@type": "ListItem", "position": {{ place }}, "name": {{ above.title | json_encode | safe }}, "item": {{ above.permalink | json_encode | safe }}}
+    {%- endif %}
+    {%- endfor %},
+    {"@type": "ListItem", "position": {{ place + 1 }}, "name": {{ page.title | json_encode | safe }}, "item": {{ page.permalink | json_encode | safe }}}
+  ]
+}
+</script>

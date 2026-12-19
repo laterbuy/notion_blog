@@ -1,0 +1,65 @@
+{#- Where to read on: the notes picked in `extra.related`, then the nearest of the other notes,
+    nearest first. A note is near when it links to this one or shares its tags, and a tag shared
+    by few notes brings two notes closer than a tag shared by many. The notes of the series of
+    the page are left to the list of the series. Expects `page` and `series_name`. -#}
+{%- set shown = 5 %}
+{%- set picked = page.extra?.related or [] %}
+{%- set tags = page.taxonomies?.tags or [] %}
+
+{#- Permalinks hold no space: a space ends each of them in these two lists -#}
+{%- set picked_links = "" %}
+{%- for path in picked %}
+{%- set note = get_page(path=path) %}
+{%- set_global picked_links = picked_links ~ note.permalink ~ " " %}
+{%- endfor %}
+{%- set linking_here = "" %}
+{%- for backlink in page.backlinks %}
+{%- set_global linking_here = linking_here ~ backlink.permalink ~ " " %}
+{%- endfor %}
+
+{#- What a shared tag is worth, in the order of `tags`: a thousand over the notes it holds -#}
+{%- set tag_weights = "" %}
+{%- for tag in tags %}
+{%- set tag_term = get_taxonomy_term(kind="tags", term=tag, lang=lang) %}
+{%- set holding = tag_term.pages | length %}
+{%- set_global tag_weights = tag_weights ~ ((1000 / holding) | round | int) ~ " " %}
+{%- endfor %}
+{%- set tag_weights = tag_weights | trim | split(pat=" ") %}
+
+{#- One sortable key per near note: its score, its date to settle ties, its place in the list -#}
+{%- set posts_section = get_section(path=posts_path) %}
+{%- set candidates = posts_section.pages %}
+{%- set keys = "" %}
+{%- for candidate in candidates %}
+{%- set mark = candidate.permalink ~ " " %}
+{%- set in_series = series_name and candidate.taxonomies?.series?[0] == series_name %}
+{%- if candidate.permalink != page.permalink and not in_series and not picked_links is containing(pat=mark) %}
+{%- set_global score = 1000 if linking_here is containing(pat=mark) else 0 %}
+{%- for tag in tags %}
+{%- if tag in (candidate.taxonomies?.tags or []) %}
+{%- set_global score = score + (tag_weights[loop.index0] | int) %}
+{%- endif %}
+{%- endfor %}
+{%- if score > 0 %}
+{%- set_global keys = keys ~ (100000 + score) ~ "|" ~ (candidate.date or "") ~ "|" ~ loop.index0 ~ " " %}
+{%- endif %}
+{%- endif %}
+{%- endfor %}
+{%- set room = shown - (picked | length) %}
+{%- set nearest = (keys | trim | split(pat=" ") | sort | reverse)[:room] if keys and room > 0 else [] %}
+
+{%- if picked or nearest %}
+<section class="meta-block">
+  <h2 class="label">{{ word.see_also }}</h2>
+  <ol class="nearby">
+    {%- for path in picked %}
+    {%- set note = get_page(path=path) %}
+    <li><a href="{{ note.permalink | safe }}">{{ note.title }}</a></li>
+    {%- endfor %}
+    {%- for key in nearest %}
+    {%- set note = candidates[(key | split(pat="|") | last) | int] %}
+    <li><a href="{{ note.permalink | safe }}">{{ note.title }}</a></li>
+    {%- endfor %}
+  </ol>
+</section>
+{%- endif %}

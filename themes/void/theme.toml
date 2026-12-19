@@ -1,0 +1,42 @@
+name = "void"
+description = "A theme for notes, drawn with dots, dark or light with the system: series, tags, references and nearby notes, with no script file and no web font"
+license = "MIT"
+homepage = "https://github.com/1eedaegon/zola-theme-void"
+tags = ["blog", "minimal", "dark", "light", "series", "math", "multilingual", "search"]
+min_version = "0.23.0"
+demo = "https://1eedaegon.github.io/zola-theme-void/"
+
+[extra]
+# The section listed on the homepage
+posts_section = "posts/_index.md"
+# Links of the header. A `url` is either a path of the site or a full URL.
+nav = [
+    { name = "series", url = "series" },
+    { name = "tags", url = "tags" },
+    { name = "about", url = "about" },
+]
+# Author of the pages that do not set `authors`. Left empty on a site served at `name.github.io`,
+# it is `name`.
+author = ""
+# Where the author can be found, for search engines. Left empty on a site served at
+# `name.github.io`, it is `https://github.com/name`.
+author_url = ""
+# The codes Google Search Console and Naver Search Advisor give to prove the site is yours
+google_site_verification = ""
+naver_site_verification = ""
+# The small label above the title of the homepage
+eyebrow = "notes"
+# The page that searches, as a path from the content directory: "search.md". When it is set, the
+# homepage asks for words above its list and hands them to that page.
+search_page = ""
+# How many notes the homepage lists before it sends to the section for the rest. 0 lists them all.
+home_limit = 0
+# Whether every note opens with the list of its headings. A note asks for its own with `toc = true`.
+toc = false
+# The picture of link previews, for the pages that do not set their own: a file of the site or a
+# full URL. Left empty, it is the card of the theme.
+image = ""
+
+[author]
+name = "1eedaegon"
+homepage = "https://github.com/1eedaegon"

@@ -1,0 +1,112 @@
+{#- What makes a search form of the page answer as the reader types. Two kinds of form:
+
+    - `data-filter` holds a selector: the form hides the elements it matches that lack the words.
+      Nothing is loaded.
+    - `data-index` holds the address of the index Zola wrote: the form lists the notes that hold
+      the words in `.search-results`, and hides `.listing` meanwhile. `data-scope` can point to a
+      JSON list of addresses, to look in these notes only.
+
+    The index is fetched once, when the reader first comes to the field, and each note is put
+    in lower case once. Typing waits a moment before it searches, and at most thirty notes are
+    shown. -#}
+<script>
+  (() => {
+    const form = document.querySelector("form.search[data-filter], form.search[data-index]");
+    if (!form) return;
+    const input = form.querySelector("input");
+    const SHOWN = 30;
+    const AROUND = 60;
+    const WAIT = 80;
+    form.hidden = false;
+    form.addEventListener("submit", (event) => event.preventDefault());
+
+    if (form.dataset.filter) {
+      const items = [...document.querySelectorAll(form.dataset.filter)];
+      input.addEventListener("input", () => {
+        const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+        for (const item of items) {
+          const text = item.textContent.toLowerCase();
+          item.hidden = !words.every((word) => text.includes(word));
+        }
+      });
+      return;
+    }
+
+    const results = document.querySelector(".search-results");
+    const status = document.querySelector(".search-status");
+    const listing = document.querySelector(".listing");
+    const scope = form.dataset.scope ? new Set(JSON.parse(document.querySelector(form.dataset.scope).textContent)) : null;
+    let notes = null;
+    let loading = null;
+    let timer = 0;
+
+    // The index also lists sections and pages without a text: only what has a text is a note
+    const load = () =>
+      (loading ||= fetch(form.dataset.index)
+        .then((response) => response.json())
+        .then((index) => {
+          notes = index
+            .filter((entry) => entry.body && (!scope || scope.has(entry.url)))
+            .map((entry) => {
+              // The description is in the index when the site asks for it: it is searched too
+              const text = (entry.description ? entry.description + " " : "") + entry.body;
+              return { entry, text, title: entry.title.toLowerCase(), body: text.toLowerCase() };
+            });
+        }));
+
+    // A note is found when it holds every word, wherever in a word: this is what finds a
+    // Korean noun under its particle. A word found in a title counts more than one in the text.
+    const search = (query) => {
+      const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!words.length) return [];
+      const found = [];
+      for (const note of notes) {
+        if (!words.every((word) => note.title.includes(word) || note.body.includes(word))) continue;
+        found.push({ note, inTitle: words.filter((word) => note.title.includes(word)).length, word: words[0] });
+      }
+      return found.sort((a, b) => b.inTitle - a.inTitle).slice(0, SHOWN);
+    };
+
+    const excerpt = ({ note, word }) => {
+      const at = Math.max(0, note.body.indexOf(word));
+      const from = Math.max(0, at - AROUND);
+      return (from > 0 ? "…" : "") + note.text.slice(from, at + AROUND * 2).replace(/\s+/g, " ").trim();
+    };
+
+    const show = () => {
+      const query = input.value.trim();
+      const found = query ? search(query) : [];
+      results.replaceChildren(
+        ...found.map((hit) => {
+          const item = document.createElement("li");
+          const row = document.createElement("div");
+          const link = document.createElement("a");
+          const text = document.createElement("small");
+          row.className = "row";
+          link.href = hit.note.entry.url;
+          link.textContent = hit.note.entry.title;
+          text.textContent = excerpt(hit);
+          row.append(link);
+          item.append(row, text);
+          return item;
+        })
+      );
+      status.textContent = query && !found.length ? form.dataset.none : "";
+      if (listing) listing.hidden = Boolean(query);
+    };
+
+    const ask = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => load().then(show, () => (status.textContent = form.dataset.none)), WAIT);
+    };
+
+    input.addEventListener("focus", load, { once: true });
+    input.addEventListener("input", ask);
+    const asked = new URLSearchParams(location.search).get("q");
+    if (asked) {
+      input.value = asked;
+      ask();
+    }
+    if (form.hasAttribute("data-focus")) input.focus();
+  })();
+</script>

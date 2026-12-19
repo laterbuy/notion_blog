@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<p class="eyebrow">{{ word.index }}</p>
+<h1>{{ taxonomy_name }}</h1>
+{#- The field narrows the list below as the reader types. Nothing is loaded for it. #}
+<form class="search" role="search" data-filter=".index li" hidden>
+{% include "partials/search_field.html" %}
+</form>
+<ul class="index">
+  {%- for term in terms %}
+  <li>
+    <div class="row">
+      <a href="{{ term.permalink | safe }}">{{ "#" if taxonomy.name == "tags" else "" }}{{ term.name }}</a>
+      <small>{{ term.page_count }}</small>
+    </div>
+  </li>
+  {%- endfor %}
+</ul>
+{% endblock content %}
+
+{% block scripts %}
+{% include "partials/search_script.html" %}
+{% endblock scripts %}

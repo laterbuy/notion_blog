@@ -1,0 +1,61 @@
+# The configuration of the demo site. When using void as a theme, copy what you need from here.
+base_url = "https://1eedaegon.github.io/zola-theme-void"
+title = "void"
+description = "A Zola theme for notes, drawn with dots."
+# English is the language of the site. Korean is added below, under `/ko/`.
+default_language = "en"
+
+compile_sass = false
+generate_feeds = true
+feed_filenames = ["atom.xml"]
+# The index read by the search page
+build_search_index = true
+
+taxonomies = [
+    # Each tag has a feed. A tag and a series list their notes five at a time
+    { name = "tags", feed = true, paginate_by = 5 },
+    { name = "series", paginate_by = 5 },
+]
+
+[search]
+index_format = "fuse_json"
+
+[markdown]
+# `> [!NOTE]` and its kin
+github_alerts = true
+# A term, then `: what it means`
+definition_list = true
+# A link on each heading to itself
+insert_anchor_links = "right"
+
+[markdown.highlighting]
+# Code is coloured for both schemes, and follows the switch of the header
+light_theme = "github-light"
+dark_theme = "github-dark"
+
+[languages.ko]
+title = "void"
+description = "점으로 그린 노트용 Zola 테마."
+generate_feeds = true
+build_search_index = true
+taxonomies = [
+    { name = "tags", feed = true, paginate_by = 5 },
+    { name = "series", paginate_by = 5 },
+]
+
+[extra]
+posts_section = "posts/_index.md"
+# A link can carry its name in another language, under the code of that language
+nav = [
+    { name = "series", url = "series", ko = "시리즈" },
+    { name = "tags", url = "tags", ko = "태그" },
+    { name = "search", url = "search", ko = "검색" },
+    { name = "about", url = "about", ko = "소개" },
+]
+author = ""
+eyebrow = "notes"
+image = ""
+# The homepage shows the six latest notes, and the section lists them all, six at a time
+home_limit = 6
+search_page = "search.md"
+toc = false

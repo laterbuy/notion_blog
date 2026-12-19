@@ -1,0 +1,198 @@
+{#- What the current page is about, whatever its kind: a page, a section or a taxonomy.
+    Zola 0.23 names the first two `page` and `section`, later versions name both `current`. -#}
+{%- set subject = current or page or section or term or taxonomy -%}
+
+{#- The words of the theme. English is the language of the theme: a language that is not here
+    reads English. To add one, add its block. -#}
+{%- set words = {
+  "en": {
+    "notes": "notes", "note": "note", "undated": "undated", "index": "index",
+    "contents": "contents", "references": "references", "see_also": "see also",
+    "updated": "updated", "minutes": "min",
+    "previous": "← previous", "next": "next →", "newer": "← newer", "older": "older →",
+    "all_notes": "all notes →", "page": "page",
+    "not_found": "nothing here", "back": "← back to the notes", "feed": "rss",
+    "search": "search", "search_hint": "words to look for", "search_none": "nothing found",
+    "search_off": "Searching needs scripts to run.",
+    "switch_scheme": "Switch between dark and light", "source": "Source",
+    "taxonomy_tags": "tags", "taxonomy_series": "series",
+    "listing_term": "{count} {notes} in {taxonomy}: {term}",
+    "listing_terms": "{count} {taxonomy} of {site}",
+    "listing_section": "{section}: {count} {notes} · {site}",
+    "alert_note": "note", "alert_tip": "tip", "alert_important": "important",
+    "alert_warning": "warning", "alert_caution": "caution"
+  },
+  "ko": {
+    "notes": "노트", "note": "노트", "undated": "날짜 없음", "index": "색인",
+    "contents": "목차", "references": "참고문헌", "see_also": "함께 보기",
+    "updated": "수정", "minutes": "분",
+    "previous": "← 이전", "next": "다음 →", "newer": "← 최신", "older": "이전 →",
+    "all_notes": "전체 노트 →", "page": "쪽",
+    "not_found": "여기엔 아무것도 없습니다", "back": "← 노트로 돌아가기", "feed": "rss",
+    "search": "검색", "search_hint": "찾을 낱말", "search_none": "찾은 것이 없습니다",
+    "search_off": "검색하려면 스크립트가 켜져 있어야 합니다.",
+    "switch_scheme": "어두운 화면과 밝은 화면 바꾸기", "source": "출처",
+    "taxonomy_tags": "태그", "taxonomy_series": "시리즈",
+    "listing_term": "{taxonomy} {term}의 {notes} {count}개",
+    "listing_terms": "{site}의 {taxonomy} {count}개",
+    "listing_section": "{section}: {notes} {count}개 · {site}",
+    "alert_note": "참고", "alert_tip": "도움말", "alert_important": "중요",
+    "alert_warning": "주의", "alert_caution": "경고"
+  },
+  "zh": {
+    "notes": "篇笔记", "note": "篇", "undated": "无日期", "index": "索引",
+    "contents": "目录", "references": "参考", "see_also": "另见",
+    "updated": "更新", "minutes": "分钟",
+    "previous": "← 上一篇", "next": "下一篇 →", "newer": "← 更新的", "older": "更早的 →",
+    "all_notes": "全部文章 →", "page": "页",
+    "not_found": "这里什么都没有", "back": "← 返回文章列表", "feed": "订阅",
+    "search": "搜索", "search_hint": "输入要查找的词", "search_none": "没有找到结果",
+    "search_off": "搜索需要启用 JavaScript。",
+    "switch_scheme": "切换深色/浅色模式", "source": "源码",
+    "taxonomy_tags": "标签", "taxonomy_series": "系列",
+    "listing_term": "{taxonomy}「{term}」：{count} {notes}",
+    "listing_terms": "{site}的{taxonomy}：共 {count} 个",
+    "listing_section": "{section}：{count} {notes} · {site}",
+    "alert_note": "提示", "alert_tip": "小技巧", "alert_important": "重要",
+    "alert_warning": "警告", "alert_caution": "注意"
+  }
+} -%}
+{%- set word = words[lang] or words.en -%}
+{#- The name of a taxonomy as it is shown: `tags` and `series` have one in each language -#}
+{%- set taxonomy_name = (word["taxonomy_" ~ taxonomy.name] or taxonomy.name) if taxonomy else "" -%}
+
+{%- set heading = taxonomy_name if terms and taxonomy else (subject?.title or subject?.name or "") -%}
+{%- set meta_title = (heading ~ " · " ~ config.title) if heading and heading != config.title else config.title -%}
+{#- Every page gets a description of its own: the one written for it, else what it lists or says.
+    Pages sharing the description of the site would look like copies of each other. -#}
+{%- set excerpt = (subject?.summary or subject?.content or "") | striptags | regex_replace(pattern="[[:space:]]+", rep=" ") | trim | truncate(length=160) -%}
+{%- if term -%}
+{%- set listing = word.listing_term | replace(from="{count}", to=term.page_count ~ "") | replace(from="{notes}", to=word.note if term.page_count == 1 else word.notes) | replace(from="{taxonomy}", to=taxonomy_name) | replace(from="{term}", to=term.name) -%}
+{%- elif terms -%}
+{%- set listing = word.listing_terms | replace(from="{count}", to=(terms | length) ~ "") | replace(from="{taxonomy}", to=taxonomy_name) | replace(from="{site}", to=config.title) -%}
+{%- elif subject?.pages and subject?.title -%}
+{%- set listing = word.listing_section | replace(from="{count}", to=(subject.pages | length) ~ "") | replace(from="{notes}", to=word.notes) | replace(from="{section}", to=subject.title) | replace(from="{site}", to=config.title) -%}
+{%- else -%}
+{%- set listing = "" -%}
+{%- endif -%}
+{#- The pages of a list cut in pages say which one they are -#}
+{%- set page_mark = (" · " ~ word.page ~ " " ~ paginator.current_index) if paginator and paginator.current_index > 1 else "" -%}
+{%- set meta_title = meta_title ~ page_mark -%}
+{%- set meta_description = (subject?.description or listing or excerpt or config.description or "") ~ page_mark -%}
+{%- set meta_url = current_url or config.base_url -%}
+{#- The picture of link previews: a path served by the site, or a full URL. Without one, the
+    card of the theme, so that a shared link is never bare. -#}
+{%- set image = subject?.extra?.image or config.extra.image or "void-card.png" -%}
+{%- set meta_image = image if image is containing(pat="://") else get_url(path=image, trailing_slash=false) -%}
+{#- Who writes here. A site served at `name.github.io` belongs to the GitHub account `name`: when
+    the configuration says nothing, that account is the author, and its profile is who they are. -#}
+{%- set host = config.base_url | replace(from="https://", to="") | replace(from="http://", to="") | split(pat="/") | first -%}
+{%- set github_account = (host | replace(from=".github.io", to="")) if host is ending_with(pat=".github.io") else "" -%}
+{%- set site_author = config.extra.author or github_account -%}
+{%- set site_author_url = config.extra.author_url or (("https://github.com/" ~ github_account) if github_account else "") -%}
+{%- set home_url = get_url(path="/", lang=lang, trailing_slash=true) -%}
+{%- set translations = subject?.translations or [] -%}
+{#- The section of the notes, in the language of the page: `posts/_index.md`, `posts/_index.ko.md` -#}
+{%- set posts_path = config.extra.posts_section if lang == config.default_language else config.extra.posts_section | replace(from=".md", to="." ~ lang ~ ".md") -%}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  {#- It applies the scheme the reader picked before anything is drawn #}
+  <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
+  <title>{{ meta_title }}</title>
+  <meta name="description" content="{{ meta_description }}">
+  {%- if site_author %}
+  <meta name="author" content="{{ site_author }}">
+  {%- endif %}
+  {#- The codes search engines give to prove the site is yours #}
+  {%- if config.extra.google_site_verification %}
+  <meta name="google-site-verification" content="{{ config.extra.google_site_verification }}">
+  {%- endif %}
+  {%- if config.extra.naver_site_verification %}
+  <meta name="naver-site-verification" content="{{ config.extra.naver_site_verification }}">
+  {%- endif %}
+  <link rel="canonical" href="{{ meta_url | safe }}">
+  {#- The same page in the other languages, for search engines #}
+  {%- if translations | length > 1 %}
+  {%- for translation in translations %}
+  <link rel="alternate" hreflang="{{ translation.lang }}" href="{{ translation.permalink | safe }}">
+  {%- if translation.lang == config.default_language %}
+  <link rel="alternate" hreflang="x-default" href="{{ translation.permalink | safe }}">
+  {%- endif %}
+  {%- endfor %}
+  {%- endif %}
+  <meta property="og:site_name" content="{{ config.title }}">
+  <meta property="og:title" content="{{ heading or config.title }}">
+  <meta property="og:description" content="{{ meta_description }}">
+  <meta property="og:url" content="{{ meta_url | safe }}">
+  <meta property="og:type" content="{{ "article" if subject?.date else "website" }}">
+  <meta property="og:locale" content="{{ lang }}">
+  <meta property="og:image" content="{{ meta_image | safe }}">
+  <meta name="twitter:card" content="summary_large_image">
+  {%- if config.generate_feeds %}
+  {%- for feed in config.feed_filenames %}
+  <link rel="alternate" type="application/{{ "atom" if feed is ending_with(pat="atom.xml") else "rss" }}+xml" title="{{ config.title }}" href="{{ get_url(path=feed, lang=lang, trailing_slash=false) | safe }}">
+  {%- endfor %}
+  {%- endif %}
+  <link rel="stylesheet" href="{{ get_url(path="void.css", trailing_slash=false, cachebust=true) | safe }}">
+  {%- block head %}{% endblock head %}
+</head>
+<body>
+  <header>
+    <a class="home" href="{{ home_url | safe }}" aria-label="{{ config.title }}"></a>
+    <nav aria-label="Main">
+      {%- for item in config.extra.nav %}
+      {#- A link of the header can carry its name in a language, under the code of the language #}
+      <a href="{{ (item.url if item.url is containing(pat="://") else get_url(path=item.url, lang=lang, trailing_slash=true)) | safe }}">{{ item[lang] or item.name }}</a>
+      {%- endfor %}
+      {#- The other languages: the same page when it is translated, their homepage otherwise #}
+      {%- if translations | length > 1 %}
+      {%- for translation in translations %}
+      {%- if translation.lang != lang %}
+      <a href="{{ translation.permalink | safe }}" hreflang="{{ translation.lang }}" lang="{{ translation.lang }}">{{ translation.lang }}</a>
+      {%- endif %}
+      {%- endfor %}
+      {%- else %}
+      {%- for code, options in config.languages %}
+      {%- if code != lang %}
+      <a href="{{ get_url(path="/", lang=code, trailing_slash=true) | safe }}" hreflang="{{ code }}" lang="{{ code }}">{{ code }}</a>
+      {%- endif %}
+      {%- endfor %}
+      {%- endif %}
+      {#- Shown by the script below: without it, the page follows the system #}
+      <button class="scheme" type="button" aria-label="{{ word.switch_scheme }}" hidden></button>
+    </nav>
+  </header>
+  <main>
+    {%- block content %}{% endblock content %}
+  </main>
+  <footer>
+    {%- if config.generate_feeds %}
+    <a href="{{ get_url(path=config.feed_filenames | first, lang=lang, trailing_slash=false) | safe }}">{{ word.feed }}</a>
+    {%- endif %}
+  </footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".scheme");
+      const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const picked = (root.dataset.scheme || system()) === "dark" ? "light" : "dark";
+        // Picking what the system asks for anyway goes back to following it
+        const follows = picked === system();
+        if (follows) delete root.dataset.scheme;
+        else root.dataset.scheme = picked;
+        try {
+          if (follows) localStorage.removeItem("scheme");
+          else localStorage.setItem("scheme", picked);
+        } catch (e) {}
+      });
+    })();
+  </script>
+  {%- block scripts %}{% endblock scripts %}
+</body>
+</html>

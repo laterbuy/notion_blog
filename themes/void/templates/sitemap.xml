@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+{#- The sitemap, without what a search engine should not be sent to: the numbered pages of a list
+    cut in pages, which repeat the list, and the page that searches. -#}
+{%- set searches = " " -%}
+{%- if config.extra.search_page -%}
+{%- set_global searches = searches ~ get_url(path="@/" ~ config.extra.search_page) ~ " " -%}
+{%- for code, options in config.languages -%}
+{%- set_global searches = searches ~ get_url(path="@/" ~ config.extra.search_page, lang=code) ~ " " -%}
+{%- endfor -%}
+{%- endif %}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    {%- for entry in entries %}
+    {%- set numbered = entry.permalink | regex_replace(pattern="/page/[0-9]+/$", rep="") != entry.permalink %}
+    {%- if not numbered and not searches is containing(pat=" " ~ entry.permalink ~ " ") %}
+    <url>
+        <loc>{{ entry.permalink | escape_xml | safe }}</loc>
+        {%- if entry.updated %}
+        <lastmod>{{ entry.updated }}</lastmod>
+        {%- endif %}
+    </url>
+    {%- endif %}
+    {%- endfor %}
+</urlset>

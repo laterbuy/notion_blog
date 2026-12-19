@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": {{ config.title | json_encode | safe }},
+  "description": {{ meta_description | json_encode | safe }},
+  "url": {{ home_url | json_encode | safe }},
+  "inLanguage": {{ lang | json_encode | safe }}
+  {%- if site_author %},
+  "author": {"@type": "Person", "name": {{ site_author | json_encode | safe }}{% if site_author_url %}, "url": {{ site_author_url | json_encode | safe }}{% endif %}}
+  {%- endif %}
+  {%- if config.extra.search_page %},
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {"@type": "EntryPoint", "urlTemplate": {{ (get_url(path="@/" ~ config.extra.search_page, lang=lang) ~ "?q={search_term_string}") | json_encode | safe }}},
+    "query-input": "required name=search_term_string"
+  }
+  {%- endif %}
+}
+</script>
+{% endblock head %}
+
+{% block content %}
+<section class="field hero">
+  <p class="eyebrow">{{ config.extra.eyebrow if lang == config.default_language else word.notes }}</p>
+  <h1>{{ config.title }}<span>.</span></h1>
+  {%- if config.description %}
+  <p class="lede">{{ config.description }}</p>
+  {%- endif %}
+</section>
+{#- With `search_page`, the homepage asks for words and hands them to that page. It is a plain
+    form: nothing runs here. #}
+{%- if config.extra.search_page %}
+<form class="search" role="search" action="{{ get_url(path="@/" ~ config.extra.search_page, lang=lang) | safe }}" method="get">
+{% include "partials/search_field.html" %}
+</form>
+{%- endif %}
+{%- set posts_section = get_section(path=posts_path) %}
+{#- `home_limit` keeps the homepage to the latest notes and sends to the section for the rest #}
+{%- set limit = config.extra.home_limit or 0 %}
+{%- set posts = posts_section.pages[:limit] if limit > 0 else posts_section.pages %}
+{%- for post in posts %}
+{#- Posts come newest first: a year is announced once, above its first post #}
+{%- if loop.first or posts[loop.index0 - 1].year != post.year %}
+{%- if not loop.first %}
+</ul>
+{%- endif %}
+<h2 class="eyebrow">{{ post.year or word.undated }}</h2>
+<ul class="entries">
+{%- endif %}
+  {#- The year stands above: the day is enough #}
+  {%- set entry_date = "%m.%d" %}
+  {% include "partials/entry.html" %}
+{%- if loop.last %}
+</ul>
+{%- endif %}
+{%- endfor %}
+{%- if limit > 0 and posts_section.pages | length > limit %}
+<p><a href="{{ posts_section.permalink | safe }}">{{ word.all_notes }}</a></p>
+{%- endif %}
+{% endblock content %}

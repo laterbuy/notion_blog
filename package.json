@@ -1,0 +1,22 @@
+{
+  "name": "notion-blog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Notion 导出的静态博客（Zola + Void 主题）",
+  "scripts": {
+    "sync": "node scripts/sync_notion.js --doc",
+    "sync:direct": "node scripts/sync_notion.js",
+    "import": "node scripts/import_notion.js",
+    "build": "node scripts/build_site.js",
+    "build:local": "node scripts/build_site.js --no-sync",
+    "serve": "zola serve --interface 0.0.0.0 --port 8000"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "dependencies": {
+    "@notionhq/client": "5.29.0",
+    "notion-to-md": "3.1.10",
+    "undici": "6.29.2"
+  }
+}

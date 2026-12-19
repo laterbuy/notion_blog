@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+{%- set section = section or current %}
+{#- With `paginate_by` in the front matter of the section, the list comes one page at a time #}
+{%- set listed = paginator.pages if paginator else section.pages %}
+<p class="eyebrow">{{ section.pages | length }} {{ word.note if section.pages | length == 1 else word.notes }}</p>
+<h1>{{ section.title }}</h1>
+{%- if section.content %}
+<div class="prose">{{ section.content | safe }}</div>
+{%- endif %}
+<ul class="entries">
+  {%- for post in listed %}
+  {% include "partials/entry.html" %}
+  {%- endfor %}
+</ul>
+{% include "partials/pager.html" %}
+{% endblock content %}

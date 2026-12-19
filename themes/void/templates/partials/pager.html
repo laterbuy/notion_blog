@@ -1,0 +1,16 @@
+{#- The way to the other pages of a list cut by `paginate_by`. Expects `paginator`. -#}
+{%- if paginator and paginator.number_pagers > 1 %}
+<nav class="pager" aria-label="{{ word.page }}">
+  {%- if paginator.previous %}
+  <a href="{{ paginator.previous | safe }}" rel="prev">{{ word.newer }}</a>
+  {%- else %}
+  <span></span>
+  {%- endif %}
+  <small>{{ paginator.current_index }} / {{ paginator.number_pagers }}</small>
+  {%- if paginator.next %}
+  <a href="{{ paginator.next | safe }}" rel="next">{{ word.older }}</a>
+  {%- else %}
+  <span></span>
+  {%- endif %}
+</nav>
+{%- endif %}

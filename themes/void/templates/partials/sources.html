@@ -1,0 +1,113 @@
+{#- The sources of a page are the links of its text that leave the site. A source is numbered by
+    its first appearance, and a link to an address already met takes the number it got. Nothing
+    is declared: the address is the key. `extra.references` only adds to it, by the same key: an
+    entry gives a title to the source of its `url`, or lists a source the text does not link.
+
+    Zola marks a link that leaves the site with `rel="external"`, and also a link to the site
+    itself written as a full address, which is not a source. The content is cut at each `</a>`,
+    so the end of each piece but the last is one link.
+
+    Expects `page`, and `sources_as`: "content" writes the content with a number after each of
+    these links, "list" writes the list of the sources, "json" writes them as structured data. -#}
+{%- set pieces = page.content | split(pat="</a>") -%}
+{%- set declared = page.extra?.references or [] -%}
+
+{#- First pass, the sources in order. An address holds no space, so a space ends each of them,
+    and a name holds no `</a>`, so `</a>` ends each of them. -#}
+{%- set addresses = " " -%}
+{%- set names = "" -%}
+{%- for piece in pieces -%}
+{%- if not loop.last -%}
+{%- set link = piece | split(pat="<a ") | last -%}
+{%- set rel = link | split(pat='rel="') -%}
+{%- if rel | length > 1 and (rel[1] | split(pat='"') | first) is containing(pat="external") -%}
+{%- set address = (link | split(pat='href="'))[1] | split(pat='"') | first -%}
+{%- if not address is starting_with(pat=config.base_url) and not addresses is containing(pat=" " ~ address ~ " ") -%}
+{#- Named by the title of the link when it has one, else by its text -#}
+{%- set titled = link | split(pat='title="') -%}
+{%- set text = link | split(pat='href="' ~ address ~ '">') | last | striptags | trim -%}
+{%- set name = (titled[1] | split(pat='"') | first) if titled | length > 1 else text -%}
+{%- set_global addresses = addresses ~ address ~ " " -%}
+{%- set_global names = names ~ (name or address) ~ "</a>" -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- set linked = (addresses | trim | split(pat=" ")) if addresses | trim else [] -%}
+{%- set names = names | split(pat="</a>") -%}
+
+{%- if sources_as == "content" -%}
+{%- for piece in pieces -%}
+{{ piece | safe }}
+{%- if not loop.last -%}
+</a>
+{%- set link = piece | split(pat="<a ") | last -%}
+{%- set rel = link | split(pat='rel="') -%}
+{%- if rel | length > 1 and (rel[1] | split(pat='"') | first) is containing(pat="external") -%}
+{%- set address = (link | split(pat='href="'))[1] | split(pat='"') | first -%}
+{%- for known in linked -%}
+{%- if known == address -%}
+<a class="cite" href="#ref-{{ loop.index }}" aria-label="{{ word.source }} {{ loop.index }}">[{{ loop.index }}]</a>
+{%- endif -%}
+{%- endfor -%}
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+
+{%- elif sources_as == "list" -%}
+{%- if linked or declared %}
+  <section class="meta-block references">
+    <h2 class="label">{{ word.references }}</h2>
+    <ol>
+      {%- for address in linked %}
+      {#- The address as it was written, to compare it with the ones of the front matter -#}
+      {%- set written = address | replace(from="&amp;", to="&") %}
+      {%- set_global name = names[loop.index0] %}
+      {%- for entry in declared %}
+      {%- if entry.url and entry.url == written and entry.title %}
+      {%- set_global name = entry.title %}
+      {%- endif %}
+      {%- endfor %}
+      <li id="ref-{{ loop.index }}"><a href="{{ address | safe }}">[{{ loop.index }}] {{ name | safe }} ↗</a></li>
+      {%- endfor %}
+      {%- set_global number = linked | length %}
+      {%- for entry in declared %}
+      {%- set escaped = (entry.url or "") | replace(from="&", to="&amp;") %}
+      {%- if not entry.url or not addresses is containing(pat=" " ~ escaped ~ " ") %}
+      {%- set_global number = number + 1 %}
+      <li id="ref-{{ number }}">
+        {%- if entry.url %}<a href="{{ entry.url | safe }}">[{{ number }}] {{ entry.title or entry.url }} ↗</a>
+        {%- else %}[{{ number }}] {{ entry.title }}{% endif -%}
+      </li>
+      {%- endif %}
+      {%- endfor %}
+    </ol>
+  </section>
+{%- endif %}
+
+{%- elif sources_as == "json" -%}
+{%- if linked or declared -%}
+,
+  "citation": [
+    {%- set_global written_out = 0 %}
+    {%- for address in linked %}
+    {%- set written = address | replace(from="&amp;", to="&") %}
+    {%- set_global name = names[loop.index0] | replace(from="&amp;", to="&") | replace(from="&lt;", to="<") | replace(from="&gt;", to=">") | replace(from="&quot;", to='"') %}
+    {%- for entry in declared %}
+    {%- if entry.url and entry.url == written and entry.title %}
+    {%- set_global name = entry.title %}
+    {%- endif %}
+    {%- endfor %}
+    {% if written_out > 0 %},{% endif %}{"@type": "CreativeWork", "name": {{ name | json_encode | safe }}, "url": {{ written | json_encode | safe }}}
+    {%- set_global written_out = written_out + 1 %}
+    {%- endfor %}
+    {%- for entry in declared %}
+    {%- set escaped = (entry.url or "") | replace(from="&", to="&amp;") %}
+    {%- if not entry.url or not addresses is containing(pat=" " ~ escaped ~ " ") %}
+    {% if written_out > 0 %},{% endif %}{"@type": "CreativeWork", "name": {{ (entry.title or entry.url) | json_encode | safe }}{% if entry.url %}, "url": {{ entry.url | json_encode | safe }}{% endif %}}
+    {%- set_global written_out = written_out + 1 %}
+    {%- endif %}
+    {%- endfor %}
+  ]
+{%- endif -%}
+{%- endif -%}

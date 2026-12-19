@@ -1,0 +1,99 @@
+name: Build blog
+
+on:
+  schedule:
+    # GitHub Actions 的 cron 使用 UTC；北京时间每天 23:00 = UTC 15:00
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-blog-content
+  cancel-in-progress: false
+
+env:
+  CONTENT_BRANCH: content
+  ZOLA_VERSION: '0.23.6'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CONTENT_BRANCH_DIR: ${{ runner.temp }}/content-branch
+
+    steps:
+      - name: Checkout source branch
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Zola
+        run: |
+          set -euo pipefail
+          ZOLA_TAR="/tmp/zola-v${ZOLA_VERSION}.tar.gz"
+          curl -fsSL -o "$ZOLA_TAR" \
+            "https://github.com/getzola/zola/releases/download/v${ZOLA_VERSION}/zola-v${ZOLA_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          mkdir -p "$RUNNER_TEMP/zola"
+          tar -xzf "$ZOLA_TAR" -C "$RUNNER_TEMP/zola"
+          echo "$RUNNER_TEMP/zola" >> "$GITHUB_PATH"
+
+      - name: Prepare content branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          rm -rf "$CONTENT_BRANCH_DIR"
+          mkdir -p "$CONTENT_BRANCH_DIR"
+          cd "$CONTENT_BRANCH_DIR"
+          git init -b "$CONTENT_BRANCH"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          if git ls-remote --exit-code --heads origin "$CONTENT_BRANCH" >/dev/null 2>&1; then
+            git fetch --depth=1 origin "$CONTENT_BRANCH"
+            git checkout -B "$CONTENT_BRANCH" FETCH_HEAD
+            echo "已检出已有内容分支：$CONTENT_BRANCH"
+          else
+            echo "内容分支 $CONTENT_BRANCH 不存在，本次将首次创建"
+          fi
+
+          # 内容分支按原始字节保存，避免不同系统换行符转换导致增量误判
+          if [ ! -f .gitattributes ]; then
+            printf '* -text\n' > .gitattributes
+          fi
+
+      - name: Sync raw content and build html
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID || vars.NOTION_DATABASE_ID }}
+          NOTION_DATA_SOURCE_ID: ${{ secrets.NOTION_DATA_SOURCE_ID || vars.NOTION_DATA_SOURCE_ID }}
+          NOTION_PAGE_IDS: ${{ secrets.NOTION_PAGE_IDS || vars.NOTION_PAGE_IDS }}
+          NOTION_PAGE_ID: ${{ secrets.NOTION_PAGE_ID || vars.NOTION_PAGE_ID }}
+          NOTION_API_VERSION: ${{ vars.NOTION_API_VERSION }}
+          SITE_BASE_URL: ${{ vars.SITE_BASE_URL }}
+          http_proxy: ${{ secrets.HTTP_PROXY }}
+          https_proxy: ${{ secrets.HTTPS_PROXY }}
+        run: node scripts/build_site.js
+
+      - name: Commit and push content branch
+        working-directory: ${{ runner.temp }}/content-branch
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --quiet; then
+            echo "原始内容与 HTML 均无变化，跳过提交。"
+            exit 0
+          fi
+          git commit -m "chore: update blog content $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M %Z')"
+          git push origin "HEAD:refs/heads/$CONTENT_BRANCH"

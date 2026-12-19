@@ -1,0 +1,13 @@
+{#- A line of a list of posts: the title, a line of dots, the date. Expects `post`. The date is
+    written in full unless `entry_date` gives another format. -#}
+<li>
+    <div class="row">
+      <a href="{{ post.permalink | safe }}">{{ post.title }}</a>
+      {%- if post.date %}
+      <time datetime="{{ post.date }}">{{ post.date | date(format=entry_date or "%Y.%m.%d") }}</time>
+      {%- endif %}
+    </div>
+    {%- if post.taxonomies.series %}
+    <small>{{ post.taxonomies.series | first }}{% if post.extra.series_order %} · {{ post.extra.series_order }}{% endif %}</small>
+    {%- endif %}
+  </li>

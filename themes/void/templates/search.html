@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{#- A page that searches the notes. Give a page of the site this template:
+
+      +++
+      title = "Search"
+      template = "search.html"
+      +++
+
+    and have Zola write the index it reads, in `config.toml`:
+
+      build_search_index = true
+
+      [search]
+      index_format = "fuse_json"
+
+    The index is loaded by the pages that search, when the reader comes to the field. -#}
+
+{#- A page with nothing to read: search engines are asked to leave it out #}
+{% block head %}
+<meta name="robots" content="noindex, follow">
+{% endblock head %}
+
+{% block content %}
+{%- set page = page or current %}
+<p class="eyebrow">{{ word.search }}</p>
+<h1>{{ page.title }}</h1>
+<form class="search" role="search" data-index="{{ get_url(path="search_index." ~ lang ~ ".json", trailing_slash=false) | safe }}" data-none="{{ word.search_none }}" data-focus hidden>
+{% include "partials/search_field.html" %}
+</form>
+<noscript><p class="muted">{{ word.search_off }}</p></noscript>
+<p class="muted search-status" role="status"></p>
+<ul class="entries search-results"></ul>
+{% endblock content %}
+
+{% block scripts %}
+{% include "partials/search_script.html" %}
+{% endblock scripts %}

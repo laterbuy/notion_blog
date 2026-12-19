@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block head %}
+{#- A taxonomy declared with `feed = true` gives each of its terms a feed #}
+{%- if taxonomy.feed %}
+{%- for feed in config.feed_filenames %}
+<link rel="alternate" type="application/{{ "atom" if feed is ending_with(pat="atom.xml") else "rss" }}+xml" title="{{ term.name }} · {{ config.title }}" href="{{ term.permalink | safe }}{{ feed }}">
+{%- endfor %}
+{%- endif %}
+{% endblock head %}
+
+{% block content %}
+<p class="eyebrow">{{ taxonomy_name }} · {{ term.page_count }} {{ word.note if term.page_count == 1 else word.notes }}</p>
+<h1>{{ "#" if taxonomy.name == "tags" else "" }}{{ term.name }}</h1>
+{#- With a search index, the notes of the term can be searched from here: the field looks in
+    all of them, on whichever page of the list it is #}
+{%- if config.build_search_index %}
+<form class="search" role="search" data-index="{{ get_url(path="search_index." ~ lang ~ ".json", trailing_slash=false) | safe }}" data-none="{{ word.search_none }}" data-scope="#scope" hidden>
+{% include "partials/search_field.html" %}
+</form>
+<script type="application/json" id="scope">[{% for entry in term.pages %}{{ entry.permalink | json_encode | safe }}{% if not loop.last %},{% endif %}{% endfor %}]</script>
+<p class="muted search-status" role="status"></p>
+<ul class="entries search-results"></ul>
+{%- endif %}
+<div class="listing">
+{%- if taxonomy.name == "series" %}
+{#- A series is read in its own order. With `paginate_by` on the taxonomy, Zola cuts the notes
+    by date: the pages are cut again here, from the series in order. #}
+{%- set ordered = term.pages | sort(attribute="extra.series_order") %}
+{%- if paginator %}
+{%- set from = (paginator.current_index - 1) * paginator.paginate_by %}
+{%- set ordered = ordered[from:from + paginator.paginate_by] %}
+{%- endif %}
+<ol class="sequence">
+  {%- for entry in ordered %}
+  <li><a href="{{ entry.permalink | safe }}">{{ entry.title }}</a></li>
+  {%- endfor %}
+</ol>
+{%- else %}
+{#- With `paginate_by` on the taxonomy, the list comes one page at a time #}
+<ul class="entries">
+  {%- for post in paginator.pages if paginator else term.pages %}
+  {% include "partials/entry.html" %}
+  {%- endfor %}
+</ul>
+{%- endif %}
+{% include "partials/pager.html" %}
+</div>
+{%- if taxonomy.feed %}
+<p class="muted"><a href="{{ term.permalink | safe }}{{ config.feed_filenames | first }}">{{ word.feed }}</a></p>
+{%- endif %}
+{% endblock content %}
+
+{% block scripts %}
+{%- if config.build_search_index %}
+{% include "partials/search_script.html" %}
+{%- endif %}
+{% endblock scripts %}

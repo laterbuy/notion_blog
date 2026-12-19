@@ -1,0 +1,5 @@
+{#- The field of a search form: the words, and a magnifying glass that sends them. -#}
+  <input type="search" name="q" autocomplete="off" aria-label="{{ word.search_hint }}" placeholder="{{ word.search }}">
+  <button type="submit" aria-label="{{ word.search }}">
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l4.5 4.5"/></svg>
+  </button>

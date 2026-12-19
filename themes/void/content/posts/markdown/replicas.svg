@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 170" role="img" aria-labelledby="t">
+  <title id="t">Three replicas exchanging their states until they agree</title>
+  <g fill="none" stroke="#6a6a6a" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="0.1 7">
+    <path d="M70 40H440M70 85H440M70 130H440"/>
+    <path d="M150 40L230 85M190 130L270 85M270 85L350 40M270 85L350 130"/>
+  </g>
+  <g fill="#a4b5a9">
+    <path d="M147 37h6v6h-6zM187 127h6v6h-6zM107 82h6v6h-6z"/>
+  </g>
+  <g fill="#e6e6e6">
+    <path d="M227 82h6v6h-6zM267 82h6v6h-6zM347 37h6v6h-6zM347 127h6v6h-6z"/>
+  </g>
+  <g fill="#858585" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12">
+    <text x="40" y="44">a</text>
+    <text x="40" y="89">b</text>
+    <text x="40" y="134">c</text>
+    <text x="368" y="26">merged</text>
+  </g>
+</svg>

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block head %}
+{%- set page = page or current %}
+{%- if page.date %}
+<meta property="article:published_time" content="{{ page.date }}">
+{%- if page.updated %}
+<meta property="article:modified_time" content="{{ page.updated }}">
+{%- endif %}
+{%- endif %}
+{%- for tag in page.taxonomies?.tags or [] %}
+<meta property="article:tag" content="{{ tag }}">
+{%- endfor %}
+{% include "partials/json_ld.html" %}
+{% endblock head %}
+
+{% block content %}
+{%- set page = page or current %}
+{#- A page belongs to at most one series, at the place given by `extra.series_order` #}
+{%- set series_name = page.taxonomies?.series?[0] %}
+{%- set series = get_taxonomy_term(kind="series", term=series_name, lang=lang) if series_name else none %}
+{%- set series_pages = (series.pages | sort(attribute="extra.series_order")) if series else [] %}
+<article>
+  {%- if series_name %}
+  <a class="eyebrow" href="{{ get_taxonomy_url(kind="series", term=series_name, lang=lang) | safe }}">
+    {{- series_name }}
+    <span class="steps" aria-hidden="true">
+      {%- for entry in series_pages %}<i{% if entry.permalink == page.permalink %} class="on"{% endif %}></i>{% endfor -%}
+    </span>
+  </a>
+  {%- endif %}
+  <h1>{{ page.title }}</h1>
+  {%- if page.description %}
+  <p class="lede">{{ page.description }}</p>
+  {%- endif %}
+  {%- if page.date %}
+  <time datetime="{{ page.date }}">{{ page.date | date(format="%Y.%m.%d") }}</time>
+  <small>
+    {%- if page.updated and page.updated != page.date %}· {{ word.updated }} <time datetime="{{ page.updated }}">{{ page.updated | date(format="%Y.%m.%d") }}</time> {% endif -%}
+    · {{ page.reading_time }} {{ word.minutes }}</small>
+  {%- endif %}
+  {%- if page.taxonomies.tags %}
+  <div class="tags">
+    {%- for tag in page.taxonomies.tags %}
+    <a href="{{ get_taxonomy_url(kind="tags", term=tag, lang=lang) | safe }}">#{{ tag }}</a>
+    {%- endfor %}
+  </div>
+  {%- endif %}
+
+  {#- The headings of the note, folded: asked for by the note with `toc`, or by the site for all #}
+  {%- if page.toc and (page.extra?.toc or config.extra.toc) %}
+  <details class="toc">
+    <summary class="label">{{ word.contents }}</summary>
+    <ol>
+      {%- for heading in page.toc %}
+      <li><a href="{{ heading.permalink | safe }}">{{ heading.title }}</a>
+        {%- if heading.children %}
+        <ol>
+          {%- for child in heading.children %}
+          <li><a href="{{ child.permalink | safe }}">{{ child.title }}</a></li>
+          {%- endfor %}
+        </ol>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ol>
+  </details>
+  {%- endif %}
+
+  {#- The content, with a number after each link that leaves the site: see the partial #}
+  {%- set sources_as = "content" %}
+  <div class="prose">{% include "partials/sources.html" %}</div>
+
+  {%- set sources_as = "list" %}
+  {% include "partials/sources.html" %}
+
+  {%- if series_pages | length > 1 %}
+  <section class="meta-block">
+    <h2 class="label">{{ series_name }}</h2>
+    <ol class="sequence">
+      {%- for entry in series_pages %}
+      <li>
+        {%- if entry.permalink == page.permalink %}
+        <span aria-current="page">{{ entry.title }}</span>
+        {%- else %}
+        <a href="{{ entry.permalink | safe }}">{{ entry.title }}</a>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ol>
+    {%- for entry in series_pages %}
+    {%- if entry.permalink == page.permalink %}
+    <div class="pager">
+      {%- if not loop.first %}
+      <a href="{{ series_pages[loop.index0 - 1].permalink | safe }}" rel="prev">{{ word.previous }}</a>
+      {%- else %}
+      <span></span>
+      {%- endif %}
+      {%- if not loop.last %}
+      <a href="{{ series_pages[loop.index0 + 1].permalink | safe }}" rel="next">{{ word.next }}</a>
+      {%- endif %}
+    </div>
+    {%- endif %}
+    {%- endfor %}
+  </section>
+  {%- endif %}
+
+  {% include "partials/see_also.html" %}
+</article>
+{% endblock content %}

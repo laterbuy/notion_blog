@@ -1,0 +1,12 @@
+/public/
+/node_modules/
+.env
+# 博客内容与构建产物只存放在 content 分支，不进入源码分支
+/content/
+/raw/
+/html/
+/doc/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,44 @@
+base_url = "https://example.com/"
+title = "hou 的博客"
+description = "记录技术学习与生活思考"
+theme = "void"
+default_language = "zh"
+
+compile_sass = false
+generate_feeds = true
+feed_filenames = ["atom.xml"]
+build_search_index = true
+
+taxonomies = [
+    { name = "tags", feed = true, paginate_by = 5 },
+    { name = "series", paginate_by = 5 },
+]
+
+[search]
+index_format = "fuse_json"
+
+[markdown]
+github_alerts = true
+definition_list = true
+insert_anchor_links = "right"
+
+[markdown.highlighting]
+light_theme = "github-light"
+dark_theme = "github-dark"
+
+[extra]
+# 首页文章列表来自这个 section（导入脚本会生成 content/blog/_index.md）
+posts_section = "blog/_index.md"
+home_limit = 10
+author = "hou"
+author_url = ""
+eyebrow = "笔记"
+image = ""
+search_page = "search.md"
+toc = false
+nav = [
+    { name = "归档", url = "blog" },
+    { name = "标签", url = "tags" },
+    { name = "搜索", url = "search" },
+    { name = "关于", url = "about" },
+]
