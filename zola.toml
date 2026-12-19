@@ -1,4 +1,4 @@
-base_url = "https://example.com/"
+base_url = "https://hou.vercel.app/"
 title = "hou 的博客"
 description = "记录技术学习与生活思考"
 theme = "void"
