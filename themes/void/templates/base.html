@@ -100,6 +100,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#141414">
   {#- It applies the scheme the reader picked before anything is drawn #}
   <script>try{var scheme=localStorage.getItem("scheme");if(scheme)document.documentElement.dataset.scheme=scheme}catch(e){}</script>
   <title>{{ meta_title }}</title>
@@ -137,12 +138,18 @@
   <link rel="alternate" type="application/{{ "atom" if feed is ending_with(pat="atom.xml") else "rss" }}+xml" title="{{ config.title }}" href="{{ get_url(path=feed, lang=lang, trailing_slash=false) | safe }}">
   {%- endfor %}
   {%- endif %}
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ get_url(path="favicon-32x32.png", trailing_slash=false) | safe }}">
+  <link rel="icon" href="{{ get_url(path="favicon.ico", trailing_slash=false) | safe }}" sizes="any">
+  <link rel="apple-touch-icon" href="{{ get_url(path="apple-touch-icon.png", trailing_slash=false) | safe }}">
   <link rel="stylesheet" href="{{ get_url(path="void.css", trailing_slash=false, cachebust=true) | safe }}">
   {%- block head %}{% endblock head %}
 </head>
 <body>
   <header>
-    <a class="home" href="{{ home_url | safe }}" aria-label="{{ config.title }}"></a>
+    <a class="home" href="{{ home_url | safe }}" aria-label="{{ config.title }}">
+      <img class="avatar" src="{{ get_url(path="avatar.png", trailing_slash=false) | safe }}" alt="" width="28" height="28">
+      <span class="brand-name">{{ config.title }}</span>
+    </a>
     <nav aria-label="Main">
       {%- for item in config.extra.nav %}
       {#- A link of the header can carry its name in a language, under the code of the language #}
