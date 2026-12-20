@@ -104,16 +104,31 @@ nav {
 
 .home {
   display: inline-flex;
-  width: 28px;
   height: 28px;
   align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  text-decoration: none;
 }
 
-.home::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  background: var(--accent);
+.home .avatar {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.home .brand-name {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.home:hover,
+.home:focus-visible {
+  text-decoration: none;
 }
 
 /* The switch between dark and light: a disc, half of it filled */
@@ -704,6 +719,10 @@ math > mtable.multiline-equation mtr:not(:last-child) mtd {
 
   .hero h1 {
     font-size: 34px;
+  }
+
+  .home .brand-name {
+    display: none;
   }
 
   h1 {
